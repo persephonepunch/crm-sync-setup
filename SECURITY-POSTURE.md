@@ -235,6 +235,18 @@ behind it can run on trust you own and keep, so it doesn't depend on any CA's fe
 | **Service to service, devices, agents** (mutual TLS) | Only your own services | **A CA you run and keep**: one client certificate per service, scanner or agent, each revocable on its own. |
 | **Mandate permissions**: what an agent may buy, up to what cap | Anyone checking a mandate, offline | **Signing keys you keep**, published as a JWKS. In CRM Sync, mandates are Ed25519-signed and verifiable against `crm-sync.dev/.well-known/jwks.json` (§4); keys rotate through a recorded key ceremony (§1). |
 
+**The case in point: RabbitMQ's OAuth2 token endpoint, November 2026.** In RabbitMQ's management
+plugin, the OAuth2 token-endpoint proxy (`/js/oidc-oauth/token-endpoint/…`) didn't authenticate its
+caller. With the management plugin and OAuth2 enabled and a client secret configured (the documented
+setup), one unauthenticated request to the management port (default 15672) returned a signed
+**admin** token, valid on the management API and on the AMQP listener (5672) across every virtual host;
+the proof of concept used it to create a permanent admin user. Rated Critical (CVSS 9.1,
+GHSA-cfvg-5q96-8mhm); fixed in 4.4.1, 4.3.8 and 4.2.13; no exploitation reported as of
+30 November 2026. The lesson is the boundary table above: an admin interface belongs behind a
+boundary you control, and patching doesn't remove admin users an attacker already created.
+*(Sources: [GitHub advisory](https://github.com/rabbitmq/rabbitmq-server/security/advisories/GHSA-cfvg-5q96-8mhm),
+[The Hacker News](https://thehackernews.com/2026/11/critical-rabbitmq-oauth2-flaw-could.html).)*
+
 **Rule: make the CA replaceable.** Issue through ACME so any CA can take over; publish CAA records naming
 at least two CAs; keep an inventory of every hostname, its certificate, issuer, expiry and owner; and
 don't let a vendor portal be the only place a certificate can be renewed. On Cloudflare, edge
@@ -314,6 +326,46 @@ attachments or launch actions, zips with programs or installers, 3D models that 
 SVGs with scripts are refused. Its AI features (translation, tag suggestions) take text, not files,
 and are rate-limited per visitor. See the [Story-Story security overview](https://story-story.ai/security/)
 and its [Security PDF](https://story-story.ai/assets/docs/story-story-security.pdf).
+
+---
+
+## 8 · Use case: IoT apps, firmware and streams delivered through Story-Story
+
+A connected product shown on [Story-Story](https://story-story.ai/security/) has three parts that reach
+the buyer: the **companion app** (a web app or game UI on a card), the **firmware** the device installs,
+and the **stream** of device data or video. Story-Story is the shop window; the bytes come from the
+vendor's own signed channels. This is the security check for each part, and the audit evidence it
+should leave. *(Added 2026-11-30.)*
+
+| Part | Security check | Audit evidence |
+|------|----------------|----------------|
+| **Companion app** on a Story-Story card | Loaded as an **iframe embed**, never as a script in the page: Story-Story only frames allowlisted hosts (`frame-src`), game embeds run in a sandbox that a card can narrow but not widen, and Story-Story's own embeds carry their own Content Security Policy. The app's origin sends `frame-ancestors` so only Story-Story and the vendor's own sites can frame it. | Card owner and every edit (server-side ownership checks); the embed URL on the card. |
+| **Firmware** | **Story-Story doesn't host firmware.** Its upload scan accepts images, PDFs, 3D models and document zips only, and refuses zips containing programs or firmware images (`.exe`, `.bin`, `.img`, installers). The card links to the vendor's vault: each image is registered with its full SHA-256 and SBOM, certified at upload (Ed25519), released only through a **grant**, and the device verifies the signature **before flashing**. See [Firmware Asset Publishing](firmware-asset-publishing.html) and [Firmware, SBOM & the CRA](firmware-sbom-cra.html). | Registry row, upload certificate and the hash-chained access ledger (every grant, denial and download) — the evidence the EU Cyber Resilience Act assumes. |
+| **Stream** (telemetry, MQTT/AMQP, video) | The **broker's admin interface is never public** (the RabbitMQ case above): management ports behind a VPN, authenticated proxy or tunnel. Each device connects with its **own client certificate** from a CA you run and keep (§6), with permission only for its own topics. Viewers see the stream through the companion app, read-only. | Broker logs of device connections, topic permissions and admin changes; a periodic check of the broker's admin users against the expected list. |
+
+**Firmware and streaming audit, in order:**
+
+1. **Inventory.** Every device model, firmware version (hash + SBOM), broker, management port and
+   admin account, with an owner.
+2. **Firmware.** For each shipped version: the registry row matches the binary's SHA-256; the upload
+   certificate verifies against the published key; downloads in the ledger all have a grant.
+3. **Broker.** Version is patched (RabbitMQ: 4.4.1 / 4.3.8 / 4.2.13 or later); management ports are
+   unreachable from the internet; admin users match the expected list; OAuth2 client secrets are where
+   they should be. For RabbitMQ, the [management plugin documentation](https://www.rabbitmq.com/docs/management)
+   covers each hardening setting to check:
+   - a **reverse proxy** (Nginx or Apache) in front of the HTTP API, and **HTTPS** for the management UI
+     and its API;
+   - a **monitoring-only user** with limited permissions for dashboards, instead of an admin account;
+   - **HTTP API request logging** on, so admin actions leave a record for this audit;
+   - a **login session timeout** for the management UI;
+   - **security headers**: Strict-Transport-Security, Content-Security-Policy, CORS limited to known
+     origins, and the `Allow` response header hidden;
+   - **encrypted HTTP Basic credentials** stored by the UI, or OAuth 2 sign-in (patched, per the case
+     above).
+4. **Devices.** Each has its own certificate; a revoked device can no longer connect; no device holds
+   a shared password.
+5. **Story-Story cards.** Each IoT card's owner, embed URL and links point at the vendor's real origin
+   and vault, not a copy.
 
 ---
 
