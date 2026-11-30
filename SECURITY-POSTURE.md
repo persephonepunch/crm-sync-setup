@@ -3,7 +3,7 @@ title: "CRM Sync — Security & Compliance Posture"
 description: "Encrypted per-tenant credentials, scoped revocable tokens, fail-closed consent, offline-verifiable agent mandates, and a public, dated list of open findings."
 canonical: https://persephonepunch.github.io/crm-sync-setup/security-posture.html
 category: "Security"
-date: 2026-11-22
+date: 2026-11-30
 source: https://github.com/persephonepunch/crm-sync-setup/blob/master/SECURITY-POSTURE.md
 licence: CC-BY-4.0
 tags:
@@ -16,9 +16,34 @@ tags:
 # CRM Sync — Security & Compliance Posture
 
 **For:** compliance officers, security auditors, DPOs, and risk-assessment teams.
-**Last updated:** 2026-11-22 · This document is versioned and public.
-**Companion:** the [CISO / DPO FAQ](CISO-DPO-FAQ.md) answers the same ground in question form. If you
-only read one section here, read **Known Limitations** at the bottom — it is dated and honest.
+**Last updated:** 2026-11-30 · This document is versioned and public.
+**Companion:** the [CISO / DPO FAQ](CISO-DPO-FAQ.md) answers the same ground in question form. If you only read one section here, read **Known Limitations** at the bottom — it is dated and honest.
+
+
+**[Download the Security PDF](security-posture.pdf)** ·
+**Runbooks:** [AI Security Middleware](https://files.ysl150.com/runbooks/ai-security-middleware/) ·
+[CSP Setup](https://files.ysl150.com/runbooks/csp-setup/) ·
+[Entitlement](https://files.ysl150.com/runbooks/entitlement/) ·
+[Data Layer](https://files.ysl150.com/runbooks/data-layer/) ·
+[Page-Level Script Risk](https://files.ysl150.com/runbooks/script-privilege/) ·
+**In this KB:** [Key Management Lifecycle](key-management-lifecycle.html) ·
+[Key Rotation 1-2-3](key-rotation-123.html) ·
+[Security Audit](security-audit.html) ·
+[Entitlement Strategy](entitlement-strategy.html)
+
+### Key terms at a glance
+
+| Term | What it is | In CRM Sync |
+|------|-----------|-------------|
+| **RSA** | The original public-key algorithm (1977): a key pair whose security rests on factoring very large numbers. Used for signatures and certificates, and for key exchange in older TLS. A large enough quantum computer running Shor's algorithm would break it, and the same is true of elliptic-curve keys. | Not used. The `crm-sync.dev` certificate is ECDSA P-256 and mandates are signed with Ed25519: smaller and faster than RSA, but just as quantum-vulnerable, like almost every signature on the web today. |
+| **TLS 1.2** | The 2008 version of the protocol that encrypts web traffic. Still secure when configured well and still widely supported, but its key exchange has no post-quantum option. | Accepted for older clients, with TLS 1.0 and 1.1 refused. Modern browsers use TLS 1.3 instead. |
+| **Post-quantum TLS 1.3** | TLS 1.3 with a hybrid key agreement (X25519 + ML-KEM-768) so traffic recorded today can't be decrypted later by a quantum computer. | On every plan at no extra cost: Cloudflare negotiates it automatically whenever the visitor's browser supports it (`crm-sync.dev` negotiated `X25519MLKEM768` in Chrome on 2026-11-30). See [§5](#5--cryptography-defined). |
+| **Fixed-fee TLS for AI and API calls** | Paying for security work as part of a fixed plan rather than per request, per token or per gigabyte of egress. | AI-agent and API calls reach CRM Sync over TLS; data resolution, encryption and key logic run on a fixed-fee Xano plan with no egress charge, so call volume doesn't add security cost ([spec FR-COST-01–05](FUNCTIONAL-SPEC.md)). |
+| **TLS and encryption libraries** | The code that implements the cryptography: OpenSSL, BoringSSL, rustls for TLS; WebCrypto (`crypto.subtle`) and similar for application encryption. Rule of thumb: use a maintained library, never your own. | TLS is terminated by Cloudflare, not by CRM Sync code. Application cryptography (AES-256-GCM, HMAC-SHA256, SHA-256, Ed25519) uses only the platform's WebCrypto, with zero third-party packages ([SBOM](https://crm-sync.dev/.well-known/sbom)). |
+| **RBAC** *(role-based)* | Access follows the role you hold: "editor", "admin". Simple, but a role is a standing, all-or-nothing grant. | Purchase-granted roles set the ceiling. ([Entitlement Strategy](entitlement-strategy.html)) |
+| **ABAC** *(attribute-based)* | Access depends on attributes of the user, the object and the context: plan, region, consent state, time. NIST treats RBAC as the special case where the attribute is "role". | Capability caps, entitlement state and the consent snapshot are the attributes that constrain within the role. |
+| **ReBAC** *(relationship-based)* | Access follows a relationship in a graph: "member of this group", "owner of this folder", "shared with this person". | Not a separate engine here: access follows per-subject entitlement records rather than a relationship graph. |
+| **Row-level rules** *(RuBAC, rule-based)* | Rules evaluated on each record per request, so two people querying the same table see different rows. | Entitlements are evaluated per object, per request, at the data plane; a denial is the default and leaves a ledger record. |
 
 ---
 
