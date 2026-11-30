@@ -185,6 +185,28 @@ Sources: [Xano: encrypting fields in your database](https://www.xano.com/learn/e
 
 ---
 
+## 6 · Namespaces: nested subdomains, wildcards and paths
+
+For organizations that split one brand across regions, teams or products, such as `uk.brand.com`,
+`dev.uk.brand.com` or `brand.com/uk`. Each split needs its own TLS and script rules, and each is a route
+by which code from one part of the namespace can take over another. *(Added 2026-11-30.)*
+
+![One brand, three kinds of namespace: brand.com and uk.brand.com are covered by the free certificate and a one-level wildcard, dev.uk.brand.com is not; paths share one origin, so an add-on on one path reaches all of them; three takeover routes are a dangling DNS record, an add-on on a shared origin, and a parent-domain cookie](namespace-tls-map.svg)
+
+| Namespace | TLS | What can hijack it | Rule |
+|-----------|-----|--------------------|------|
+| **Apex** `brand.com` | Covered by the platform's free certificate. | A parent-domain cookie (`Domain=brand.com`) is sent to every subdomain. | Set session cookies host-only with the `__Host-` prefix (Secure, `Path=/`, no `Domain`). |
+| **One level** `uk.brand.com` | A wildcard `*.brand.com` covers exactly one level. | A **dangling DNS record**: the hostname still points at a store, page host or bucket that was closed, and whoever claims it serves their code under your name, with a valid certificate. | Keep a DNS inventory; delete records when a service is shut down; give each region its own Content Security Policy. |
+| **Nested** `dev.uk.brand.com` | **Not** covered by `*.brand.com`. Needs `*.uk.brand.com` or a dedicated certificate (on Cloudflare: Advanced Certificate Manager, a paid add-on). | Test and staging hostnames are the ones most often forgotten, and a parent-domain cookie reaches them too. | Issue certificates for every level in use; keep test hosts off the production cookie domain. |
+| **Paths** `brand.com/uk` | One certificate, one origin. Paths are **not** a security boundary: the origin is scheme + host + port. | A **front-end add-on** (chat widget, tag, app embed) added to one path, or a compromised version of it, runs with the whole origin's access: cookies, storage and signed-in API calls on every other path. | Put high-trust apps (checkout, account, admin) on their own subdomain, not a path; limit scripts with a CSP; prefer iframe embeds, which run in their own origin. |
+| **Whole namespace** | HSTS with `includeSubDomains` forces HTTPS on every subdomain. | A subdomain that can't do HTTPS stops working once it's set. | Turn on `includeSubDomains` (and preload) only after every subdomain serves HTTPS. Set the minimum TLS version (1.2) for the whole zone. |
+
+**In CRM Sync.** CRM Sync's storefront scripts are themselves front-end add-ons on customers' sites.
+Treat them like any other: allowlist the CRM Sync origin in the Content Security Policy only on the hosts
+that use them, and keep them off checkout, account and admin hosts unless a feature there needs them.
+
+---
+
 ## Authentication layers
 
 Four independent mechanisms; compromising one does not compromise the others.
