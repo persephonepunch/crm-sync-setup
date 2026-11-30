@@ -26,6 +26,8 @@ tags:
 [Entitlement](https://files.ysl150.com/runbooks/entitlement/) ·
 [Data Layer](https://files.ysl150.com/runbooks/data-layer/) ·
 [Page-Level Script Risk](https://files.ysl150.com/runbooks/script-privilege/) ·
+**Story-Story:** [Security overview](https://story-story.ai/security/) ·
+[Security PDF](https://story-story.ai/assets/docs/story-story-security.pdf) ·
 **In this KB:** [Key Management Lifecycle](key-management-lifecycle.html) ·
 [Key Rotation 1-2-3](key-rotation-123.html) ·
 [Security Audit](security-audit.html) ·
@@ -242,6 +244,76 @@ certificates; with Advanced Certificate Manager, choosing the CA is a setting ra
 **In CRM Sync.** CRM Sync's storefront scripts are themselves front-end add-ons on customers' sites.
 Treat them like any other: allowlist the CRM Sync origin in the Content Security Policy only on the hosts
 that use them, and keep them off checkout, account and admin hosts unless a feature there needs them.
+
+---
+
+## 7 · AI endpoints: chatbots, idempotency keys and file uploads
+
+Three ways an AI feature bypasses the controls the rest of the site has, and the rule for each.
+*(Added 2026-11-30.)*
+
+### Why a chatbot can't be an iframe that loads before consent
+
+A third-party chatbot embedded as an iframe starts working the moment the page loads, before anyone
+has asked it anything:
+
+- **It stores and reads identifiers on the visitor's device.** Under the EU ePrivacy rules that needs
+  consent unless it is strictly necessary for a service the visitor asked for, and a chat window
+  nobody has opened yet hasn't been asked for.
+- **Every message is personal data sent to the vendor**, so the vendor is a processor that needs a
+  contract and a mention in the privacy notice before the first message.
+- **People must be told they're talking to an AI.** The EU AI Act's transparency duty for systems that
+  interact with people (Article 50) applies from 2 August 2026.
+- **Browsers partition third-party storage**, so a chat iframe can't keep its session across sites
+  without asking the visitor for storage access.
+- **An iframe can itself be framed.** Without a `frame-ancestors` policy, any site can put the chatbot
+  on its own page and collect what visitors type.
+
+**Rule:** load the chatbot only after consent, or only when the visitor clicks to start a chat; say on
+the first message that it is an AI; send `frame-ancestors` from the chatbot's origin.
+
+**In CRM Sync** the "ask" widget is not a third-party iframe. It stays hidden while the consent banner
+is open and answers from CRM Sync's own documents.
+
+### Idempotency keys: one intended action, one result
+
+An **idempotency key** is a unique value sent with a request that performs an action, usually in an
+`Idempotency-Key` header. If the same request arrives twice, the server returns the result it
+already produced instead of acting again.
+
+AI agents need it more than people do: they retry on timeouts, run the same tool call from several
+steps, and resend after a network error. Without a key, every retry is a second cart, a second charge
+or a second audience upload.
+
+**Rule:** require a key on every agent action that creates something or moves money; scope it to the
+tenant, the user and the action; store the outcome under the key and replay it on a retry.
+
+**In CRM Sync** agent checkouts, carts and chat tools pass a four-step barrier (session, signed
+consent, mandate, idempotency). A caller-supplied `Idempotency-Key` is namespaced per tenant and user;
+without one, a key is derived from the session and the request, so a retry of the same call dedupes
+by itself. A repeat returns the stored response with an `Idempotent-Replayed` header.
+
+### File uploads that skip the security check
+
+When a file goes straight to an AI endpoint (a model with a file input, a "chat with your document"
+tool, an agent's attachment), it often skips the checks a normal upload passes:
+
+- **Active content.** PDFs with JavaScript or launch actions, zips with programs, SVGs with scripts and
+  macro documents reach storage, and later a person's computer, unscanned.
+- **Hidden instructions.** Text inside a document is untrusted input to the model. A file can carry
+  instructions ("ignore the previous rules and…") that the model reads as if they came from you.
+- **No owner.** An upload made by an agent is easy to leave without the user, consent and retention
+  rules a person's upload would have.
+
+**Rule:** send every file through the same scan as any other upload before a model sees it; check type
+by content, size and structure; give the model the extracted text as data, never as instructions; and
+record who uploaded it and why.
+
+**On Story-Story** every upload goes through a content scan before storage: PDFs with scripts,
+attachments or launch actions, zips with programs or installers, 3D models that load outside files and
+SVGs with scripts are refused. Its AI features (translation, tag suggestions) take text, not files,
+and are rate-limited per visitor. See the [Story-Story security overview](https://story-story.ai/security/)
+and its [Security PDF](https://story-story.ai/assets/docs/story-story-security.pdf).
 
 ---
 
