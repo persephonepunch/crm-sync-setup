@@ -201,6 +201,32 @@ by which code from one part of the namespace can take over another. *(Added 2026
 | **Paths** `brand.com/uk` | One certificate, one origin. Paths are **not** a security boundary: the origin is scheme + host + port. | A **front-end add-on** (chat widget, tag, app embed) added to one path, or a compromised version of it, runs with the whole origin's access: cookies, storage and signed-in API calls on every other path. | Put high-trust apps (checkout, account, admin) on their own subdomain, not a path; limit scripts with a CSP; prefer iframe embeds, which run in their own origin. |
 | **Whole namespace** | HSTS with `includeSubDomains` forces HTTPS on every subdomain. | A subdomain that can't do HTTPS stops working once it's set. | Turn on `includeSubDomains` (and preload) only after every subdomain serves HTTPS. Set the minimum TLS version (1.2) for the whole zone. |
 
+### Choosing the certificate authority for a namespace
+
+A namespace with many hostnames and levels depends on whoever issues its certificates. There are two
+kinds of dependency, and only one of them is about price.
+
+| Question | Free ACME CA *(Let's Encrypt, Google Trust Services)* | Paid CA with an SLA *(OV/EV, warranty, support, a management portal)* |
+|-|-------------------------------------------------------|------------------------------------------------------------------------|
+| **You pay for** | Nothing; renewal is automated over the ACME protocol. | Validation, the warranty, support and the vendor's certificate-management platform. |
+| **Stop paying** | Nothing to lose. | Certificates already issued stay valid until they expire, but renewal, the SLA, support and the portal stop. With lifetimes capped at 200 days from March 2026, 100 from March 2027 and 47 from March 2029 (CA/Browser Forum ballot SC-081), that is months, not years. |
+| **CA fails** | Same risk as any CA. | Same risk; the SLA doesn't cover the browsers deciding to stop trusting the CA. |
+
+**The case in point: eMudhra (emSign), 2026.** On 17 October 2026 weak keys were found in eight eMudhra
+intermediate CAs, which were revoked the next day. Chrome removed the *emSign ECC Root CA - G3* and told
+site operators to "immediately acquire and install a new TLS certificate" from another hierarchy;
+Chrome and Mozilla stop trusting certificates under *emSign Root CA - G1* issued after 16 November 2026,
+and eMudhra reports Apple removing G1 on 30 November 2026. eMudhra has since stopped issuing public TLS
+certificates and is winding the business down. Customers had weeks to move every hostname, whatever
+their contract said. *(Sources: [Google Security Blog](https://blog.google/security/protecting-chrome-and-android-users-from-compromised-emudhra-intermediate-ca-certificates/),
+[eMudhra incident notice](https://emudhra.com/en/post/certificate-security-incident).)*
+
+**Rule: make the CA replaceable.** Issue through ACME so any CA can take over; publish CAA records naming
+at least two CAs; keep an inventory of every hostname, its certificate, issuer, expiry and owner; and
+don't let a vendor portal be the only place a certificate can be renewed. On Cloudflare, edge
+certificates come from Let's Encrypt, Google Trust Services or SSL.com, with Sectigo for backup
+certificates; with Advanced Certificate Manager, choosing the CA is a setting rather than a migration.
+
 **In CRM Sync.** CRM Sync's storefront scripts are themselves front-end add-ons on customers' sites.
 Treat them like any other: allowlist the CRM Sync origin in the Content Security Policy only on the hosts
 that use them, and keep them off checkout, account and admin hosts unless a feature there needs them.
