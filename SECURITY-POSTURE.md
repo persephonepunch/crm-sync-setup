@@ -144,6 +144,22 @@ Agent authority to transact does not rest on trusting our API. Every agent purch
 
 ---
 
+## 5 · Cryptography, defined
+
+Three terms that come up in security reviews, and where CRM Sync stands on each. *(Added 2026-11-30.)*
+
+| Term | What it means | In CRM Sync |
+|------|---------------|-------------|
+| **RSA in GitHub only is not enough** | Keys held in GitHub (SSH keys, deploy keys, commit signing) control who can change the code. They don't encrypt customer data at rest or in transit, and RSA and elliptic-curve keys are expected to be breakable by a large quantum computer. GitHub's own SSH has used a hybrid post-quantum key exchange (`sntrup761x25519`) since 2025-09-17, but that protects git traffic only. | Customer credentials are encrypted by the application (AES-256-GCM envelope, above), traffic uses post-quantum TLS 1.3 (below), and mandates are signed with Ed25519 keys published as a JWKS. None of it depends on keys stored in GitHub. |
+| **Xano layer for cryptography: use the one that fits your app** | Xano's function stack offers **field encryption** (JWE encode / decode, with the secret key kept in an environment variable), **password fields** (one-way hashing, checked rather than decrypted) and **SHA-256 / HMAC** filters. Choose by what you need back: *hash* what you only verify (passwords, one-time codes), *encrypt* what you must read back (tokens, API keys), *sign* what must be readable but tamper-evident (sessions, mandates). | Credential fields are encrypted in the Worker with platform WebCrypto before they're stored, so the key never sits in the database layer. Tenant keys are stored by SHA-256 digest; sessions are HMAC-signed; mandates are Ed25519-signed. |
+| **Post-quantum TLS 1.3** | A TLS 1.3 key agreement that pairs classical X25519 with ML-KEM-768 (`X25519MLKEM768`), so traffic recorded today can't be decrypted later by a quantum computer ("harvest now, decrypt later"). Cloudflare offers it on every TLS 1.3 site when the visitor's browser supports it, and to origins that support it. It protects the key agreement, not certificates: post-quantum signatures (ML-DSA) are only deployed between Cloudflare and origins so far. | `crm-sync.dev` negotiated **X25519MLKEM768 over TLS 1.3** (HTTP/3) in current Chrome, checked 2026-11-30. Ed25519 mandate signatures and HMAC sessions are classical, like the rest of the web today. |
+
+Sources: [Xano: encrypting fields in your database](https://www.xano.com/learn/encrypting-fields-database/) ·
+[Cloudflare: post-quantum cryptography](https://developers.cloudflare.com/ssl/post-quantum-cryptography/) ·
+[GitHub: post-quantum security for SSH access](https://github.blog/engineering/platform-security/post-quantum-security-for-ssh-access-on-github/)
+
+---
+
 ## Authentication layers
 
 Four independent mechanisms; compromising one does not compromise the others.
