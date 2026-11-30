@@ -206,11 +206,13 @@ by which code from one part of the namespace can take over another. *(Added 2026
 A namespace with many hostnames and levels depends on whoever issues its certificates. There are two
 kinds of dependency, and only one of them is about price.
 
-| Question | Free ACME CA *(Let's Encrypt, Google Trust Services)* | Paid CA with an SLA *(OV/EV, warranty, support, a management portal)* |
-|-|-------------------------------------------------------|------------------------------------------------------------------------|
-| **You pay for** | Nothing; renewal is automated over the ACME protocol. | Validation, the warranty, support and the vendor's certificate-management platform. |
-| **Stop paying** | Nothing to lose. | Certificates already issued stay valid until they expire, but renewal, the SLA, support and the portal stop. With lifetimes capped at 200 days from March 2026, 100 from March 2027 and 47 from March 2029 (CA/Browser Forum ballot SC-081), that is months, not years. |
-| **CA fails** | Same risk as any CA. | Same risk; the SLA doesn't cover the browsers deciding to stop trusting the CA. |
+| | Free ACME CA | Paid CA with an SLA | A CA you run and keep |
+|-|-|-|-|
+| **Examples** | Let's Encrypt, Google Trust Services | OV/EV certificates with a warranty, support and a management portal | A private PKI; your own signing keys |
+| **You pay for** | Nothing; renewal is automated over the ACME protocol. | Validation, the warranty, support and the vendor's certificate-management platform. | Your own time: keeping the root key offline, issuing, rotating and revoking. |
+| **Stop paying** | Nothing to lose. | Certificates already issued stay valid until they expire, but renewal, the SLA, support and the portal stop. With lifetimes capped at 200 days from March 2026, 100 from March 2027 and 47 from March 2029 (CA/Browser Forum ballot SC-081), that is months, not years. | Nothing to lose: you own it. |
+| **CA fails** | Same risk as any CA. | Same risk; the SLA doesn't cover the browsers deciding to stop trusting the CA. | You are the CA: a leaked root key is your incident, so keep it offline and issue short-lived certificates from an intermediate. |
+| **Trusted by** | Every browser. | Every browser. | **Only what you configure to trust it**, never browsers. It can't secure a public hostname. |
 
 **The case in point: eMudhra (emSign), 2026.** On 17 October 2026 weak keys were found in eight eMudhra
 intermediate CAs, which were revoked the next day. Chrome removed the *emSign ECC Root CA - G3* and told
@@ -220,6 +222,16 @@ and eMudhra reports Apple removing G1 on 30 November 2026. eMudhra has since sto
 certificates and is winding the business down. Customers had weeks to move every hostname, whatever
 their contract said. *(Sources: [Google Security Blog](https://blog.google/security/protecting-chrome-and-android-users-from-compromised-emudhra-intermediate-ca-certificates/),
 [eMudhra incident notice](https://emudhra.com/en/post/certificate-security-incident).)*
+
+**Boundary design: which trust anchor goes where.** A public CA belongs only at the public edge; everything
+behind it can run on trust you own and keep, so it doesn't depend on any CA's fees or fate.
+
+| Boundary | Who has to trust it | Trust anchor |
+|----------|---------------------|--------------|
+| **Public edge**: browser → `brand.com`, `uk.brand.com` | Every browser | A public CA, issued over ACME and replaceable (rule below). |
+| **Edge → origin**: Cloudflare → your server | Only Cloudflare | Cloudflare Origin CA certificates (free, trusted only by Cloudflare), with authenticated origin pulls or a tunnel so the origin accepts nothing else. |
+| **Service to service, devices, agents** (mutual TLS) | Only your own services | **A CA you run and keep**: one client certificate per service, scanner or agent, each revocable on its own. |
+| **Mandate permissions**: what an agent may buy, up to what cap | Anyone checking a mandate, offline | **Signing keys you keep**, published as a JWKS. In CRM Sync, mandates are Ed25519-signed and verifiable against `crm-sync.dev/.well-known/jwks.json` (§4); keys rotate through a recorded key ceremony (§1). |
 
 **Rule: make the CA replaceable.** Issue through ACME so any CA can take over; publish CAA records naming
 at least two CAs; keep an inventory of every hostname, its certificate, issuer, expiry and owner; and
