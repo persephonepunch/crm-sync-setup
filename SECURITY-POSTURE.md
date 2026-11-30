@@ -343,6 +343,19 @@ should leave. *(Added 2026-11-30.)*
 | **Firmware** | **Story-Story doesn't host firmware.** Its upload scan accepts images, PDFs, 3D models and document zips only, and refuses zips containing programs or firmware images (`.exe`, `.bin`, `.img`, installers). The card links to the vendor's vault: each image is registered with its full SHA-256 and SBOM, certified at upload (Ed25519), released only through a **grant**, and the device verifies the signature **before flashing**. See [Firmware Asset Publishing](firmware-asset-publishing.html) and [Firmware, SBOM & the CRA](firmware-sbom-cra.html). | Registry row, upload certificate and the hash-chained access ledger (every grant, denial and download) — the evidence the EU Cyber Resilience Act assumes. |
 | **Stream** (telemetry, MQTT/AMQP, video) | The **broker's admin interface is never public** (the RabbitMQ case above): management ports behind a VPN, authenticated proxy or tunnel. Each device connects with its **own client certificate** from a CA you run and keep (§6), with permission only for its own topics. Viewers see the stream through the companion app, read-only. | Broker logs of device connections, topic permissions and admin changes; a periodic check of the broker's admin users against the expected list. |
 
+**IP-to-IP: where the broker exposure is real.** This is not a browser or client-app risk: a browser or app reaches a broker through HTTPS, a proxy and a sign-in. The risk is devices that connect straight to a broker's IP address (MQTT on 1883/8883, AMQP on 5672/5671) with nothing in between, often on the same network as the management port (15672). One compromised device on that network can ask for an admin token, and then it reads every device's data and sends commands as the control system. Not every broker uses OAuth 2 sign-in, so not every broker had this exact flaw; the way they are deployed is the risk.
+
+| Devices | How they usually connect | What an admin token on the broker allows |
+|---|---|---|
+| POS terminals and registers | Store network to an in-store or back-office broker: order, price and payment events | Read transactions, push price or order changes, stop the lanes |
+| Scanners at the WMS | Warehouse Wi-Fi to the WMS or integration broker | Fake scans, misroute picks, corrupt stock counts that flow on to the ERP |
+| Label and receipt printers | Print jobs from a queue | Print or alter shipping labels, hold or drop jobs |
+| TV remotes, refrigerator screens | Home hub or vendor cloud broker | Read household activity, push content or commands to the screen |
+| Garage door openers, smart locks | Home hub or vendor cloud broker | Send open and unlock commands: physical access, not just data |
+| Routers at airports | Telemetry and configuration topics on the operator network | Push configuration, hide alarms, start a retry storm like the FAA router flood |
+
+For devices that reach a broker by IP: bind the management port to localhost or a separate management network, never the device network; firewall the device ports to known device address ranges; one certificate per device instead of a shared password in the firmware; each device may publish only to its own topics and subscribe only to its own command topic; devices can't reach each other or the management network; patch the broker and log every admin action.
+
 **Firmware and streaming audit, in order:**
 
 1. **Inventory.** Every device model, firmware version (hash + SBOM), broker, management port and
