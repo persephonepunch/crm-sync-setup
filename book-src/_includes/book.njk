@@ -75,7 +75,10 @@
       <li class="part"><span class="partno">{{ ch.n }}.</span> {{ ch.title }}</li>
       {%- for p in ch.pages %}
       <li><a href="/{{ p.slug }}/"{% if doc and doc.slug == p.slug %} class="on" aria-current="page"{% endif %}><strong>{{ p.number }}.</strong> {{ p.title }}</a></li>
-      {%- endfor %}{% endfor %}
+      {%- endfor %}
+      {%- if ch.title == "Security" %}
+      <li><a href="https://files.ysl150.com/runbooks/keys-tls-gtin/best-security-practice-checklist.pdf">Best security practice checklist (PDF) &#8599;</a></li>
+      {%- endif %}{% endfor %}
     </ol>
   </nav>
 
