@@ -473,6 +473,24 @@ Every published chunk carries a typed list of tags: market, locale, audience, co
 
 ![How Vec<Tag> organically feeds CRAG: events write typed tags onto each chunk; retrieval pre-filters, grades and corrects on them; failures loop back as new tags; why Vec<Tag> and Rust; why Rust in e-commerce, consent, security and data load; and every theme (Webflow to 11ty, Shopify, WordPress, AEM, Drupal, Joomla) loading through the vanilla Cloudflare helmet to the Xano release gate; Shopify product GraphQL to Vertex AI and CRAG, joined by the Shopify GID, with price and stock fetched live; and heap vs stack with key bit lengths, why bit length alone does not answer the eMudhra compromise; and key length in TLS 1.2 vs TLS 1.3](https://persephonepunch.github.io/crm-sync-setup/assets/vec-tag-feeds-crag.svg)
 
+#### Key criteria: what to require of every key
+
+The figure's last two panels show where key material lives and how key length differs between TLS 1.2 and TLS 1.3. Length is one criterion of seven. The eMudhra intermediates had the right length and still failed on the first.
+
+| Criterion | What to require | Why |
+|---|---|---|
+| **Randomness** | Generate keys from the operating system's secure random source (`getrandom`, `crypto.getRandomValues`) or inside an HSM; never from a seed, a timestamp or a ceremony script | The October 2026 eMudhra keys were long enough but made with too little randomness, so they were computed from their public certificates |
+| **Algorithm and length** | Ed25519 for your own signatures; ECDSA P-256 or RSA-3072 and up where a partner requires it; no new long-lived RSA-2048 keys | RSA-2048 gives about 112-bit security; Ed25519 and P-256 about 128-bit, with far smaller keys |
+| **Lifetime** | Certificates issued and renewed by ACME; signing keys rotated on a schedule; retired keys verify until their `not_after` | Let's Encrypt moves to 64-day certificates on 10 February 2027 and 45 days in 2028; public TLS certificates are capped at 47 days from March 2029 |
+| **Custody** | Private keys in a key manager, an HSM or platform secrets; never in a repository, a prompt or a log; one copy in memory, zeroised on drop | A key that is copied can't be revoked everywhere it went |
+| **Protocol** | TLS 1.3 on every hostname, minimum 1.2 until every client supports 1.3; hybrid `X25519MLKEM768` key exchange on | 1.3 requires forward secrecy and drops weak groups and ciphers; the hybrid share protects recorded traffic against a future quantum attacker |
+| **Chain and distrust** | An inventory of which certificates chain through which CA, a second CA ready for ACME, and trust stores kept current | When a root program distrusts a CA, everything on its chain stops; the inventory says what to reissue |
+| **Evidence** | Every TLS connection's version, cipher and client-certificate result written as an event to the Xano ledger, with the request ID | Proves which version and cipher served each request, and shows any client still on 1.2 before you raise the minimum |
+
+**TLS 1.3 on Cloudflare:** [turn on TLS 1.3](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/tls-13/) · [set the minimum TLS version](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/) · [cipher suites by version](https://developers.cloudflare.com/ssl/reference/cipher-suites/) · [post-quantum key agreement](https://developers.cloudflare.com/ssl/post-quantum-cryptography/) · [TLS 1.3 against TLS 1.2, in the Keys KB](https://files.ysl150.com/runbooks/keys-tls-gtin/#7-tls-13-against-tls-12)
+
+**TLS events in Xano:** a Worker reads each request's TLS details from [`request.cf`](https://developers.cloudflare.com/workers/runtime-apis/request/#incomingrequestcfproperties): `tlsVersion`, `tlsCipher` and, with mutual TLS, `tlsClientAuth.certVerified`. It writes them with the request ID to an append-only Xano table through the signed request described in [Paired Cloudflare and Xano checks](https://files.ysl150.com/runbooks/keys-tls-gtin/#9-paired-cloudflare-and-xano-checks-the-ai-security-boundary) ([step by step](https://files.ysl150.com/runbooks/keys-tls-gtin/#step-by-step-the-workers-secret-and-a-signed-request-to-xano)). Xano then holds the evidence: which version and cipher served each event, which clients are still on 1.2, and when a client certificate failed. For the business view, see [What TLS does, in plain words](https://files.ysl150.com/runbooks/pq-tls-business-guide/#what-tls-does-in-plain-words).
+
 | Why Rust | What it prevents |
 |---|---|
 | **E-commerce** | Money is typed with its ISO 4217 currency, and idempotency keys are a type, so a retried checkout or mandate never acts twice |
