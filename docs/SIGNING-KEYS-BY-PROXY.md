@@ -87,7 +87,7 @@ AI work signs on every event: each pull request, each consent change, each new m
 | **Plugins without memory safety, with hard-coded upserts** | A plugin or application writes straight into the database with hard-coded upserts, outside the event path: no signature, no consent check, no ledger entry. A memory bug in it can expose keys held in the same process | Plugins hold no signing keys and no direct write access; every write passes the gate as a signed event; the gate runs memory-safe code (Rust, Wasm) |
 | **Unsigned device commands and soft firmware: households** | Home appliances accept commands from anyone who reaches their login page, as the supermarket controllers did in October 2026, and stream usage data that shows when the home is empty | An encrypted streaming gate the household controls, a certificate per appliance with household-held keys, signed commands within firmware limits, and hardened, signed firmware |
 
-**Distributed keys and rolling data gating.** The answer to these risks is to spread keys across the systems that act, each with its own scoped grant, and to have AI check every write against consent, market rules and mandates as it arrives: a gate that rolls with the data instead of a batch review after it. That model only holds if nothing writes around the gate. A plugin that hard-codes upserts into the data store, or runs in a runtime without memory safety, is a side door: its writes carry no signature, and a single memory-corruption bug can hand an attacker the keys and the write path together. October 2026 made the point twice: [php2shell](https://persephonepunch.github.io/crm-sync-setup/entitlement-security.html) gave unauthenticated code execution in the PHP runtime under every WordPress, Drupal, Magento, Joomla and Laravel host, whatever the plugin code, and an AI gateway package was compromised for the second time this year, again stealing signing keys and AI provider keys from the environment it ran in.
+**Distributed keys and rolling data gating.** The answer to these risks is to spread keys across the systems that act, each with its own scoped grant, and to have AI check every write against consent, market rules and mandates as it arrives: a gate that rolls with the data instead of a batch review after it. That model only holds if nothing writes around the gate. A plugin that hard-codes upserts into the data store, or runs in a runtime without memory safety, is a side door: its writes carry no signature, and a single memory-corruption bug can hand an attacker the keys and the write path together. October 2026 made the point twice: [php2shell](https://persephonepunch.github.io/crm-sync-setup/entitlement-security.html) (CVE-2026-109618 and CVE-2026-109619, patched on 21 October) could give unauthenticated code execution in the PHP runtime itself, under WordPress, Drupal, Magento, Joomla and Laravel hosts alike, whatever the plugin code, with mod_php setups the most exposed, and an AI gateway package was compromised for the second time this year, again stealing signing keys and AI provider keys from the environment it ran in.
 
 Key exchange on events is what moves signing out of the SLA application and into infrastructure the organization owns. The rest of this article shows what that takes: whose keys, which grants, and where each market's rules apply.
 
@@ -126,7 +126,7 @@ Three details fit this article's model:
 
 ### The same month, on the shop floor: refrigeration controllers in France and the UK
 
-The eMudhra keys were weak; in October's other incident there were no keys at all. On the night of 11 October 2026, attackers reached the refrigeration controllers of hundreds of French supermarkets, including Intermarché, Netto, Coopérative U, Carrefour, Monoprix and E.Leclerc stores. The Danfoss controllers ran web servers open to the internet, and many accepted the username `admin` with the current date as the password. The attackers set cases to defrost with food inside: some reached about 50 °C within six hours, some equipment melted or caught fire, and the change went unnoticed because it raised no alarm and no staff were present. No data was stolen; the losses ran to tens of millions of euros. Danfoss had shipped a fix for its current AK-SM800A series in August 2025, but older units were end-of-life. The Prime Minister asked ANSSI to investigate, and its director said the controllers urgently needed disconnecting from the internet.
+The eMudhra keys were weak; in October's other incident there were no keys at all. On the night of 11 October 2026, attackers reached the refrigeration controllers of hundreds of French supermarkets, including Intermarché, Netto, Coopérative U, Carrefour, Monoprix and E.Leclerc stores. The Danfoss controllers, many of them end-of-life, ran web management pages open to the internet. How the attackers got in has not been confirmed: CERT-FR told operators to change weak and default passwords, and older Danfoss firmware was already known to accept a hidden password derived from the current date (Synacktiv, 2023). The attackers set cases to defrost with food inside: some reached about 50 °C within six hours, some equipment melted or caught fire, and the change went unnoticed because it raised no alarm and no staff were present. No data was stolen; the losses ran to tens of millions of euros. Danfoss had shipped a fix for its current AK-SM800A series in August 2025, but older units were end-of-life. The Prime Minister asked ANSSI to investigate, and its director said the controllers urgently needed disconnecting from the internet.
 
 On 13 October, UK Cyber Defence found more than 800 UK refrigeration and building controllers with their login pages on the open internet. By early November, UK victims were confirmed: a West London wholesaler, Langridge Organic, found six of its ten cold-room controllers, running Copeland's Dixell XWEB software, set to defrost with a 150 °F maximum and their temperature alerts switched off. Manual checks saved its stock. The NCSC said it was aware of a small number of affected UK organisations. On 2 November, similar attacks hit supermarket refrigeration in Belgium, Luxembourg, the Netherlands, Sweden, Estonia, Ireland and Portugal. No one has been publicly identified as responsible.
 
@@ -159,7 +159,7 @@ Households need two things before anything else: **an encrypted data streaming g
 
 | Requirement | What it means at home | What it stops |
 |---|---|---|
-| **No open login page, no default password** | Each appliance ships with a unique credential and no management page on the internet | The October method: find the page, type `admin` and the date |
+| **No open login page, no default password** | Each appliance ships with a unique credential and no management page on the internet | The October method: find the open page, then log in with a default, weak or date-derived password |
 | **An encrypted data streaming gate** | Telemetry and camera video leave the home only encrypted, through one gate the household controls, and only for the purposes the household agreed to | Usage data revealing when the home is empty; silent streaming to parties the household never chose |
 | **Keys held by the household** | Every appliance has its own certificate, and the household holds the keys that pair it to apps and services, so access can be revoked one device or one service at a time | A manufacturer, installer or app keeping standing access after the household has moved on |
 | **Signed commands within safe limits** | Remote commands from an app or cloud are signed, checked against what the household granted, and kept within limits set in firmware | A fridge told to run a 50 °C defrost, or a heating system turned off in winter |
@@ -612,6 +612,20 @@ Move AI onto keys you own and grants you can revoke, without a lockout: inventor
 - **Embed LTV**: revocation info and timestamps embedded, so documents stay verifiable after the relationship ends.
 
 The cutover is done when every key has an issuer you chose, every action has a grant you can revoke, and every market's data has a region you can prove.
+
+## Runbooks
+
+Step-by-step guides for the controls in this article:
+
+- [Keys, TLS and GTINs: a knowledge base for developers](https://files.ysl150.com/runbooks/keys-tls-gtin/)
+- [Rust and Webflow: a typed Worker for the publish webhook](https://files.ysl150.com/runbooks/keys-tls-gtin/rust-and-webflow/)
+- [Locked twice: Cloudflare, Xano and post-quantum readiness](https://files.ysl150.com/runbooks/pq-tls-business-guide/)
+- [AI security middleware](https://files.ysl150.com/runbooks/ai-security-middleware/)
+- [Entitlement runbook](https://files.ysl150.com/runbooks/entitlement/)
+- [SAP critical CVEs runbook](https://files.ysl150.com/runbooks/sap-cves/)
+- [Data layer runbook](https://files.ysl150.com/runbooks/data-layer/)
+- [Global martech and conversions runbook](https://files.ysl150.com/runbooks/global-martech/)
+- [CSP setup runbook](https://files.ysl150.com/runbooks/csp-setup/)
 
 ## Related
 
