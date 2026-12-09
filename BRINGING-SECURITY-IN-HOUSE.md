@@ -20,9 +20,9 @@ tags:
 
 Nov 13, 2026 · Yoonsun Lee
 
-**Also in the ECC Rust Book:** [Bringing security and data in house](https://ecc-rust-book.yoonsunlee150.workers.dev/key-management) ·
-[Function gating across clouds](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating) ·
-[Parsing at the gate: Shopify and Webflow](https://ecc-rust-book.yoonsunlee150.workers.dev/parsing-at-the-gate)
+**Also in the ECC Rust Book:** [Bringing security and data in house](https://files.ysl150.com/books/ecc-names-rust/key-management) ·
+[Function gating across clouds](https://files.ysl150.com/books/ecc-names-rust/function-gating) ·
+[Parsing at the gate: Shopify and Webflow](https://files.ysl150.com/books/ecc-names-rust/parsing-at-the-gate)
 
 **Related knowledge base:**
 [Key Management Lifecycle](docs/KEY-MANAGEMENT-LIFECYCLE.md) ·
@@ -62,7 +62,7 @@ failure in one is caught by the next:
 
 - **Rules (layer 4)** are role-based access turned into rule-based access: the decision is made for each request and
   each record, using facts the role can't know, such as this customer's consent, this market's law and this export's
-  purpose. See [RuBAC compared with perimeter login](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#rubac-compared-with-perimeter-login-sap-role-login).
+  purpose. See [RuBAC compared with perimeter login](https://files.ysl150.com/books/ecc-names-rust/function-gating#rubac-compared-with-perimeter-login-sap-role-login).
 - **Row-based encryption (layer 5)** means each sensitive row is encrypted with a data key named by its `kid`, and
   signed and chained to the row before it. An administrator, an integration or a database dump without the key gets
   ciphertext. A changed row breaks the chain. Rotating a key re-encrypts rows a batch at a time, without taking the
@@ -140,7 +140,7 @@ grant the team owns, attested by an in-house key, not a key rented from a link o
 
 One Shopify app has **one client secret** (the "API secret key" in the Dev Dashboard), and Shopify uses it to sign
 four different things. Public apps that sign in as themselves add a second key pair, covered in
-[Signing in as the app](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#signing-in-as-the-app-rs256-or-es256-not-eddsa).
+[Signing in as the app](https://files.ysl150.com/books/ecc-names-rust/function-gating#signing-in-as-the-app-rs256-or-es256-not-eddsa).
 
 | What Shopify signs | Header or field | Algorithm and encoding | How the Worker checks it |
 |---|---|---|---|
@@ -156,7 +156,7 @@ matches either, then delete the old one once it's revoked. A per-tenant secret i
 a time.
 
 The same check in Rust, for a gate compiled once and run in a Worker or a native service
-(see [One Rust crate, layered into WebAssembly](https://ecc-rust-book.yoonsunlee150.workers.dev/parsing-at-the-gate#one-rust-crate-layered-into-webassembly-ownership-javy-and-conditional-loading)):
+(see [One Rust crate, layered into WebAssembly](https://files.ysl150.com/books/ecc-names-rust/parsing-at-the-gate#one-rust-crate-layered-into-webassembly-ownership-javy-and-conditional-loading)):
 
 ```rust,ignore
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -192,7 +192,7 @@ token** is a bearer token for one site, and it signs nothing.
 as a bearer token on every call puts a reusable key in a browser, even when it is scoped to one brand and dropped at
 sign-out. Use `webflow.getIdToken()` plus `/v2/token/resolve` instead: the token expires within minutes and names
 the user. The Worker then maps that user to a tenant and its entitlements,
-the same way the [sign-in page](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#rubac-compared-with-perimeter-login-sap-role-login) does.
+the same way the [sign-in page](https://files.ysl150.com/books/ecc-names-rust/function-gating#rubac-compared-with-perimeter-login-sap-role-login) does.
 
 ```rust,ignore
 /// Webflow webhook: hex HMAC-SHA256 over "timestamp:body", refused if older than five minutes.
@@ -353,7 +353,7 @@ render in a slot Shopify controls, from a limited set of components, in a sandbo
 
 **The split:** the block holds the small, fast decision that must happen inside checkout. The Worker holds everything
 that needs keys, network, files or history: signatures, the release gate, R2, the ledger. The same Rust crate compiles
-to both, so the rule is written once (see [Rust or Javy for a Shopify Function](https://ecc-rust-book.yoonsunlee150.workers.dev/parsing-at-the-gate#rust-or-javy-for-a-shopify-function)).
+to both, so the rule is written once (see [Rust or Javy for a Shopify Function](https://files.ysl150.com/books/ecc-names-rust/parsing-at-the-gate#rust-or-javy-for-a-shopify-function)).
 Shopify revises the Function limits; check the [Shopify Functions reference](https://shopify.dev/docs/api/functions)
 for current figures before relying on one.
 
@@ -362,7 +362,7 @@ for current figures before relying on one.
 Data is one half of bringing things in house; files are the other. Media, docs and Markdown, Rust books, video,
 responsive source sets, 3D models and any other MIME type can share **one R2 resource**, behind the same Worker and the
 same gate. R2 charges **no egress fees**, and the Worker that reads it runs on the same network, so serving a file to
-Shopify, Webflow, an app or a buyer adds no cross-cloud transfer charge. That is the [egress gap](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#egress)
+Shopify, Webflow, an app or a buyer adds no cross-cloud transfer charge. That is the [egress gap](https://files.ysl150.com/books/ecc-names-rust/function-gating#egress)
 closed for files.
 
 ```text
@@ -463,8 +463,8 @@ around each run, so your ledger can prove what went in:
 **For SAP and other ERPs specifically:** an export with no key is the normal case, not a mistake. ECC was never designed
 to sign a CSV. AS2 adds a signature in transit, but nothing records it once the file lands. Signing the receipt at the
 gate gives the export the same proof as a signed webhook, without changing the ERP. See
-[SAP to Google over EDI](https://ecc-rust-book.yoonsunlee150.workers.dev/sap-to-google-edi) for the IDoc route and
-[a nightly SAP load through a bulk loader](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#example-a-nightly-sap-load-through-a-bulk-loader-longer-than-an-hour)
+[SAP to Google over EDI](https://files.ysl150.com/books/ecc-names-rust/sap-to-google-edi) for the IDoc route and
+[a nightly SAP load through a bulk loader](https://files.ysl150.com/books/ecc-names-rust/function-gating#example-a-nightly-sap-load-through-a-bulk-loader-longer-than-an-hour)
 for the token side of the same job.
 
 ## Workers, Turnstile and the WAF
@@ -585,7 +585,7 @@ not who can reach the app. It is set per app in the Dev Dashboard under **Settin
 |---|---|---|
 | **Enforcement** | Off: the policy is only tested. On: Admin API calls from anywhere else get `403` | Turn on only after **Run test** comes back clean |
 | **Always allowed** | Dev previews on dev stores, and Direct API access from embedded admin pages | The embedded app's own browser calls don't need an entry |
-| **IP addresses or CIDR ranges** | Up to 250 lines; IPv4 `/16` or narrower, IPv6 `/32` or narrower | Cloudflare's published ranges, split to fit: 47 entries (see [Allowlisting an app that runs on Cloudflare](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#allowlisting-an-app-that-runs-on-cloudflare)) |
+| **IP addresses or CIDR ranges** | Up to 250 lines; IPv4 `/16` or narrower, IPv6 `/32` or narrower | Cloudflare's published ranges, split to fit: 47 entries (see [Allowlisting an app that runs on Cloudflare](https://files.ysl150.com/books/ecc-names-rust/function-gating#allowlisting-an-app-that-runs-on-cloudflare)) |
 | **Networks (ASN)** | Allow a provider's whole network | Leave Cloudflare's ASN 13335 out: Workers egress has no ASN in Shopify's lookup, so it blocked every request in testing |
 | **Limit ASNs to countries** | Narrows ASN entries to chosen countries; IP ranges aren't affected | Not needed when no ASN is listed |
 | **Test against recent traffic** | Replays the policy against 30 days of Admin API calls and lists what would be blocked | Run before each change; a Xano instance calling Shopify directly shows up here first |

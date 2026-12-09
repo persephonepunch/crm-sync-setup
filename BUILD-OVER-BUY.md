@@ -26,7 +26,7 @@ keywords:
 
 **Read the full playbook: [Build Over Buy](https://claude.ai/artifact/3ooeS962TpwgeQh1A8HJWX)** (English and Korean).
 
-**Related articles:** [ECC cutover: ECC direct to Google](https://ecc-rust-book.yoonsunlee150.workers.dev/ecc-direct-to-google) · [ECC to S/4HANA cutover checklist](https://crm-sync.dev/ai-cutover-checklist) · [PIM Sync](https://www.crm-sync.dev/pages/pim-sync) · [Migrate from Gadget to PIM Sync](https://www.crm-sync.dev/pages/pim-sync#pim-sync-migrate-from-gadget) · [Klaviyo migration](https://crm-sync.dev/products/klaviyo-data-migration) · [AI task runner (Claude Tool Runner)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner)
+**Related articles:** [ECC cutover: ECC direct to Google](https://files.ysl150.com/books/ecc-names-rust/ecc-direct-to-google) · [ECC to S/4HANA cutover checklist](https://crm-sync.dev/ai-cutover-checklist) · [PIM Sync](https://www.crm-sync.dev/pages/pim-sync) · [Migrate from Gadget to PIM Sync](https://www.crm-sync.dev/pages/pim-sync#pim-sync-migrate-from-gadget) · [Klaviyo migration](https://crm-sync.dev/products/klaviyo-data-migration) · [AI task runner (Claude Tool Runner)](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-runner)
 
 **Security:** [Xano claims and extras](https://docs.xano.com/building-backend-features/user-authentication-and-user-data/separating-user-data) · [Xano entitlements](https://docs.xano.com/building-backend-features/user-authentication-and-user-data) · [Shopify and SAP: Domain Is Not Identity](https://claude.ai/artifact/GXu85VqcrEkDRKpiLJxwBJ) · [Definitions: short token, long-run data stream, TLS](TRUST-VOCABULARY.md)
 

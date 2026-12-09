@@ -24,12 +24,12 @@ Nov 13, 2026 · Yoonsun Lee
 ![How g:id links to the Shopify GID namespace. The Shopify product GID gid://shopify/Product/8123456789 and variant GID gid://shopify/ProductVariant/4455667788 give their numbers to the Google offer ID shopify_KR_8123456789_4455667788, with item_group_id 8123456789. The Merchant API v1 names the product accounts/{merchantId}/products/ko~KR~offerId, so the full key is GID plus content language plus feed label. Back to Shopify: split the offer ID on underscores; the last part rebuilds the variant GID and the second last the product GID, with no lookup table. A custom offer ID such as fo1-KR-0142 has no numbers to parse, so the canonical record stores the GID and its offers. Rules: never change a live offer ID, derive it from the variant GID, one offer per variant per target country, up to 50 characters.](https://persephonepunch.github.io/crm-sync-setup/assets/gid-to-offer-id.svg)
 
 **Related knowledge base:**
-[ECC direct to Google](https://ecc-rust-book.yoonsunlee150.workers.dev/ecc-direct-to-google) ·
-[ECC market prices and FX](https://ecc-rust-book.yoonsunlee150.workers.dev/ecc-direct-to-google#market-prices-and-fx-one-price-read-everywhere) ·
-[ECC revenue and WMS risk register](https://ecc-rust-book.yoonsunlee150.workers.dev/ecc-direct-to-google#revenue-and-wms-risk-register) ·
-[SAP to Google EDI](https://ecc-rust-book.yoonsunlee150.workers.dev/sap-to-google-edi) ·
-[SAP Fiori-style UI5 apps at the edge](https://ecc-rust-book.yoonsunlee150.workers.dev/s4hana-alternative#substitutes-at-the-edge) ·
-[An alternative to a full S/4HANA upgrade](https://ecc-rust-book.yoonsunlee150.workers.dev/s4hana-alternative) ·
+[ECC direct to Google](https://files.ysl150.com/books/ecc-names-rust/ecc-direct-to-google) ·
+[ECC market prices and FX](https://files.ysl150.com/books/ecc-names-rust/ecc-direct-to-google#market-prices-and-fx-one-price-read-everywhere) ·
+[ECC revenue and WMS risk register](https://files.ysl150.com/books/ecc-names-rust/ecc-direct-to-google#revenue-and-wms-risk-register) ·
+[SAP to Google EDI](https://files.ysl150.com/books/ecc-names-rust/sap-to-google-edi) ·
+[SAP Fiori-style UI5 apps at the edge](https://files.ysl150.com/books/ecc-names-rust/s4hana-alternative#substitutes-at-the-edge) ·
+[An alternative to a full S/4HANA upgrade](https://files.ysl150.com/books/ecc-names-rust/s4hana-alternative) ·
 [From product.csv to Consented Conversions](CONSENTED-DATA-LAYER.md) ·
 [Copper to Fiber: 2000s-Era Network Debt and Short-Term Paired Fixes](COPPER-TO-FIBER-LEGACY-NETWORKS.md)
 
@@ -192,7 +192,7 @@ Cut over by loading the CSV once into GraphQL, then switching all writes to Grap
 
 SAP already holds every quantity as value + unit with an ISO code, and the break happens when that data is flattened into the product.csv shape on its way to the storefront. Each app downstream then reads the flattened copy, keeps its own version, and has no path back to the ERP's units, currency or origin data, so the loss becomes permanent.
 
-For ECC specifically, see [ECC direct to Google](https://ecc-rust-book.yoonsunlee150.workers.dev/ecc-direct-to-google) (converting ECC's own data straight into Merchant Center's shape) and, for the screens, [Fiori-style UI5 apps at the edge](https://ecc-rust-book.yoonsunlee150.workers.dev/s4hana-alternative#substitutes-at-the-edge) calling ECC's OData services through the gate.
+For ECC specifically, see [ECC direct to Google](https://files.ysl150.com/books/ecc-names-rust/ecc-direct-to-google) (converting ECC's own data straight into Merchant Center's shape) and, for the screens, [Fiori-style UI5 apps at the edge](https://files.ysl150.com/books/ecc-names-rust/s4hana-alternative#substitutes-at-the-edge) calling ECC's OData services through the gate.
 
 | SAP source | What SAP holds | What the CSV shape keeps | Lossless target in the Catalog data layer |
 |---|---|---|---|
