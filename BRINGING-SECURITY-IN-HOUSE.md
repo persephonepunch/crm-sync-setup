@@ -93,18 +93,18 @@ platform's dashboard. It is recorded **by fingerprint only**: no key value appea
 
 ## Working examples in Xano
 
-Each technique, and where it runs in the CRM Sync workspace (workspace 4).
+Each technique, and where it runs in the CRM Sync workspace.
 
 | What it shows | Where |
 |---|---|
-| **HMAC-SHA256 with a key from the environment** | `ads_export/record_conversion` and `rebuild_audiences` (functions 122, 123): `order_id\|hmac_sha256:$env.ADS_HMAC_KEY` |
+| **HMAC-SHA256 with a key from the environment** | `ads_export/record_conversion` and `rebuild_audiences`: `order_id\|hmac_sha256:<key from env>` |
 | **SHA-256 hashing for Google matching** | `ads_export/rebuild_audiences`: `$email\|sha256` |
-| **A shared secret that fails closed, split by scope, with Basic auth decoded** | `ads_export/authorize` (function 126): `base64_decode`, separate read and write keys, a 32-character minimum, refused if the two keys match |
+| **A shared secret that fails closed, split by scope, with Basic auth decoded** | `ads_export/authorize`: `base64_decode`, separate read and write keys, a 32-character minimum, refused if the two keys match |
 | **A rate-limited rebuild** | `POST /rebuild` refuses a second run within 10 minutes with HTTP 429 |
-| **JWE decryption** | API group SamsungPay (69): decrypts the wallet's payment credential and never stores or logs the plaintext |
-| **EdDSA signing keys and rotation** | Tables `entitlement_signing_keys` (192) and `entitlement_keys` (191) |
-| **Signed, hash-chained records** | `consent_records` (183): `record_hash`, `prev_hash`, `kid`, and an EdDSA JWS `signature` on every new row |
-| **A secret-gated release check** | `release_gate` (function 115, API group 76) using env `RELEASE_GATE_SECRET` |
+| **JWE decryption** | The wallet payments API group: decrypts the wallet's payment credential and never stores or logs the plaintext |
+| **EdDSA signing keys and rotation** | Tables `entitlement_signing_keys` and `entitlement_keys` |
+| **Signed, hash-chained records** | `consent_records`: `record_hash`, `prev_hash`, `kid`, and an EdDSA JWS `signature` on every new row |
+| **A secret-gated release check** | The `release_gate` function, using a secret held in an environment variable |
 
 > **The key matters more than the function.** Xano's `encrypt`, `decrypt` and JWE use a key you supply, so generate
 > it with `openssl rand -hex 32` or Xano's "Create secret key" and keep it in an environment variable. Randomness and
@@ -112,9 +112,9 @@ Each technique, and where it runs in the CRM Sync workspace (workspace 4).
 >
 > **Live and verified on 31 October 2026:** the read key returns the CSV (HTTP 200) and the write key is refused on it
 > (403). The read key is refused on a rebuild (403), the first rebuild runs (200), and a second within 10 minutes is
-> refused (429). Consent-record signatures and the Samsung Pay JWE path are live.
+> refused (429). Consent-record signatures and the wallet JWE path are live.
 
-Function, table and API group numbers are workspace identifiers, not credentials.
+Workspace, function and table identifiers are left out of this edition.
 
 ## Which kind of key: platform-issued or in-house owned
 
@@ -123,13 +123,13 @@ Keys in this stack come from two places, and the difference decides who can rota
 | Kind | Examples | Who owns it | What it proves |
 |---|---|---|---|
 | **Platform-issued** | Shopify app client secret, Webflow app client secret, Webflow site API token, Turnstile secret key | The platform. It issues the key and can rotate or revoke it | That a request came from Shopify, Webflow or Cloudflare, or is allowed into their APIs |
-| **In-house owned: a Consulting Team Purchase / Attestation** | The EdDSA entitlement signing key (`entitlement_signing_keys`, 192), the consent-ledger signature (`consent_records`, 183), `ADS_HMAC_KEY`, `RELEASE_GATE_SECRET` | You. Generated in your own Xano and Worker, never handed to a platform | That **your** system granted something: a capability, a consent, a release |
+| **In-house owned: a Consulting Team Purchase / Attestation** | The EdDSA entitlement signing key (`entitlement_signing_keys`), the consent-ledger signature (`consent_records`), the ads export HMAC key, the release gate secret | You. Generated in your own Xano and Worker, never handed to a platform | That **your** system granted something: a capability, a consent, a release |
 
 **The signing key behind a capability is the in-house kind.** When a team, such as a consulting team working for a
 brand, buys a capability, the purchase is the grant. The Worker records it in the team's entitlement and signs it with
 the in-house EdDSA key, under a `kid`. That signed grant is an **attestation**: anyone holding the public key can check
 it, and no platform can forge, rent or withdraw it. Rotating the key adds a new `kid`; grants already signed keep their
-old `kid` and still verify (`entitlement_keys`, 191).
+old `kid` and still verify (`entitlement_keys`).
 
 **Example: Channel managers.** [Channel Publish](https://www.crm-sync.dev/products/channel-publish) is bought this way.
 Minting a tracked link or QR code requires a signed-in account that holds the Channel Publish capability. Every mint
@@ -188,10 +188,10 @@ token** is a bearer token for one site, and it signs nothing.
 | **Site API token** (Site settings → Apps & Integrations → API access) | Calls into the Data API for one site; signs nothing | Keep in Worker secrets, never in the extension or a page. Revoke any token that hasn't been used recently |
 | **Site webhooks created with a site token** | **Not signed.** No signature header is sent | Treat as unverified: re-read the item from the Data API by ID before acting, rather than trusting the payload |
 
-**The gap in the Design Auth extension today.** It asks for an admin key or a `crm_t_…` tenant token and sends it as a
-bearer token on every call. The token is scoped to one brand and isn't saved when you sign out, but it is still a
-long-lived key typed into a browser. Moving to `webflow.getIdToken()` plus `/v2/token/resolve` replaces it with a
-token that expires within minutes and names the user. The Worker then maps that user to a tenant and its entitlements,
+**Don't ask for a key inside an extension.** An extension that asks for an admin key or a tenant token and sends it
+as a bearer token on every call puts a reusable key in a browser, even when it is scoped to one brand and dropped at
+sign-out. Use `webflow.getIdToken()` plus `/v2/token/resolve` instead: the token expires within minutes and names
+the user. The Worker then maps that user to a tenant and its entitlements,
 the same way the [sign-in page](https://ecc-rust-book.yoonsunlee150.workers.dev/function-gating#rubac-compared-with-perimeter-login-sap-role-login) does.
 
 ```rust,ignore
@@ -487,7 +487,7 @@ Webflow has Turnstile built in. Under **Site settings → Apps & Integrations**,
 turn on bot blocking and spam filtering for every native form on the site. No site key is needed, and the site must be
 republished after either switch changes.
 
-![Webflow Site settings, Apps & Integrations tab. Cloudflare Turnstile spam protection has two switches on: "Bots are being blocked" and "Spam is being filtered". reCAPTCHA validation is off with empty v2 site and secret key fields. "Restrict uploaded file access" is on, so login is required to open files uploaded through forms. Under API access, two site API tokens are listed: CRM-Base, generated July 8, 2026 and last used within the last week, and Config Manager, generated July 20, 2026 and last used 4 months ago, each with View permissions and Revoke. A Webhooks section follows.](https://persephonepunch.github.io/crm-sync-setup/assets/webflow-turnstile-settings.png)
+![Webflow Site settings, Apps & Integrations tab. Cloudflare Turnstile spam protection has two switches on: "Bots are being blocked" and "Spam is being filtered". reCAPTCHA validation is off with empty v2 site and secret key fields. "Restrict uploaded file access" is on, so login is required to open files uploaded through forms. Under API access, a Generate API token button.](https://persephonepunch.github.io/crm-sync-setup/assets/webflow-turnstile-settings.png)
 
 What each setting on this screen does:
 
@@ -497,8 +497,7 @@ What each setting on this screen does:
 | **Turnstile: spam filtering** | On | Submissions that pass the bot check are still scored, and spam is kept out of the form inbox. Turn this off if real submissions are being marked as spam |
 | **reCAPTCHA validation** | Off, no keys | Leave off: Turnstile already covers the same forms. Turning it on makes every form without a reCAPTCHA field fail to submit |
 | **Restrict uploaded file access** | On | Files uploaded through forms open only for people logged in to the site (you, a client, collaborators). Turn it off only for an integration that must fetch the file, and know that the files become public |
-| **API access: CRM-Base** | Used within the last week | The site token the CRM Sync Worker uses. Keep it in Worker secrets |
-| **API access: Config Manager** | Last used 4 months ago | An unused token is a key with no owner. Revoke it, or record why it is kept |
+| **API access** | One token per integration | Keep each site token in Worker secrets. A token nobody has used for months is a key with no owner: revoke it, or record why it is kept |
 | **Webhooks** | (section below the tokens) | Webhooks added here use the site token and are **not signed**; see the table above |
 
 **Webflow's built-in Turnstile covers native Webflow forms only.** A form that posts straight to a Worker (a review form,
@@ -604,7 +603,7 @@ enforcement on.
 | Shopify session token (Thank you page) | `workers/crm-sync/src/index.ts`, `handleCheckoutAdsConsent` |
 | Constant-time compare | `workers/crm-sync/src/index.ts`, `timingSafeEqualHex` |
 | Design Auth extension (bearer token today) | `extensions/design-auth/src/index.ts` |
-| Xano ads export, release gate, consent ledger | Workspace 4: functions 115, 122, 123, 126; tables 183, 191, 192; API groups 69, 76 |
+| Xano ads export, release gate, consent ledger | The CRM Sync Xano workspace: the `ads_export` and `release_gate` functions, the `consent_records` and entitlement key tables |
 
 ## Checklist
 
