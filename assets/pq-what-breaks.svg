@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="610" viewBox="-5 -5 1210 620" font-family="Arial">
+  <title>What a quantum computer breaks, and what it doesn't</title>
+  <rect x="-5" y="-5" width="1210" height="620" fill="#ffffff"/>
+  <g id="title">
+    <text x="0" y="34" font-family="Times New Roman, Times, serif" font-size="30" fill="#000000">What a quantum computer breaks, and what it doesn't</text>
+    <text x="0" y="62" font-size="15" fill="#555555">Public-key maths (signatures and key exchange) falls to Shor's algorithm. Symmetric encryption and hashes only lose half their strength to Grover's, so 256-bit keys stay safe.</text>
+  </g>
+
+  <g id="breaks">
+    <rect x="0" y="90" width="590" height="44" fill="#f22468"/>
+    <text x="16" y="118" font-size="18" fill="#ffffff">Breaks: replace with post-quantum or hybrid</text>
+    <g id="breaks-signatures">
+      <rect x="0" y="134" width="590" height="150" fill="#ffffff" stroke="#f22468" stroke-width="1.5"/>
+      <text x="16" y="164" font-size="17" fill="#000000">Signatures: prove who sent it</text>
+      <text x="16" y="190" font-size="14" fill="#333333">Today: RSA, ECDSA, Ed25519, Bitcoin's secp256k1</text>
+      <text x="16" y="212" font-size="14" fill="#333333">Risk: a forger could sign as you</text>
+      <text x="16" y="234" font-size="14" fill="#333333">Replacement: ML-DSA (FIPS 204), SLH-DSA (FIPS 205)</text>
+      <text x="16" y="264" font-size="14" fill="#f22468">Short lives buy time: a 15-minute token is worthless to a later forger</text>
+    </g>
+    <g id="breaks-key-exchange">
+      <rect x="0" y="284" width="590" height="150" fill="#ffffff" stroke="#f22468" stroke-width="1.5"/>
+      <text x="16" y="314" font-size="17" fill="#000000">Key exchange: agree a secret over the network</text>
+      <text x="16" y="340" font-size="14" fill="#333333">Today: X25519, ECDH, RSA key transport</text>
+      <text x="16" y="362" font-size="14" fill="#333333">Risk: traffic recorded today can be decrypted later</text>
+      <text x="16" y="384" font-size="14" fill="#333333">Replacement: hybrid X25519 + ML-KEM-768 (FIPS 203)</text>
+      <text x="16" y="414" font-size="14" fill="#f22468">Urgent now: "record now, decrypt later" does not wait</text>
+    </g>
+  </g>
+
+  <g id="safe">
+    <rect x="610" y="90" width="590" height="44" fill="#000000"/>
+    <text x="626" y="118" font-size="18" fill="#ffffff">Holds: keep it, use 256-bit sizes</text>
+    <g id="safe-symmetric">
+      <rect x="610" y="134" width="590" height="150" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <text x="626" y="164" font-size="17" fill="#000000">Symmetric encryption: lock data with one key</text>
+      <text x="626" y="190" font-size="14" fill="#333333">AES-256-GCM, ChaCha20-Poly1305</text>
+      <text x="626" y="212" font-size="14" fill="#333333">Grover halves the strength: 256 bits act like 128</text>
+      <text x="626" y="234" font-size="14" fill="#333333">That is still out of reach. AES-128 is the one to retire</text>
+      <text x="626" y="264" font-size="14" fill="#000000">Stored data sealed with AES-256 needs no lattice maths</text>
+    </g>
+    <g id="safe-hashes">
+      <rect x="610" y="284" width="590" height="150" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <text x="626" y="314" font-size="17" fill="#000000">Hashes and MACs: fingerprint and seal</text>
+      <text x="626" y="340" font-size="14" fill="#333333">SHA-256, SHA-384, HMAC-SHA256</text>
+      <text x="626" y="362" font-size="14" fill="#333333">Hash chains and logs stay trustworthy</text>
+      <text x="626" y="384" font-size="14" fill="#333333">Webhook HMACs and hash-anchored evidence keep working</text>
+      <text x="626" y="414" font-size="14" fill="#000000">Anchor long-lived evidence with a hash, not a signature</text>
+    </g>
+  </g>
+
+  <g id="timeline">
+    <text x="0" y="478" font-size="17" fill="#000000">Why key exchange is fixed first</text>
+    <rect x="0" y="500" width="1200" height="3" fill="#000000"/>
+    <g id="t-record">
+      <rect x="0" y="492" width="3" height="19" fill="#000000"/>
+      <text x="0" y="534" font-size="14" fill="#000000">Today: an attacker records encrypted traffic</text>
+      <text x="0" y="554" font-size="13" fill="#555555">Classical key exchange: the recording keeps its value</text>
+      <text x="0" y="574" font-size="13" fill="#555555">Hybrid ML-KEM: the recording stays sealed</text>
+    </g>
+    <g id="t-arrow">
+      <path d="M440 521 L740 521 L740 515 L756 524 L740 533 L740 527 L440 527 Z" fill="#f22468"/>
+      <text x="460" y="552" font-size="13" fill="#f22468">years pass; the recording waits</text>
+    </g>
+    <g id="t-decrypt">
+      <rect x="1197" y="492" width="3" height="19" fill="#f22468"/>
+      <text x="1200" y="534" font-size="14" fill="#f22468" text-anchor="end">Later: a large quantum computer decrypts it</text>
+      <text x="1200" y="554" font-size="13" fill="#555555" text-anchor="end">Signatures only matter while what they sign is still valid</text>
+      <text x="1200" y="574" font-size="13" fill="#555555" text-anchor="end">Standards: FIPS 203, 204 and 205, NIST, August 2024</text>
+    </g>
+  </g>
+</svg>

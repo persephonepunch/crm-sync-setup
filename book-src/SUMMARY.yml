@@ -59,6 +59,7 @@ chapters:
       - BRINGING-SECURITY-IN-HOUSE.md   # 2026-11-13 · Bringing Security and Data In House
       - WEAKEST-LINK-PROCUREMENT.md   # 2026-11-24 · The weakest link is procurement
       - CSP-CLOUDFLARE-XANO-REPORTS.md   # 2026-11-26 · CSP from the edge: Cloudflare headers, Hydrogen nonces, reports in Xano
+      - WHAT-IS-POST-QUANTUM.md   # 2026-12-14 · What Is Post-Quantum? Layered TLS and Key Rotation in PIM Sync and CRM Sync
   - category: Specs
     docs:
       - ARCHITECTURE.md   # 2026-05-26 · CRM Sync — Why This Architecture Is Safer

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="-5 -5 1210 710" font-family="Arial">
+  <title>Layered TLS and key rotation in PIM Sync and CRM Sync</title>
+  <rect x="-5" y="-5" width="1210" height="710" fill="#ffffff"/>
+  <g id="title">
+    <text x="0" y="34" font-family="Times New Roman, Times, serif" font-size="30" fill="#000000">Layered TLS and key rotation in PIM Sync and CRM Sync</text>
+    <text x="0" y="62" font-size="15" fill="#555555">Four layers, each able to say no on its own. TLS measured 14 December 2026 with OpenSSL 4.1, offering X25519MLKEM768 and X25519.</text>
+  </g>
+
+  <g id="hops">
+    <g id="hop-client">
+      <rect x="0" y="96" width="220" height="110" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <text x="16" y="126" font-size="17" fill="#000000">Shopper, merchant</text>
+      <text x="16" y="148" font-size="17" fill="#000000">or AI agent</text>
+      <text x="16" y="176" font-size="13" fill="#555555">Browser, Shopify admin,</text>
+      <text x="16" y="194" font-size="13" fill="#555555">CRM Sync app</text>
+    </g>
+    <path d="M226 148 L300 148 L300 142 L316 151 L300 160 L300 154 L226 154 Z" fill="#f22468"/>
+    <g id="hop-edge">
+      <rect x="322" y="96" width="250" height="110" fill="#ffffff" stroke="#f22468" stroke-width="2"/>
+      <text x="338" y="126" font-size="17" fill="#000000">Cloudflare edge</text>
+      <text x="338" y="150" font-size="13" fill="#555555">crm-sync.dev, www.crm-sync.dev</text>
+      <text x="338" y="170" font-size="13" fill="#555555">pim.crm-sync.dev</text>
+      <text x="338" y="190" font-size="13" fill="#555555">compliance.crm-sync.dev</text>
+    </g>
+    <path d="M578 148 L652 148 L652 142 L668 151 L652 160 L652 154 L578 154 Z" fill="#000000"/>
+    <g id="hop-worker">
+      <rect x="674" y="96" width="250" height="110" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <text x="690" y="126" font-size="17" fill="#000000">Worker (Rust and TS)</text>
+      <text x="690" y="150" font-size="13" fill="#555555">Seals personal fields</text>
+      <text x="690" y="170" font-size="13" fill="#555555">Signs 15-minute mandates</text>
+      <text x="690" y="190" font-size="13" fill="#555555">Refreshes Shopify tokens</text>
+    </g>
+    <path d="M930 148 L1004 148 L1004 142 L1020 151 L1004 160 L1004 154 L930 154 Z" fill="#000000"/>
+    <g id="hop-xano">
+      <rect x="1026" y="96" width="174" height="110" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <text x="1042" y="126" font-size="17" fill="#000000">Xano</text>
+      <text x="1042" y="150" font-size="13" fill="#555555">System of record</text>
+      <text x="1042" y="170" font-size="13" fill="#555555">Grants, consent,</text>
+      <text x="1042" y="190" font-size="13" fill="#555555">sealed rows</text>
+    </g>
+    <text x="232" y="232" font-size="13" fill="#f22468">TLS 1.3, X25519MLKEM768</text>
+    <text x="232" y="250" font-size="13" fill="#f22468">hybrid post-quantum, measured</text>
+    <text x="886" y="232" font-size="13" fill="#000000">TLS 1.3, X25519 only</text>
+    <text x="886" y="250" font-size="13" fill="#000000">classical, carried by layer 2</text>
+  </g>
+
+  <g id="layers">
+    <g id="layer-1">
+      <rect x="0" y="282" width="1200" height="82" fill="#f22468"/>
+      <text x="16" y="310" font-size="17" fill="#ffffff">Layer 1 · Transport at the edge</text>
+      <text x="16" y="334" font-size="14" fill="#ffffff">Hybrid X25519 + ML-KEM-768, TLS 1.3 only, AES-256-GCM. A recording of the session cannot be decrypted later.</text>
+      <text x="16" y="354" font-size="14" fill="#ffffff">Certificates are still classical: post-quantum certificates arrive through Cloudflare when browsers ship them.</text>
+    </g>
+    <g id="layer-2">
+      <rect x="0" y="372" width="1200" height="82" fill="#000000"/>
+      <text x="16" y="400" font-size="17" fill="#ffffff">Layer 2 · Data sealed before the classical hop</text>
+      <text x="16" y="424" font-size="14" fill="#ffffff">Personal fields are sealed with AES-256-GCM in the Worker. Keys never cross to Xano, so the X25519-only hop carries ciphertext.</text>
+      <text x="16" y="444" font-size="14" fill="#ffffff">Cloudflare KV, R2 and D1 are encrypted at rest with AES-256. Symmetric keys at 256 bits need no lattice maths.</text>
+    </g>
+    <g id="layer-3">
+      <rect x="0" y="462" width="1200" height="82" fill="#ffffff" stroke="#f22468" stroke-width="2"/>
+      <text x="16" y="490" font-size="17" fill="#000000">Layer 3 · Short lives and key rotation</text>
+      <text x="16" y="514" font-size="14" fill="#333333">Shopify Admin tokens expire and refresh on their own; each refresh token works once. Mandates live 15 minutes.</text>
+      <text x="16" y="534" font-size="14" fill="#333333">Signing keys rotate; retired public keys stay published so old evidence still verifies.</text>
+    </g>
+    <g id="layer-4">
+      <rect x="0" y="552" width="1200" height="82" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+      <text x="16" y="580" font-size="17" fill="#000000">Layer 4 · Anyone can check</text>
+      <text x="16" y="604" font-size="14" fill="#333333">Public keys at crm-sync.dev/.well-known/jwks.json. The offline verifier at crm-sync.dev/verify needs no account and never calls the API.</text>
+      <text x="16" y="624" font-size="14" fill="#333333">A forged or stale token fails in public. Next step: sign with ML-DSA next to Ed25519 and publish both keys.</text>
+    </g>
+  </g>
+
+  <g id="footer">
+    <text x="0" y="668" font-size="13" fill="#555555">Still classical, listed honestly: the Worker to Xano key exchange (until Xano offers ML-KEM), TLS certificates, and Ed25519 signatures.</text>
+    <text x="0" y="688" font-size="13" fill="#555555">Source: files.ysl150.com/runbooks/pq-layers · CRM Sync Knowledge Base, What Is Post-Quantum?</text>
+  </g>
+</svg>
