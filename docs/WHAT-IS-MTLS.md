@@ -19,6 +19,8 @@ tags:
 
 # What Is mTLS?
 
+### Two-sided, double-verified security layers
+
 **mTLS is mutual TLS: mutual Transport Layer Security.** In ordinary TLS, the kind every website uses, only the server shows a certificate. Your browser checks the server; the server doesn't check you with a certificate, and asks for a password or a cookie later, once the connection is open. In mTLS **both sides show a certificate and both verify the other** during the handshake. The client, whether a device, a service or an AI agent, proves who it is with its own certificate and private key before a single byte of data flows.
 
 ## TLS and mTLS side by side
