@@ -45,6 +45,25 @@ keywords:
 ---
 # Hyperscaler vs Distributed: Webflow, Xano and Cloudflare Decision Ladders
 
+## In short
+
+Most work doesn't need a giant cloud or rented GPUs. Run each job in the smallest, closest place that can do it correctly, and let the system of record, Xano, decide what data may leave.
+
+**Challenge**
+
+- AI makes it tempting to send everything to a big cloud or a rented GPU cluster, and the data leaves your control each time.
+- Jobs, keys and data spread across many services, with no single owner and no single list of who may touch what.
+- GPUs come from a few suppliers (NVIDIA, then CoreWeave, Oracle and Nebius), so cost and lock-in rise.
+- AWS, Google Cloud and Azure each guard data their own way, which leaves gaps for a business that uses more than one.
+
+**Solution**
+
+- Bind before you allocate: each piece of code gets only the stores and models named in its config, before any GPU is rented.
+- Use the lowest rung that works: Webflow for design, Cloudflare at the edge for rules and small models, Xano for the record.
+- Call open-weight models through Workers AI first, as PIM Sync does. Rent a dedicated host only for bigger models, and reserve GPUs only for training.
+- Write permission rules once in Webflow and Xano, and let Cloudflare enforce them in front of every cloud.
+- Strip personal data before anything leaves.
+
 **For:** teams choosing where logic, data and models run when the front end is Webflow, the edge is Cloudflare and the system of record is Xano.
 **Premise:** you don't pick a hyperscaler *or* an edge network. You pick, for each decision, the lowest rung that can make it correctly.
 **Companions:** [The AI ladder](https://persephonepunch.github.io/crm-sync-setup/ai-ladder-escalation-and-mandates.html) for escalation and mandates; [Why Xano is the runtime as a service](https://persephonepunch.github.io/crm-sync-setup/why-xano-runtime-as-a-service.html); [Process Management Guide](https://persephonepunch.github.io/crm-sync-setup/process-management.html) for the Webflow, Xano, Cloudflare and Shopify data layer; [Render and Runtime dictionary](https://persephonepunch.github.io/crm-sync-setup/render-runtime-dictionary.html) for terms.
