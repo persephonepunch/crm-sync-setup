@@ -1287,6 +1287,39 @@ This makes the host a compliance decision as much as a technical one. Running an
 
 In business terms: the model is the recipe, and the host is the kitchen that cooks it. A famous recipe can be cooked in the author's own restaurant abroad or in a licensed kitchen down the street. The dish is the same, but your ingredients only travel as far as the kitchen you choose.
 
+**Use case: call an open-weight model, or reserve GPUs.** Qwen or DeepSeek through a token host, and a GPU contract with Oracle or CoreWeave, answer different questions. The first rents an answer; the second rents the machines.
+
+| | Open-weight model through a token host (Qwen, DeepSeek on Workers AI or Nebius Token Factory) | Reserved GPUs (Oracle OCI, CoreWeave) |
+|---|---|---|
+| **What you buy** | Tokens: you pay per call for input and output | GPU capacity: whole machines or clusters, by the hour or on contracts of a year or more |
+| **Commitment** | None. Start and stop any day | Large. Capacity is reserved ahead of demand and paid for whether it's used or not |
+| **Who runs the model** | The host loads, scales and patches it | You do: drivers, serving software, scaling, the MPN and firmware record above |
+| **What you send** | One request at a time: a prompt, already through the gate | Datasets, checkpoints and long-running jobs, with standing credentials |
+| **Fits** | Translation, summaries, classification, drafting, retrieval answers, coding help: everyday inference | Training or fine-tuning your own model, serving at very high volume, or a model no host offers |
+| **Who uses it that way** | Businesses of every size, from a single Worker upward | AI labs and hyperscalers: OpenAI on Oracle's Stargate sites and on CoreWeave, Microsoft on CoreWeave and Nebius |
+| **Fit with this stack** | High. A Worker calls `env.AI`, the gate decides what goes in, and nothing is stored | Top rung only, under every control in the list below |
+
+A rule of thumb:
+
+1. **Start with an open-weight model on a host you already use.** For this stack that is Workers AI: the gate, the binding and the privacy notice already cover it.
+2. **Move to a dedicated token host** such as Nebius Token Factory when you need a larger model, batch volume or fine-tuning that the first host doesn't offer. It's a new processor, so disclose it and keep calls going through the Worker.
+3. **Reserve GPUs only when you train, or when volume makes per-token pricing cost more than the machines.** That's the Oracle and CoreWeave scale, and the point where the neocloud risks below apply in full.
+4. **Don't call the maker's own API with personal data.** The weights are open; the maker's servers are in its own jurisdiction.
+
+**Example: PIM Sync is step 1.** PIM Sync's AI runs only on open-weight models hosted by Cloudflare Workers AI, reached through a binding, with no neocloud and no model maker's API:
+
+| What PIM Sync does | Model | Maker | How it's reached |
+|---|---|---|---|
+| Translates product content (a Xano task calls the crm-sync Worker's `/edge/translate`) | `@cf/meta/m2m100-1.2b` | Meta | Through the crm-sync Worker |
+| Rewrites Simplified Chinese as Traditional, fixing vocabulary as well as characters (软件 → 軟體) | `@cf/qwen/qwen3.8-27b` | Alibaba | Through the crm-sync Worker |
+| Reads product images in the Webflow extension | `@cf/meta/llama-3.2-11b-vision-instruct` | Meta | Workers AI |
+
+Alibaba and Meta never receive a product description. The text goes from Xano to a Worker, through the gate, to a model running on Cloudflare's GPUs, and back. Nothing is kept there, and no new company joins the privacy notice.
+
+The same setup shows the catch in step 1: **the host decides how long a model stays available.** Workers AI retired `qwen3-30b-a3b-fp8` on 20 November 2026. Every caller fell back to its backup without an error anyone could see, and Ask the Docs printed raw Markdown until the code moved to `qwen3.8-27b`, Cloudflare's listed replacement. Keep a fallback model for every call, log when the fallback fires, and watch the host's deprecation list the way you watch Shopify's API calendar.
+
+Open weights are what make step 2 and step 3 possible without starting over. The same Qwen or DeepSeek model can move from one host to another, or onto your own GPUs, because the weights aren't tied to any one cloud.
+
 **Security bought in, not built: Cloudflare and Nebius.** On 8 December 2026, Cloudflare and Nebius announced a partnership to put Cloudflare's protection inside the Nebius console and API. It is planned: neither company has given an availability date or pricing. Nebius already uses Cloudflare to protect its own platform; the partnership extends that to Nebius customers.
 
 | Planned for Nebius customers | What it does |
