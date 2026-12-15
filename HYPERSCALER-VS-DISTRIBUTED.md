@@ -150,6 +150,33 @@ The renderers that sit next to the GPU have their own history, and most of it wa
 
 This is an allocation point, not only a security one. A C renderer that parses untrusted files has to be isolated: a locked-down pod in a cluster, far from the data and paid for separately. A memory-safe renderer can run on the device or at the edge, next to the data. Safety moves the render to the left of the spectrum, which is where "bind before you allocate" wants it. Rust removes memory-safety bugs; it doesn't remove logic bugs, and code marked `unsafe` still needs review. See [SVG, Rust and Elm: the security gaps](https://persephonepunch.github.io/crm-sync-setup/svg-rust-elm-security-gaps.html) for the wider picture.
 
+#### Worked example: a Flash 3D image wall, rebuilt for TV, phone and DeX
+
+A Flash component from the plugin era drew a curved 3D wall of image tiles that you could pan, tilt and zoom. When Flash ended, there were two ways to keep it:
+
+| Route | How | When it fits |
+|---|---|---|
+| **Emulate** | Play the original SWF in Ruffle, Rust compiled to Wasm, inside the browser sandbox | An archive you can't or won't change: the file stays as it was, now memory-safe |
+| **Rewrite** | Carry the design over and rebuild it with what browsers already have | A design you own and want on new screens, with new features |
+
+This wall was rewritten. The layout settings came straight from the Flash component's defaults: three rows, the wall's curve radius, the starting zoom and the zoom limits. The rendering is CSS 3D transforms (`perspective` and `preserve-3d`), eased by `requestAnimationFrame`, in one HTML page of about 39 KB. There's no plugin, no Wasm bundle and no framework.
+
+| Where it runs | How | Where it sits on the spectrum |
+|---|---|---|
+| **The 3D render** | The browser composites the transformed tiles on the device's own GPU | GPU on the device. No render server, no GPU rental |
+| **The page** | Static files served by a Cloudflare Worker | The edge: delivery only, no compute per frame |
+| **TV, phone and Samsung DeX** | The same page, packaged as a Samsung TV (Tizen) app and as an Android app (a Capacitor wrapper) that also runs on a DeX desktop | The device: one page, three screens, no second codebase |
+| **Remote-control favorites** | A phone pairs with the TV by a short code held in Workers KV; the household's favorites are saved in a Xano record keyed by a hashed secret | A microservice-sized request: small, labeled, checked, done |
+
+In business terms: the old wall was a display built into one shop's walls, and the plugin it depended on was condemned. Instead of renting a warehouse to keep it running, the design was copied onto a lightweight stand that every customer's own screen can hold. The only thing that travels is a short list of favorites.
+
+What it shows for this article:
+
+- **Nothing went to a hyperscaler GPU or a neocloud.** No transcoding, no render farm and no model. A 3D interface that once needed a privileged C++ plugin now needs only the GPU the viewer already has.
+- **Safety and allocation moved together.** Retiring the native plugin removed the isolation problem, and the render moved to the left of the spectrum: onto the device, next to the person.
+- **The data that leaves the device is a favorites list,** keyed by a hash. It isn't a profile, and it isn't viewing history.
+- **One limit is the platform's, not the code's.** In DeX, an app that forces fullscreen moves to the phone screen and covers the touchpad, so the wall never requests it. Test each screen; don't assume a phone build behaves like a desktop one.
+
 ### Compile once, render cheap: the Wasm bundle
 
 A WebAssembly bundle moves work from every run to a single build:
@@ -1229,6 +1256,8 @@ AI infrastructure is a chain of rentals, and the names describe where each compa
 
 A CPU decides; a GPU calculates. That's why the gate in this article runs on CPUs at the edge, while training and large models need GPUs, and why most requests never need a GPU at all.
 
+**A neocloud isn't a baby hyperscaler.** It's a specialist, not a small generalist: a department store and a specialist equipment yard are different businesses, and the yard can run more of one kind of machine than the store does. That's why Microsoft rents GPU capacity from CoreWeave and Nebius. The two are moving toward each other from opposite ends. Neoclouds add services around their GPUs, such as Kubernetes, storage and model APIs, often by partnership rather than building them. Meanwhile Oracle, a hyperscaler, grows its AI business the neocloud way, with huge dedicated GPU builds for a few customers.
+
 **The supply chain: CoreWeave, Oracle and Nebius.** The lines blur because the same capacity is rented several times over:
 
 - **NVIDIA** makes the chips. It is a supplier to CoreWeave and an investor in it, so it's paid on both sides of the deal.
@@ -1238,6 +1267,25 @@ A CPU decides; a GPU calculates. That's why the gate in this article runs on CPU
 - **Your API call sits at the end of the chain.** A request to a hosted model may run on a hyperscaler's account, on a neocloud's GPUs, in a building another company developed. Each link has its own operators, logs and contracts.
 
 In business terms: one landlord leases a warehouse to a logistics company, which subleases floor space to a retailer, which ships your parcel. You sign with the retailer, but your parcel spends time on every floor. Ask which floors before you send anything sensitive.
+
+**The model and the host are different choices.** A neocloud that sells tokens isn't an alternative to Qwen or DeepSeek; it's one of the places they run.
+
+| Layer | What it is | Examples |
+|---|---|---|
+| **The model** | The trained AI itself: a large file of weights | Qwen (Alibaba), DeepSeek, Kimi (Moonshot), GLM (Zhipu), gpt-oss (OpenAI), Llama (Meta) |
+| **The host** | GPU servers that run a model and expose an API to call it | Nebius Token Factory, Together AI, Fireworks, Groq, Cloudflare Workers AI, AWS Bedrock |
+
+Open-weight models can be downloaded and run by anyone, so the same model can be reached three ways:
+
+| Route | Who runs the GPUs | Where prompts and data go |
+|---|---|---|
+| **The model maker's own API** | The maker | The maker's servers and jurisdiction: for Qwen and DeepSeek, servers in China |
+| **A third-party host** | A neocloud or hyperscaler such as Nebius or Workers AI | The host's servers, under the host's privacy terms and data residency. The model maker never sees the data |
+| **Your own hardware** | You, or GPUs you rent | Wherever you put them |
+
+This makes the host a compliance decision as much as a technical one. Running an open-weight model on a host in the US or EU can avoid a cross-border transfer that calling the maker's API would add, and the host is the party that belongs in the privacy notice and the data processing agreement. Cloudflare Workers AI is this kind of host too, which is why a Worker can call an open-weight model through `env.AI` without the data leaving Cloudflare. A model choice doesn't settle residency; the host does.
+
+In business terms: the model is the recipe, and the host is the kitchen that cooks it. A famous recipe can be cooked in the author's own restaurant abroad or in a licensed kitchen down the street. The dish is the same, but your ingredients only travel as far as the kitchen you choose.
 
 **Security bought in, not built: Cloudflare and Nebius.** On 8 December 2026, Cloudflare and Nebius announced a partnership to put Cloudflare's protection inside the Nebius console and API. It is planned: neither company has given an availability date or pricing. Nebius already uses Cloudflare to protect its own platform; the partnership extends that to Nebius customers.
 
