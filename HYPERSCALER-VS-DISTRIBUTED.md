@@ -1,6 +1,6 @@
 ---
 title: "Hyperscaler vs Distributed: Webflow, Xano and Cloudflare Decision Ladders"
-description: "Where compute should live, from hyperscalers and GPU neoclouds to edge networks. Opens with task runners, data bindings, and GPUs as a rented place (CoreWeave, Oracle OCI) versus GPU code compiled from Rust to bytecode. Then the frame-budget origin: how game engines already ration the GPU, why C and C++ renderers such as Flash and SVG parsers forced isolation that Rust and Wasm remove, how Shopify Functions already run Wasm as a security boundary inside checkout, and the Rust path for new work: a Webflow page, a Cloudflare compile and a Xano record. Then the strategy: bind before you allocate, with the cost and security case for running distributed data and AI binding before any GPU is allocated. Then incremental knowledge against general-purpose AI: evidence weighting, ranking, and falling back to a larger token model only when the ranked data can't answer. Then context and data streams that scale by direction before intent is tokenized or vectorized. Then why Kubernetes and VMs limit reach but not what a model may weigh, how AWS, Google Cloud and Azure each control data moving between workloads, what an enterprise has to add on top, and policy management as a service: rules authored in Webflow and Xano, enforced by Cloudflare above every cloud, worked through one order that reaches Salesforce and Klaviyo on AWS, SAP or Dynamics on Azure, Google Ads on Google Cloud and a Shopify Function; and one Worker behind any theme, a Webflow export or a Shopify theme through the App Proxy, with an allowlist that mirrors Kakao Pay's registered domains; a sandbox that restricts outside data before it reaches on-prem; and why an AI strategy is not a JVM: security for AI as permissions as architecture, with the stack and the heap as a model for which data and grants may outlive a call; immutable and dynamic data in KV; claims and extras as layered permissions for people; and why a one-domain consent banner such as OneTrust has to fold into the data design that AI services read. Then two decision ladders, for orchestration and for AI binding, across Webflow, Cloudflare and Xano, plus what each rung does to residency, latency, cost, audit scope and failure modes in enterprise infrastructure."
+description: "Where compute should live, from hyperscalers and GPU neoclouds to edge networks, with CPU, GPU, hyperscaler and neocloud defined, the CoreWeave, Oracle and Nebius supply chain, and the planned Cloudflare and Nebius partnership. Opens with task runners, data bindings, and GPUs as a rented place (CoreWeave, Oracle OCI) versus GPU code compiled from Rust to bytecode. Then the frame-budget origin: how game engines already ration the GPU, why C and C++ renderers such as Flash and SVG parsers forced isolation that Rust and Wasm remove, how Shopify Functions already run Wasm as a security boundary inside checkout, and the Rust path for new work: a Webflow page, a Cloudflare compile and a Xano record. Then the strategy: bind before you allocate, with the cost and security case for running distributed data and AI binding before any GPU is allocated. Then incremental knowledge against general-purpose AI: evidence weighting, ranking, and falling back to a larger token model only when the ranked data can't answer. Then context and data streams that scale by direction before intent is tokenized or vectorized. Then why Kubernetes and VMs limit reach but not what a model may weigh, how AWS, Google Cloud and Azure each control data moving between workloads, what an enterprise has to add on top, and policy management as a service: rules authored in Webflow and Xano, enforced by Cloudflare above every cloud, worked through one order that reaches Salesforce and Klaviyo on AWS, SAP or Dynamics on Azure, Google Ads on Google Cloud and a Shopify Function; and one Worker behind any theme, a Webflow export or a Shopify theme through the App Proxy, with an allowlist that mirrors Kakao Pay's registered domains; a sandbox that restricts outside data before it reaches on-prem; and why an AI strategy is not a JVM: security for AI as permissions as architecture, with the stack and the heap as a model for which data and grants may outlive a call; immutable and dynamic data in KV; claims and extras as layered permissions for people; and why a one-domain consent banner such as OneTrust has to fold into the data design that AI services read. Then two decision ladders, for orchestration and for AI binding, across Webflow, Cloudflare and Xano, plus what each rung does to residency, latency, cost, audit scope and failure modes in enterprise infrastructure."
 canonical: https://crm-sync.dev/docs/hyperscaler-vs-distributed
 category: "Specs"
 date: 2026-10-20
@@ -19,6 +19,10 @@ tags:
 keywords:
   - hyperscaler vs edge network
   - CoreWeave vs Cloudflare
+  - what is a neocloud
+  - CPU vs GPU for AI
+  - CoreWeave Oracle OpenAI
+  - Cloudflare Nebius partnership
   - AEM Edge Functions Fastly
   - Xano data sovereignty
   - system of record data gating
@@ -54,10 +58,12 @@ keywords:
 
 Read each row left to right. Rows 1 and 2 decide **who may run and what it may touch**. Rows 3 and 4 decide **whether the data goes to the GPU, or the GPU code goes to the data**. They split GPU work by size rather than competing for the same job: training and large models need a rented cluster, while previews, real-time 3D and upscaling can run on the GPU the person already has. Neither row is the goal. The goal is the gate described below, and both kinds of GPU sit under it.
 
-### Four definitions
+### Six definitions
 
 | Term | What it is | In this stack | Where it sits on the spectrum |
 |---|---|---|---|
+| **CPU** (central processing unit) | The general-purpose processor in every server, phone and laptop. A few powerful cores that run steps one after another and handle branching logic well: route a request, check a permission, price a cart. In business terms, a small team of senior clerks who can handle any form, one at a time. | Every Cloudflare Worker, every Xano Function and Lambda, the consent gate and the whole web stack. Most requests in this article never need anything else. | Everywhere: the device, the edge and the system of record. |
+| **GPU** (graphics processing unit) | A processor with thousands of simple cores that do the same arithmetic on lots of data at once. Built for graphics, now the engine of AI, because training and running a model is mostly multiplying large tables of numbers. In business terms, a stadium of people with calculators, all doing the same sum on different rows. | Model inference through Workers AI, rendering and 3D on the person's device, and training or large models on rented clusters (the two GPU rows below). | Both ends: on the device for small work, in a rented cluster for large work. |
 | **Task runner** | The thing that starts a job, retries it and records the result, as opposed to the code the job runs. | Worker cron triggers and Queues for edge jobs; Xano background tasks for jobs that change the record. Each job carries an idempotency key, so a retry can't apply twice. | Either end. Run it where the data the job changes lives. |
 | **Data binding** | A named handle to a resource, declared in configuration and handed to the code at runtime. The code can only reach what is bound; there is no URL or credential to copy. | Cloudflare bindings (`env.KV`, `env.DB`, `env.R2`, `env.AI`, a Durable Object namespace) in `wrangler.toml`; Xano endpoints reached through one bound service. | Edge. The binding list is the security boundary. |
 | **GPU as a place** (CoreWeave, Oracle OCI) | GPUs you rent by the cluster. CoreWeave is a neocloud that sells little else; Oracle Cloud Infrastructure is a hyperscaler whose Superclusters link tens of thousands of NVIDIA GPUs over RDMA. Code for them is usually NVIDIA-only: CUDA, or PTX, which Rust can also target through Rust CUDA. | Rung 4 of the AI ladder: training, fine-tuning, self-hosted large models. | Centralized. The data travels to the GPU, so residency and egress are part of every job. |
@@ -1212,6 +1218,44 @@ Two terms first, because the contrast is the point:
 | **Microservice** | A small service with one job and its own API, owned by one team: price a cart, check consent, resize an image | A specialist department with a service window: you hand over one form, it hands back one answer, and it only ever sees that form | A request: small, labeled, checked by the gate, gone when it is answered |
 | **Neocloud** | A cloud provider that mostly rents GPUs for AI, such as CoreWeave, Lambda, Crusoe or Nebius, as opposed to a hyperscaler that sells everything | A heavy-equipment yard: you rent its machines by the hour or on a long contract, and bring your materials to its site | Your materials: whole datasets, long-running jobs, and the credentials to reach them |
 
+#### CPU, GPU, hyperscaler and neocloud: who rents what to whom
+
+AI infrastructure is a chain of rentals, and the names describe where each company sits in it. CPU and GPU are defined in [Six definitions](#six-definitions) at the top of this article; the providers that rent them are two kinds of cloud:
+
+| Term | What it is | In business terms | Examples |
+|---|---|---|---|
+| **Hyperscaler** | A cloud that sells everything: CPUs, GPUs, storage, databases, identity, networking and security, under one account and one perimeter | A department store: every service under one roof and one membership card | AWS, Microsoft Azure, Google Cloud, Oracle Cloud Infrastructure (OCI) |
+| **Neocloud** | A newer cloud built mainly to rent GPUs for AI, with little else around them. It competes on getting scarce chips running sooner and cheaper, often on long reserved contracts | A heavy-equipment yard: the machines are excellent, but you bring your own materials, security and paperwork | CoreWeave, Nebius, Lambda, Crusoe |
+
+A CPU decides; a GPU calculates. That's why the gate in this article runs on CPUs at the edge, while training and large models need GPUs, and why most requests never need a GPU at all.
+
+**The supply chain: CoreWeave, Oracle and Nebius.** The lines blur because the same capacity is rented several times over:
+
+- **NVIDIA** makes the chips. It is a supplier to CoreWeave and an investor in it, so it's paid on both sides of the deal.
+- **Neoclouds rent to hyperscalers.** Microsoft has been one of CoreWeave's biggest customers, and in September 2025 it signed a deal with Nebius worth up to $19.4 billion for GPU capacity from a data center in Vineland, New Jersey. Hyperscalers rent from neoclouds when they can't build fast enough.
+- **Model labs rent from both.** OpenAI rents from CoreWeave, and in July 2025 it agreed to develop 4.5 gigawatts of additional Stargate data center capacity with Oracle, on top of the first Stargate site in Abilene, Texas, which Crusoe built.
+- **Oracle is a hyperscaler acting like a neocloud.** OCI sells a full cloud, but its AI growth comes from huge dedicated GPU builds for a few customers, which is the neocloud business model. So Oracle and CoreWeave are competitors for the same customers, with OpenAI chief among them, more than they are partners.
+- **Your API call sits at the end of the chain.** A request to a hosted model may run on a hyperscaler's account, on a neocloud's GPUs, in a building another company developed. Each link has its own operators, logs and contracts.
+
+In business terms: one landlord leases a warehouse to a logistics company, which subleases floor space to a retailer, which ships your parcel. You sign with the retailer, but your parcel spends time on every floor. Ask which floors before you send anything sensitive.
+
+**Security bought in, not built: Cloudflare and Nebius.** On 8 December 2026, Cloudflare and Nebius announced a partnership to put Cloudflare's protection inside the Nebius console and API. It is planned: neither company has given an availability date or pricing. Nebius already uses Cloudflare to protect its own platform; the partnership extends that to Nebius customers.
+
+| Planned for Nebius customers | What it does |
+|---|---|
+| Global load balancing | Health checks and traffic routing across deployments, so a failed region fails over |
+| Application-layer DDoS protection | Absorbs floods aimed at a model endpoint before they reach the GPUs |
+| Web application firewall | Blocks known attack patterns in requests |
+| API security | Checks calls to the model's API against its expected shape |
+
+This is how neoclouds are answering the gap in the table above. Instead of building the department store, the equipment yard hires a security firm for the gate. Analysts read it as neoclouds competing for enterprise AI spending through partnerships rather than becoming hyperscalers.
+
+What it changes, and what it doesn't:
+
+- **It protects the front door:** the traffic coming in to a model served on Nebius. That is the same job Cloudflare already does in front of Xano in this stack.
+- **It doesn't change what you send the neocloud.** Datasets, long-running jobs, standing credentials, RDMA networking and the GPU software stack are all behind that front door, so every point below still applies.
+- **It is one more company in the chain,** and in the plaintext path for that traffic, so it belongs in the same contract and audit questions as the neocloud itself.
+
 Everything in this article works because each request is small, short-lived, labeled and checked. A microservice fits that shape. A neocloud dependency breaks all four:
 
 1. **It needs bulk data, not a request.** Training and batch inference need whole datasets copied into the provider's storage ahead of time. A dataset can't carry a per-request consent label, and once copied it can't be recalled.
@@ -1414,4 +1458,6 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Shopify Engineering, [How we built Oxygen](https://shopify.engineering/how-we-built-oxygen): a gateway Worker in Cloudflare routing to storefront Workers through Workers for Platforms' dynamic dispatch.
 - Cloudflare, [Workers VPC](https://developers.cloudflare.com/workers-vpc/) (beta), [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/), [AI Gateway DLP](https://developers.cloudflare.com/ai-gateway/features/dlp/) and the [Data Localization Suite](https://developers.cloudflare.com/data-localization/).
 - MDN, [WebAssembly.compileStreaming()](https://developer.mozilla.org/en-US/docs/WebAssembly/Reference/JavaScript_interface/compileStreaming_static): compiling while the module downloads.
+- Nebius, [Cloudflare and Nebius partner to simplify and secure AI production for enterprises](https://nebius.com/newsroom/cloudflare-and-nebius-partner-to-simplify-and-secure-ai-production-for-enterprises), 8 December 2026: load balancing, DDoS protection, WAF and API security, planned for the Nebius console and API; SiliconANGLE, [Cloudflare partners with Nebius](https://siliconangle.com/2026/12/08/cloudflare-partners-with-nebius-to-secure-ai-applications-on-the-nebius-cloud/): no pricing or availability date; the Microsoft–Nebius capacity deal; Tirias Research, [Nebius and Cloudflare signal the next phase of neocloud competition](https://tiriasresearch.substack.com/p/nebius-and-cloudflare-signal-the).
+- OpenAI, [Stargate advances with 4.5 GW partnership with Oracle](https://openai.com/index/stargate-advances-with-partnership-with-oracle/), July 2025; Blusas, [What is a neocloud?](https://www.blusas.co.uk/what-is-a-neocloud-coreweave-crusoe-nscale-and-oracle-vs-radiant/): CoreWeave's customers (Microsoft, OpenAI), NVIDIA as supplier and investor, Crusoe's Abilene campus.
 - CNCF, [From data residency to digital sovereignty](https://cncf.io/blog/2026/06/16/from-data-residency-to-digital-sovereignty-architectural-patterns-for-cloud-native-platforms): a shared Kubernetes control plane still centralizes administrative authority.
