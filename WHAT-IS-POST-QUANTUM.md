@@ -170,7 +170,7 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 
 ## Related in the knowledge base
 
-- [What Is mTLS?](https://github.com/persephonepunch/crm-sync-setup/blob/master/docs/WHAT-IS-MTLS.md) Mutual TLS for devices, services and agents
+- [What Is mTLS?](https://www.crm-sync.dev/pages/knowledge-base#what-is-mtls) Mutual TLS for devices, services and agents
 - [Rotate a Key in Three Steps](https://www.crm-sync.dev/pages/knowledge-base#key-rotation-123)
 - [Shopify Expiring Token Management](https://www.crm-sync.dev/pages/knowledge-base#shopify-token-management)
 - [Key Management Lifecycle](https://www.crm-sync.dev/pages/knowledge-base#key-management-lifecycle)
