@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 1450 1100" width="1450" height="1100" role="img" aria-labelledby="tp-title tp-desc">
+<title id="tp-title">Two-person release: code to production, and agents to data</title>
+<desc id="tp-desc">As built: a pull request runs CI with no secrets (static harness and contract tests; files-ysl150 also runs its red team on a preview). A merge to main is not where the two people sign: GitHub holds no Cloudflare deploy token, so a stolen GitHub token can merge but cannot release. CI opens a release request at gate.ysl150.com with its own service key and report; it is refused on a critical finding or a policy-hash mismatch and expires in 24 hours. Two approvers, one security owner and one service owner and never the requester, sign in through Cloudflare Access. The gate then releases a 15-minute token with only that service's permissions, CI deploys and reports the version ID, and the token is revoked. Every step is a row in an append-only, hash-chained ledger. Post-quantum transport: approvers reach the gate through Cloudflare's edge, which negotiates hybrid X25519MLKEM768 with browsers that offer it; scripts/security-review.mjs checks it, but it is not yet a required gate event, and the Worker to Xano hop is still classical. Rules added for autonomous agents: AI code review and a red team that models offensive RCE findings defensively; the Rust Tower decision ladder, which validates and never grants; human-in-the-loop escalation before any autonomous data access; two humans approve a release-managed agent's data commit; and Xano on Postgres with failover in front of any database that is a single point of failure, failing closed.</desc>
+<g id="backdrop"><rect x="-5" y="-5" width="1450" height="1100" fill="#fff"/></g>
+<g id="header">
+<text x="40" y="62" font-family="Times New Roman, Times, serif" font-size="36" fill="#111" text-anchor="start">Two-person release: code to production, and agents to data</text>
+<text x="40" y="96" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#555" text-anchor="start">Code reaches production only after two people approve. The same rule is added for an autonomous agent's commit to data.</text>
+<rect x="40" y="112" width="90" height="3" fill="#f22468"/>
+</g>
+<g id="lane-as-built">
+<text x="40" y="160" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" letter-spacing="1.5">AS BUILT · FILES-YSL150 AND CRM-SYNC</text>
+<g id="step-1-pr">
+<rect x="40" y="180" width="310" height="160" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="70" cy="210" r="13" fill="#f22468"/>
+<text x="70" y="215" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">1</text>
+<text x="92" y="216" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Pull request</text>
+<text x="58" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">CI runs with no secrets: static harness</text>
+<text x="58" y="266" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">and contract tests. files-ysl150 also</text>
+<text x="58" y="286" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">runs its red team and regression suite</text>
+<text x="58" y="306" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">against a preview. The gate's own</text>
+<text x="58" y="326" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">rules are tested on every run.</text>
+</g>
+<g id="step-2-merge">
+<rect x="390" y="180" width="310" height="160" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="420" cy="210" r="13" fill="#f22468"/>
+<text x="420" y="215" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">2</text>
+<text x="442" y="216" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Merge to main</text>
+<text x="408" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Not where the two people sign.</text>
+<text x="408" y="266" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">GitHub holds no Cloudflare deploy</text>
+<text x="408" y="286" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">token, so a stolen GitHub token can</text>
+<text x="408" y="306" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">merge, but it can't release.</text>
+</g>
+<g id="step-3-request">
+<rect x="740" y="180" width="310" height="160" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="770" cy="210" r="13" fill="#f22468"/>
+<text x="770" y="215" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">3</text>
+<text x="792" y="216" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Release request</text>
+<text x="758" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">CI opens it at gate.ysl150.com with its</text>
+<text x="758" y="266" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">own service key and the test report.</text>
+<text x="758" y="286" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Refused on a critical finding or a</text>
+<text x="758" y="306" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">policy-hash mismatch. Expires in 24 h.</text>
+</g>
+<g id="step-4-approvers">
+<rect x="1090" y="180" width="310" height="160" fill="#fde1ea" stroke="#f22468" stroke-width="1.5"/>
+<circle cx="1120" cy="210" r="13" fill="#f22468"/>
+<text x="1120" y="215" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">4</text>
+<text x="1142" y="216" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Two approvers</text>
+<text x="1108" y="246" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">One security owner and one service</text>
+<text x="1108" y="266" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">owner, never the requester. Each signs</text>
+<text x="1108" y="286" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">in through Cloudflare Access. A high</text>
+<text x="1108" y="306" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">finding needs written acceptance and</text>
+<text x="1108" y="326" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">a review date, 30 days at most.</text>
+</g>
+<path d="M350 258.5 H379 V253.0 L390 260.0 L379 267.0 V261.5 H350 Z" fill="#111"/>
+<path d="M700 258.5 H729 V253.0 L740 260.0 L729 267.0 V261.5 H700 Z" fill="#111"/>
+<path d="M1050 258.5 H1079 V253.0 L1090 260.0 L1079 267.0 V261.5 H1050 Z" fill="#f22468"/>
+<g id="step-5-token">
+<rect x="40" y="400" width="310" height="140" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="70" cy="430" r="13" fill="#f22468"/>
+<text x="70" y="435" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">5</text>
+<text x="92" y="436" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">15-minute token</text>
+<text x="58" y="466" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Released once, after two approvals,</text>
+<text x="58" y="486" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">with only that service's permissions</text>
+<text x="58" y="506" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">(crm-sync: Workers Scripts Write and</text>
+<text x="58" y="526" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Queues Write).</text>
+</g>
+<g id="step-6-deploy">
+<rect x="390" y="400" width="310" height="140" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="420" cy="430" r="13" fill="#f22468"/>
+<text x="420" y="435" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">6</text>
+<text x="442" y="436" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Deploy and report</text>
+<text x="408" y="466" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">CI deploys and reports the version ID;</text>
+<text x="408" y="486" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">the gate revokes the token. files-ysl150</text>
+<text x="408" y="506" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">runs its red team again against the</text>
+<text x="408" y="526" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">live site.</text>
+</g>
+<g id="ledger">
+<rect x="740" y="400" width="660" height="140" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<text x="758" y="436" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Ledger: append-only, hash-chained</text>
+<text x="758" y="466" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Every step is a row in D1: request, approve, reject, release_token, deploy, expire.</text>
+<text x="758" y="486" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">No role, including the gate itself, can edit or delete a row. /ledger/verify checks</text>
+<text x="758" y="506" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">the whole chain. The same two approvers sign off for every service.</text>
+</g>
+<rect x="1243.5" y="340" width="3" height="31.5" fill="#f22468"/>
+<rect x="193.5" y="368.5" width="1053.0" height="3" fill="#f22468"/>
+<path d="M193.5 370.0 H196.5 V389 H202.0 L195.0 400 L188.0 389 H193.5 Z" fill="#f22468"/>
+<path d="M350 468.5 H379 V463.0 L390 470.0 L379 477.0 V471.5 H350 Z" fill="#111"/>
+<path d="M700 468.5 H729 V463.0 L740 470.0 L729 477.0 V471.5 H700 Z" fill="#111"/>
+</g>
+<g id="pq-transport">
+<rect x="40" y="572" width="1360" height="112" fill="#fafafa" stroke="#111" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="58" y="606" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Post-quantum transport: checked, not yet a required gate event</text>
+<text x="58" y="634" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Approvers reach the gate through Cloudflare's edge, which negotiates hybrid post-quantum key exchange (X25519MLKEM768) with browsers</text>
+<text x="58" y="654" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">that offer it. scripts/security-review.mjs checks it on crm-sync.dev, ysl150.com, files.ysl150.com and docs.ysl150.com.</text>
+<text x="58" y="674" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">The Worker → Xano hop is still classical X25519, and is re-tested each quarter (FIELD-ENCRYPTION-PLAN.md).</text>
+</g>
+<g id="lane-agents">
+<text x="40" y="722" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#555" text-anchor="start" letter-spacing="1.5">RULES ADDED FOR AUTONOMOUS AGENTS · NO DATA ACCESS WITHOUT ESCALATION</text>
+<g id="agent-a-review">
+<rect x="40" y="742" width="420" height="130" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="70" cy="772" r="13" fill="#f22468"/>
+<text x="70" y="777" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">A</text>
+<text x="92" y="778" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">AI code review and red team</text>
+<text x="58" y="808" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Offensive RCE findings are modeled defensively: each</text>
+<text x="58" y="828" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">exploit path becomes a test case the agent's code must</text>
+<text x="58" y="848" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">refuse before a release request can open.</text>
+</g>
+<g id="agent-b-ladder">
+<rect x="510" y="742" width="420" height="130" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="540" cy="772" r="13" fill="#f22468"/>
+<text x="540" y="777" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">B</text>
+<text x="562" y="778" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Rust Tower decision ladder</text>
+<text x="528" y="808" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">An allowlisted method and path is one function;</text>
+<text x="528" y="828" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">401, 404 or 504 at the gate. Each rung answers</text>
+<text x="528" y="848" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">or escalates. It validates and never grants.</text>
+</g>
+<g id="agent-c-hitl">
+<rect x="980" y="742" width="420" height="130" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="1010" cy="772" r="13" fill="#f22468"/>
+<text x="1010" y="777" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">C</text>
+<text x="1032" y="778" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Human-in-the-loop escalation</text>
+<text x="998" y="808" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Before any autonomous data access, a request past</text>
+<text x="998" y="828" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">the agent's cap goes to a person with the evidence:</text>
+<text x="998" y="848" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">token, route, cap and the review report.</text>
+</g>
+<path d="M460 805.5 H499 V800.0 L510 807.0 L499 814.0 V808.5 H460 Z" fill="#111"/>
+<path d="M930 805.5 H969 V800.0 L980 807.0 L969 814.0 V808.5 H930 Z" fill="#111"/>
+<g id="agent-d-two-humans">
+<rect x="40" y="922" width="420" height="150" fill="#fde1ea" stroke="#f22468" stroke-width="1.5"/>
+<circle cx="70" cy="952" r="13" fill="#f22468"/>
+<text x="70" y="957" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">D</text>
+<text x="92" y="958" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Two humans approve the data commit</text>
+<text x="58" y="988" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">A release-managed agent's commit to data needs a</text>
+<text x="58" y="1008" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">security owner and a service owner, never the agent</text>
+<text x="58" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">or its requester: a one-time, short-lived write grant,</text>
+<text x="58" y="1048" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">with a ledger row for each approval.</text>
+</g>
+<g id="agent-e-failover">
+<rect x="510" y="922" width="420" height="150" fill="#fff" stroke="#111" stroke-width="1.5"/>
+<circle cx="540" cy="952" r="13" fill="#f22468"/>
+<text x="540" y="957" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">E</text>
+<text x="562" y="958" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Xano on Postgres, with failover</text>
+<text x="528" y="988" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Where a database is a single point of failure, put</text>
+<text x="528" y="1008" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Xano (Postgres) with failover in front of it. During</text>
+<text x="528" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">a failover, reads come from a replica and writes fail</text>
+<text x="528" y="1048" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">closed: denied, never sent to a copy without the rules.</text>
+</g>
+<g id="agent-f-record">
+<rect x="980" y="922" width="420" height="150" fill="#fff" stroke="#111" stroke-width="1.5" stroke-dasharray="6 5"/>
+<circle cx="1010" cy="952" r="13" fill="#f22468"/>
+<text x="1010" y="957" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#fff" text-anchor="middle">F</text>
+<text x="1032" y="958" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#111" text-anchor="start">Database of record</text>
+<text x="998" y="988" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">SAP, Dynamics, SQL Server or any single database.</text>
+<text x="998" y="1008" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">Reached only through Xano: no agent, plugin or</text>
+<text x="998" y="1028" font-family="Arial, Helvetica, sans-serif" font-size="13.5" fill="#555" text-anchor="start">IIS app hands an AI tool its connection string.</text>
+</g>
+<rect x="1188.5" y="872" width="3" height="26.5" fill="#f22468"/>
+<rect x="248.5" y="895.5" width="943.0" height="3" fill="#f22468"/>
+<path d="M248.5 897.0 H251.5 V911 H257.0 L250.0 922 L243.0 911 H248.5 Z" fill="#f22468"/>
+<path d="M460 995.5 H499 V990.0 L510 997.0 L499 1004.0 V998.5 H460 Z" fill="#f22468"/>
+<path d="M930 995.5 H969 V990.0 L980 997.0 L969 1004.0 V998.5 H930 Z" fill="#111"/>
+</g>
+</svg>
