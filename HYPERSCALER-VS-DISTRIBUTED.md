@@ -72,6 +72,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Put Cloudflare Workers above the entitlement layer: no model gets a direct SQL connection, Xano enforces ReBAC and RuBAC rules down to the row, and Webflow theme and design modules are published through a Rust-checked build. That is AI as a service that scales.
 - Treat DNS as part of the perimeter: put every namespace (ERP, WMS, plugins, e-commerce, Google Merchant and Amazon) under one domain on Cloudflare, keep the MX records off the web origin, and limit who can edit records.
 - When IIS or Azure data has to reach Google Cloud (Merchant Center) or AWS (a WMS), the AI layers stay secure only if the encryption policy travels with the data, so a channel migration never drops the protection.
+- Run the same Wasm rules module on GPUs, IoT devices, IP-to-IP links and agent-to-agent calls, over mutual TLS with each peer's key hash pinned, and still check consent, mandate and idempotency on every message.
 - Build once on the connected stack (Webflow, Shopify, Xano, one Worker) and ship every other surface (PWA, Tauri desktop, Android, Unity) as a thin wrapper that holds no secrets and no logic.
 - Treat revenue feeds (WMS stock to Amazon ASINs, JSON product data to Google Merchant) as per-event, just-in-time state with an idempotency key and resolved consent on every send, not as batches through a middleware licence or a single JVM moving EDI.
 - Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
@@ -1006,6 +1007,25 @@ Because Webflow, Shopify and most of the SaaS around them already sit behind Clo
 - **The page hides, the Worker decides, in every shell.** A desktop or game UI can hide a button, but each action is still checked at the Worker.
 - **Installers are publications.** They go out through the same gate, signed, from private storage, never from a public folder.
 
+#### Not only a responsive UI: the same Wasm on GPUs, devices and pinned peer links
+
+A wrapper that shows pages is the smallest use of this design. The larger one is that the same compiled WebAssembly (Wasm) module, holding the same rules, runs wherever a decision or a computation is needed, and talks to other machines over links that only trust the peers they were told to trust. That is what makes AI a utility everywhere, rather than a feature on one screen:
+
+| Where it runs | What the Wasm does | How it connects |
+|---|---|---|
+| **The GPU** (desktop, Unity, a browser) | Hands work to the GPU through wgpu: SPIR-V compiled from Rust, translated per device, and WGSL through WebGPU in a browser, as in the device-rung section above | Local; only the result leaves, under consent |
+| **IoT devices** (scanners, sensors, kiosks, gateways) | The same rules module, in a small Wasm runtime such as Wasmtime or WAMR, decides locally what a device may send and redacts before it does | Outbound only, to the Worker or a Cloudflare Tunnel; no open ports |
+| **IP to IP** (a warehouse system to the Worker, a store server to the ERP) | Verifies, keys and signs each message before it moves | A TCP or TLS socket from the Worker (`connect()`), or a Tunnel to a private origin, with mutual TLS |
+| **Agent to agent** | Checks the mandate, the consent and the idempotency key on both sides before either agent acts | Mutual TLS between the two agents' endpoints, with each peer's key pinned |
+
+**Peer-pinned sockets.** Ordinary TLS trusts any certificate signed by any of hundreds of certificate authorities. A pinned link trusts one thing: the hash of the specific peer's public key, agreed in advance and published the way the JWKS is. With mutual TLS both ends present a certificate, and each checks the other's key hash against its pin:
+
+- **A stolen or mis-issued certificate isn't enough.** The attacker would need the peer's private key, not just any valid certificate for its name.
+- **Rotation is a publication.** New pins are published before the old key retires, through the same two-person gate as code, so a key change never breaks a link by surprise.
+- **Every message on the link is still checked.** A pinned socket proves which machine is talking. The consent gate, the mandate and the idempotency key still decide what that machine may do, message by message.
+
+The [What Is mTLS? article](https://www.crm-sync.dev/pages/knowledge-base#what-is-mtls) covers mutual TLS for devices, services and agents in more depth.
+
 ### A sealed bundle isn't a boundary: from Flash SWF to CUDA and Rust
 
 Flash packed code, images and logic into one SWF file. The file looked self-contained, but every SWF ran inside Flash Player, a large C++ plugin with the browser's privileges. Sealing the bundle didn't make it safe. The risk sat in the player that opened it.
@@ -1877,6 +1897,7 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
 - PCI Security Standards Council, [PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/); HHS, [HIPAA minimum necessary requirement](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html).
+- Cloudflare, [TCP sockets in Workers](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) and [mTLS certificates for Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/mtls/); [Wasmtime](https://wasmtime.dev/); [WAMR](https://github.com/bytecodealliance/wasm-micro-runtime).
 - [Tauri](https://tauri.app/); Unity, [Web requests (UnityWebRequest)](https://docs.unity3d.com/Manual/UnityWebRequest.html).
 - Cloudflare, [R2 pricing](https://developers.cloudflare.com/r2/pricing/) and [AI Gateway](https://developers.cloudflare.com/ai-gateway/); MDN, [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options).
 - Amazon, [Selling Partner API](https://developer-docs.amazon.com/sp-api/); Google, [Merchant API](https://developers.google.com/merchant/api); Cloudflare, [Durable Objects](https://developers.cloudflare.com/durable-objects/); Fastly, [Compute](https://www.fastly.com/products/edge-compute); Akamai, [EdgeWorkers](https://techdocs.akamai.com/edgeworkers/docs).
