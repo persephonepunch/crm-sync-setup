@@ -72,6 +72,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Put Cloudflare Workers above the entitlement layer: no model gets a direct SQL connection, Xano enforces ReBAC and RuBAC rules down to the row, and Webflow theme and design modules are published through a Rust-checked build. That is AI as a service that scales.
 - Treat DNS as part of the perimeter: put every namespace (ERP, WMS, plugins, e-commerce, Google Merchant and Amazon) under one domain on Cloudflare, keep the MX records off the web origin, and limit who can edit records.
 - When IIS or Azure data has to reach Google Cloud (Merchant Center) or AWS (a WMS), the AI layers stay secure only if the encryption policy travels with the data, so a channel migration never drops the protection.
+- Publish machine rule definitions (security.txt, robots.txt, nofollow and noindex, the JWKS, Terraform configuration) only from the DDoS-protected boundary, through the same two-person gate as code.
 - Define the perimeter by grants, not purchases: every SaaS tool is a subject with caps in Xano, and any entitlement upgrade (a new IAM binding, a Kubernetes RBAC verb, new cloud credentials) needs two-person approval and a ledger row.
 
 **Entitlement first:** read the [Entitlement Strategy](https://crm-sync.dev/docs/entitlement-strategy) knowledge base entry for RBAC, ABAC, RuBAC and permissions for AI agents, and the [Entitlement Runbook](https://files.ysl150.com/runbooks/entitlement/) to put them in place.
@@ -1084,6 +1085,25 @@ The question to ask a vendor isn't "does it support 2FA?" It's "what can it reac
 *[Open the SVG full size](https://persephonepunch.github.io/crm-sync-setup/assets/hyperscaler-vs-distributed-two-person.svg) (1440 × 1090) · [Download the image](https://persephonepunch.github.io/crm-sync-setup/assets/hyperscaler-vs-distributed-two-person.jpg) · [Download the PDF](https://persephonepunch.github.io/crm-sync-setup/assets/hyperscaler-vs-distributed-two-person.pdf).*
 
 This is the same rule applied twice. Code reaches production only after two people approve it at a self-hosted gate, with a 15-minute deploy token and an append-only ledger. An autonomous agent's commit to data waits for the same two approvals, after AI code review, the Rust Tower ladder and a human-in-the-loop escalation. The [Entitlement Runbook](https://files.ysl150.com/runbooks/entitlement/#two-person-release-for-code-and-for-agents) sets out both.
+
+#### Machine rule definitions: why they publish only from the protected boundary
+
+Some files aren't read by people. Machines read them and act on them automatically, at scale, with no one checking first. They are rule definitions for machines, and each one is a boundary decision:
+
+| File | Which machines obey it | What it says | If it's unreachable or changed |
+|---|---|---|---|
+| **`/.well-known/security.txt`** ([RFC 9116](https://www.rfc-editor.org/rfc/rfc9116)) | Researchers' tools, scanners, partners' security teams | Where to report a problem (`Contact`), until when the file is valid (`Expires`), and its official address (`Canonical`) | Reports go nowhere, or to an attacker's address |
+| **`/robots.txt`** | Search engines and AI crawlers | Which paths they may fetch, and with Cloudflare's `Content-Signal`, whether content may be used for search, AI answers or AI training | A 5xx answer makes Google pause crawling the site; a changed file can open everything to AI training |
+| **`rel="nofollow"`, `noindex`** | Search ranking and indexing | A link passes no ranking credit; a page stays out of search results | Internal tool pages and boundary-only pages start appearing in search |
+| **`/.well-known/jwks.json`** | Every server that verifies a signed token, receipt or certificate | The public keys that signatures are checked against | Unreachable: verification fails closed and agent checkouts stop. Swapped: forged tokens pass |
+| **Terraform configuration** (HCL, and the YAML files that feed it) | Terraform, applying to Cloudflare, Entra ID and each cloud | TLS settings, Access rules and roles for each boundary | One changed line, applied once, opens a whole boundary |
+
+None of these grants anything to a person. But every one of them is trusted by machines without a second look, so whoever can publish them, or take them offline, decides what thousands of crawlers, verifiers and deploy runs do next. That is why they can be published only from the DDoS-protected boundary:
+
+- **Availability is part of the rule.** A rule file that can be flooded offline is a rule that stops working on demand. security.txt, robots.txt and the JWKS are served from the proxied Cloudflare edge, behind its DDoS protection and WAF, from an origin that answers only Cloudflare.
+- **Integrity comes from one origin.** Each file is served over HTTPS from the same protected origin as the pages it governs, with HSTS, so a spoofed host or an exposed origin address can't serve a different copy. RFC 9116 also recommends signing security.txt with an OpenPGP cleartext signature.
+- **Publishing goes through the same gate as code.** A change to security.txt, robots.txt, a nofollow rule or a key set is a release: reviewed, approved by two people, and recorded in the ledger. Terraform plans and applies only from a protected runner with short-lived credentials, and its state is never public.
+- **The rule and what it governs share a boundary.** A robots.txt, security.txt or JWKS published from somewhere less protected than the site it describes is the weakest link: attackers go after the rule file, not the site.
 
 
 ### Stack and heap: a memory model for data and permissions
