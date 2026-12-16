@@ -72,6 +72,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Put Cloudflare Workers above the entitlement layer: no model gets a direct SQL connection, Xano enforces ReBAC and RuBAC rules down to the row, and Webflow theme and design modules are published through a Rust-checked build. That is AI as a service that scales.
 - Treat DNS as part of the perimeter: put every namespace (ERP, WMS, plugins, e-commerce, Google Merchant and Amazon) under one domain on Cloudflare, keep the MX records off the web origin, and limit who can edit records.
 - When IIS or Azure data has to reach Google Cloud (Merchant Center) or AWS (a WMS), the AI layers stay secure only if the encryption policy travels with the data, so a channel migration never drops the protection.
+- Build once on the connected stack (Webflow, Shopify, Xano, one Worker) and ship every other surface (PWA, Tauri desktop, Android, Unity) as a thin wrapper that holds no secrets and no logic.
 - Treat revenue feeds (WMS stock to Amazon ASINs, JSON product data to Google Merchant) as per-event, just-in-time state with an idempotency key and resolved consent on every send, not as batches through a middleware licence or a single JVM moving EDI.
 - Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
 - Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
@@ -979,6 +980,32 @@ A header shows who answers the front door, not where each application's data or 
 
 An organization already on Akamai or Fastly can build the same pattern there, with the idempotency ledger and consent records kept in Xano and checked on every send. What it can't do is skip the per-event state: that is what turns the warehouse's stock and the catalog's prices into revenue on Amazon and Google, without overselling, double-sending, or sending what a customer didn't agree to.
 
+### Build once on the connected stack: export, wrap in Tauri, provision to Unity
+
+Because Webflow, Shopify and most of the SaaS around them already sit behind Cloudflare, an application built on the Worker is connected to all of them from the first day. The design is made in Webflow, the commerce runs in Shopify, the record lives in Xano, and the logic, the gate and the ledger run in one Worker. Every other surface is a **wrapper around the same thing**, not a second application:
+
+| Surface | What it is | What it holds | Where the logic runs |
+|---|---|---|---|
+| **Web** (a Webflow export or a Shopify theme) | Pages and a module script in the head | Markup and styles | The Worker |
+| **Installable web app (PWA)** | The same pages, installed to a desktop or Home Screen | A cache of public assets | The Worker |
+| **Desktop (Tauri)** | A small native window, built with Rust, around CRM Sync's `/configure` app | Its own window and nothing else | The Worker, so an old installer still loads the current app |
+| **Android** | A packaged app, signed with a release key kept off the build machine's shared storage | The package | The Worker; the installer sits in private R2 and the download link needs a purchase |
+| **Unity** (games, 3D, TV and kiosk apps) | A Unity build that calls the same Worker API with a session token | Scenes, assets and a session | The Worker. CRM Sync's revenue ledger is designed to take game channels (Unity, Roblox) under the same identity and session ID; that channel isn't connected yet |
+
+**Why this wins for application development:**
+
+- **One rule set, every surface.** Entitlements, consent, the agent barrier and the idempotency keys are checked in the Worker for the web page, the desktop window, the Android app and the Unity build alike. A permission changed once applies everywhere on the next request; there is no app-store release to wait for.
+- **Wrappers are cheap and replaceable.** A Tauri shell is a few megabytes of Rust around a web view, much smaller than shipping a full browser engine with each app. Because the shell holds no logic, a new design published from Webflow reaches every installed copy without a new installer.
+- **Provisioning is the same grant.** Installing, licensing and unlocking features is an entitlement, issued by the same ladder as a web purchase. The installer is gated the way a page is.
+- **Revenue joins one ledger.** An order in Shopify, a purchase in the app and, once connected, an in-game purchase in Unity all land in the same revenue ledger keyed by the same identity and session ID, under the same consent.
+
+**The rules that keep wrappers from becoming a back door:**
+
+- **A wrapper holds no secrets.** No API keys, no Xano tokens, no signing keys in the package. Anything in an installer can be extracted.
+- **Never trust an identity token the client hands over.** CRM Sync accepts a Google ID token without re-checking its signature only when the Worker received it straight from Google's token endpoint. If the PWA, the Tauri shell, a mobile wrapper or a Unity build ever passes one in, it must be verified against the issuer's published keys first; otherwise anyone could write their own.
+- **The page hides, the Worker decides, in every shell.** A desktop or game UI can hide a button, but each action is still checked at the Worker.
+- **Installers are publications.** They go out through the same gate, signed, from private storage, never from a public folder.
+
 ### A sealed bundle isn't a boundary: from Flash SWF to CUDA and Rust
 
 Flash packed code, images and logic into one SWF file. The file looked self-contained, but every SWF ran inside Flash Player, a large C++ plugin with the browser's privileges. Sealing the bundle didn't make it safe. The risk sat in the player that opened it.
@@ -1850,6 +1877,7 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
 - PCI Security Standards Council, [PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/); HHS, [HIPAA minimum necessary requirement](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html).
+- [Tauri](https://tauri.app/); Unity, [Web requests (UnityWebRequest)](https://docs.unity3d.com/Manual/UnityWebRequest.html).
 - Cloudflare, [R2 pricing](https://developers.cloudflare.com/r2/pricing/) and [AI Gateway](https://developers.cloudflare.com/ai-gateway/); MDN, [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options).
 - Amazon, [Selling Partner API](https://developer-docs.amazon.com/sp-api/); Google, [Merchant API](https://developers.google.com/merchant/api); Cloudflare, [Durable Objects](https://developers.cloudflare.com/durable-objects/); Fastly, [Compute](https://www.fastly.com/products/edge-compute); Akamai, [EdgeWorkers](https://techdocs.akamai.com/edgeworkers/docs).
 - Google, [Campaign Manager 360 Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview); Shopify, [Web Pixels API](https://shopify.dev/docs/api/web-pixels-api).
