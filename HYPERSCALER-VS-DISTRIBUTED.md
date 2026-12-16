@@ -1147,6 +1147,8 @@ Why this beats buying third-party data:
 
 Customer Match and enhanced conversions are subject to Google's eligibility rules and customer data policies, and the business remains responsible for its own consent notices.
 
+To work through it with your own numbers, the [Webflow to GA4 tool](https://files.ysl150.com/runbooks/global-martech/tool/) builds the events, the audience profile and the ad spend, and includes a Vertex AI profiles and adaptive search ROI example. The Entitlement Runbook maps each rung of the ladder to the revenue it opens, in [From entitlement to revenue opportunity](https://files.ysl150.com/runbooks/entitlement/#from-entitlement-to-revenue-opportunity).
+
 #### Floodlight after the Thank you page: sign-in and terms forms are the revenue interface
 
 Many organizations still pay agencies and tools to count a **Thank you page view** as the sale, and to read revenue from a Floodlight tag on that page. On Shopify that page no longer runs added scripts. Additional Scripts and order-status script tags stopped on Plus stores in August 2025 and on other plans in August 2026, and Shopify stops injecting script tags into storefronts entirely on 1 March 2027.
@@ -1166,7 +1168,7 @@ The cost isn't only in reports. Value-based bidding (target ROAS, maximize conve
 - **Paying doesn't accept terms.** Where a purchase grants a right that needs the terms, such as turning a customer's content into machine-readable features, the entitlement is refused until the buyer's own record shows acceptance. The order stays payable, and because the grant path is idempotent, it is granted normally once they accept.
 - **Revenue is recorded from the paid order, server-side, once.** The Shopify `orders/paid` webhook is verified at the Worker and written to Xano. The release gate checks the buyer's latest consent. Only then is the conversion sent to Google with its value and currency, and a hashed email for enhanced conversions or a click ID. The order ID is the idempotency key, sent as the conversion's ordinal, so a retried webhook can't count the same sale twice. Campaign Manager 360 accepts this through its [Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview).
 
-The browser pixel can keep reporting the visitor's Consent Mode choice, but it no longer decides what counts as revenue. Revenue counts when a signed-in customer, under recorded terms and consent, pays for an order, and it is sent once, from the server. CRM Sync already sends consented Customer Match audiences this way through Google's Data Manager API; a Floodlight conversion upload follows the same path but isn't built yet.
+The browser pixel can keep reporting the visitor's Consent Mode choice, but it no longer decides what counts as revenue. Revenue counts when a signed-in customer, under recorded terms and consent, pays for an order, and it is sent once, from the server. CRM Sync already sends consented Customer Match audiences this way through Google's Data Manager API; a Floodlight conversion upload follows the same path but isn't built yet. The [Webflow to GA4 tool](https://files.ysl150.com/runbooks/global-martech/tool/) shows the event names each system uses for the same purchase, in its crosswalk, so a server-side conversion can replace a page-view tag one event at a time.
 
 #### The MX record: one zone, one perimeter
 
