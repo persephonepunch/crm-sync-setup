@@ -72,6 +72,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Put Cloudflare Workers above the entitlement layer: no model gets a direct SQL connection, Xano enforces ReBAC and RuBAC rules down to the row, and Webflow theme and design modules are published through a Rust-checked build. That is AI as a service that scales.
 - Treat DNS as part of the perimeter: put every namespace (ERP, WMS, plugins, e-commerce, Google Merchant and Amazon) under one domain on Cloudflare, keep the MX records off the web origin, and limit who can edit records.
 - When IIS or Azure data has to reach Google Cloud (Merchant Center) or AWS (a WMS), the AI layers stay secure only if the encryption policy travels with the data, so a channel migration never drops the protection.
+- Treat revenue feeds (WMS stock to Amazon ASINs, JSON product data to Google Merchant) as per-event, just-in-time state with an idempotency key and resolved consent on every send, not as batches through a middleware licence or a single JVM moving EDI.
 - Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
 - Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
 - Publish machine rule definitions (security.txt, robots.txt, nofollow and noindex, the JWKS, Terraform configuration) only from the DDoS-protected boundary, through the same two-person gate as code.
@@ -934,6 +935,33 @@ The least-privilege barrier has the same properties everywhere in this article: 
 
 The concern people have about AI is pointing at a real problem: ambient authority, a system that can reach more than any one task needs. The answer isn't a better-behaved model. It is a structure in which behavior doesn't decide what can be reached.
 
+### Why not Akamai, Fastly or a middleware licence: revenue needs just-in-time state
+
+Two questions come up whenever this architecture is proposed. Why Cloudflare, when Akamai and Fastly are mature edges? And why not keep the integration platform the business already licenses, such as Boomi, Celigo or MuleSoft? The answer to both is the same: the revenue streams that matter now depend on **just-in-time (JIT) state**, decided per event at the moment data leaves, and that state has to live next to the code that sends it.
+
+**Two revenue streams, and the state each one needs:**
+
+| Revenue stream | What moves | JIT state it depends on |
+|---|---|---|
+| **WMS to Amazon (ASIN)** | Available-to-sell quantity from the WMS, mapped from the business's SKU to the Amazon ASIN, sent through Amazon's Selling Partner API whenever stock changes | One idempotency key per stock change, so a retried update can't oversell or zero a listing; the latest quantity wins, never an older batch arriving late |
+| **Google Merchant data layers (JSON)** | Product, price, availability and local inventory as JSON through the Merchant API, the only product feed route since the Content API for Shopping shut down in August 2026 | One key per product change; prices and availability that match the storefront at the moment they're sent; customer-linked signals (reviews, conversions, audiences) sent only under the consent recorded for each person |
+| **Both** | Orders, returns and customer events from plugins, the ERP and the CRM | Consent from whichever system captured it (a storefront plugin, the ERP, the CRM), resolved to one signed record before anything leaves |
+
+**One JVM moving EDI is a cost centre, not a revenue stream.** The classic integration is a Java runtime between the ERP and the WMS: a Boomi Atom or a Mule runtime (both run on the JVM) exchanging EDI documents such as 850 purchase orders, 856 advance ship notices and 810 invoices on a schedule. That keeps the warehouse running. It doesn't sell anything, and it is built for batches, not for per-event state:
+
+- **The fee grows with every connection.** Integration platforms are priced by connectors, endpoints, flows or message volume, and EDI trading-partner support is usually an add-on. Each new channel (an Amazon account, a Merchant feed, a new marketplace) is another line on the renewal.
+- **Access is limited to what the platform exposes.** The flows, the retry logic and the mapping live in the vendor's runtime and designer. The business can't put its own consent check or idempotency ledger inside a flow step without building it again in that platform's terms, and an auditor reads the platform's logs, not the business's ledger.
+- **Retries aren't the same as idempotency.** A platform retry re-sends a message; it doesn't know that this stock change, for this ASIN, was already applied. Without a key per intended change, a retry after a timeout can apply the same change twice.
+- **Consent isn't in the EDI.** An 850 or an 856 carries no consent. Customer-linked data that reaches Google or a marketplace through the same pipe has no record of what the customer agreed to.
+
+**Why not Akamai or Fastly.** Both are strong edges. Fastly Compute runs WebAssembly, Akamai EdgeWorkers run JavaScript, both offer key-value stores, and Adobe's AEM Edge Functions run on Fastly. The choice here isn't about speed or reach. It is that this design needs, in one account and one perimeter:
+
+- **A single-writer object per key**, so one idempotency key or one customer's consent posture is decided in exactly one place at a time. Cloudflare's Durable Objects do this; an eventually consistent key-value store at the edge doesn't.
+- **The zone, the WAF, Access and the private path to the origin** (Tunnel and Workers VPC) under the same account as the code, so the rule file, the gate and the origin lock share one boundary, as described in the DNS and machine-rule sections above.
+- **Queues, D1 and KV beside the Worker,** so a webhook can be verified, recorded, keyed and fanned out without leaving the perimeter.
+
+An organization already on Akamai or Fastly can build the same pattern there, with the idempotency ledger and consent records kept in Xano and checked on every send. What it can't do is skip the per-event state: that is what turns the warehouse's stock and the catalog's prices into revenue on Amazon and Google, without overselling, double-sending, or sending what a customer didn't agree to.
+
 ### A sealed bundle isn't a boundary: from Flash SWF to CUDA and Rust
 
 Flash packed code, images and logic into one SWF file. The file looked self-contained, but every SWF ran inside Flash Player, a large C++ plugin with the browser's privileges. Sealing the bundle didn't make it safe. The risk sat in the player that opened it.
@@ -1738,6 +1766,7 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Guardio Labs' SoftSeal research, as reported by [Dark Reading](https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365) and [IT-Connect](https://www.it-connect.tech/softseal-microsoft-365-flaw-let-attackers-send-phishing-emails-as-101-brands/), December 2026.
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
+- Amazon, [Selling Partner API](https://developer-docs.amazon.com/sp-api/); Google, [Merchant API](https://developers.google.com/merchant/api); Cloudflare, [Durable Objects](https://developers.cloudflare.com/durable-objects/); Fastly, [Compute](https://www.fastly.com/products/edge-compute); Akamai, [EdgeWorkers](https://techdocs.akamai.com/edgeworkers/docs).
 - Google, [Campaign Manager 360 Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview); Shopify, [Web Pixels API](https://shopify.dev/docs/api/web-pixels-api).
 - Google, [Zanzibar: Google's Consistent, Global Authorization System](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/) (USENIX ATC 2019); [OpenFGA](https://openfga.dev/); [Okta FGA documentation](https://docs.fga.dev/).
 - Google Ads, [Customer Match](https://support.google.com/google-ads/answer/6379332) and [enhanced conversions](https://support.google.com/google-ads/answer/9888656); Google Cloud, [Vertex AI](https://cloud.google.com/vertex-ai/docs); Shopify, [Customer Account API](https://shopify.dev/docs/api/customer).
