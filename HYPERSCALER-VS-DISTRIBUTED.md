@@ -75,6 +75,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Treat revenue feeds (WMS stock to Amazon ASINs, JSON product data to Google Merchant) as per-event, just-in-time state with an idempotency key and resolved consent on every send, not as batches through a middleware licence or a single JVM moving EDI.
 - Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
 - Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
+- Run consent as a ledger the business owns: append every choice from every channel to a hash chain at the edge, read posture from it everywhere, and erase a person by tombstoning and de-linking, with the erasure recorded in the chain, which a public blockchain can't do.
 - Publish files from an allow-list of MIME types decided by the server, with permitted elements and metadata fields named per kind, refused rather than rewritten.
 - Keep AI evaluation sets, outputs and checkpoints in R2, which charges no egress, so evals can run on Nebius GPUs, Workers AI or a review tool without a transfer bill each time.
 - Publish machine rule definitions (security.txt, robots.txt, nofollow and noindex, the JWKS, Terraform configuration) only from the DDoS-protected boundary, through the same two-person gate as code.
@@ -1420,6 +1421,27 @@ So horizontal scale (more domains, more storefronts, more agents) can't rest on 
 4. **Withdrawals apply everywhere.** A withdrawal from any source takes effect across all of them on the next request.
 
 The identity layer above already signs JWTs, so the same subject ID can be passed to OneTrust when its own cross-domain profile is wanted. OneTrust then mirrors the posture; it doesn't replace it.
+
+
+#### A CMP is a ledger: CRM Sync keeps it at the edge, and it can forget
+
+Strip the banner away and a consent management platform (CMP) such as OneTrust is a **consent ledger**: who chose what, for which purpose, when and where. CRM Sync builds that ledger at the edge instead of renting it per domain:
+
+- **Every choice is appended to a hash chain.** Each tenant has a `consent:<shop>` stream: every grant, withdrawal and erasure is a new row whose hash covers the one before it, stored in D1, with the current head kept in Cloudflare KV (`consent_ledger_head`). Change or remove an old row and every hash after it stops matching. The signed consent record itself lives in Xano.
+- **It is omnidirectional.** The storefront banner, a Shopify customer webhook, the ERP, the CRM, a plugin and an agent all write into the same ledger, and all of them read the same posture back out. A CMP collects from one website; this collects from every channel and answers every channel.
+- **It reads at edge speed.** The head pointer and each subject's posture sit at the edge, so a page, a feed or an agent call checks consent without a round trip to a vendor's cloud.
+
+**The difference from a crypto blockchain is that this one can forget.** A public blockchain is built so nothing written can be removed, which is exactly what personal data can't be: the GDPR and similar laws give people the right to erasure. A hash-chained ledger the business runs can do both things at once:
+
+| | Public blockchain (Web3) | Xano and edge ledger (CRM Sync) |
+|---|---|---|
+| Who runs it | Everyone, by consensus | The business, on Cloudflare and Xano |
+| Tamper evidence | Yes | Yes: each row's hash covers the one before |
+| Erase a person | Not possible once written; the data is copied to every node | Yes. The person is removed; the proof that an event happened stays |
+| How erasure is recorded | n/a | As a new row in the chain: "erased on this date, these planes", so the deletion itself can be verified later |
+| Who can read it | Anyone | Only callers granted that purpose |
+
+Erasure in CRM Sync is a **reset of the person, not of the history**. Consent evidence in R2 is overwritten with a redacted copy that keeps the event and its timestamp and drops the subject, so the business can still prove consent existed on a date without holding anything about who gave it. Financial rows stay, as the law requires, but the map linking them to a person is deleted: de-linked, not destroyed. And the erasure itself is appended to the chain, including what was withdrawn from Google, because "we deleted every copy" is a claim someone may need to check after the rows are gone. A public blockchain can prove history; this ledger proves history and lets the person leave it.
 
 ## The decision ladders
 
