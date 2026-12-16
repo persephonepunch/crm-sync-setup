@@ -75,6 +75,8 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Treat revenue feeds (WMS stock to Amazon ASINs, JSON product data to Google Merchant) as per-event, just-in-time state with an idempotency key and resolved consent on every send, not as batches through a middleware licence or a single JVM moving EDI.
 - Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
 - Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
+- Publish files from an allow-list of MIME types decided by the server, with permitted elements and metadata fields named per kind, refused rather than rewritten.
+- Keep AI evaluation sets, outputs and checkpoints in R2, which charges no egress, so evals can run on Nebius GPUs, Workers AI or a review tool without a transfer bill each time.
 - Publish machine rule definitions (security.txt, robots.txt, nofollow and noindex, the JWKS, Terraform configuration) only from the DDoS-protected boundary, through the same two-person gate as code.
 - Define the perimeter by grants, not purchases: every SaaS tool is a subject with caps in Xano, and any entitlement upgrade (a new IAM binding, a Kubernetes RBAC verb, new cloud credentials) needs two-person approval and a ledger row.
 
@@ -1036,6 +1038,19 @@ The table above assumes the identity provider works. It doesn't always. Entra ID
 
 The pattern across all seven is the same: one service was trusted as the gate, and when it failed, nothing behind it checked again. That is why this article treats Entra roles, Okta sessions and FGA answers as **evidence**, not grants. Xano turns the evidence into a cap with a ledger row, the Worker enforces it and fails closed, and the identity provider's configuration, like DNS, can be changed only by a few people behind two-person approval.
 
+#### MIME types and metadata: what a publish may be
+
+A rule file decides what machines do; a file's **type** decides how a browser treats it. An SVG is a document, not a picture: served from the site's own origin it can run with the site's storage, and registered as an icon it is inserted into every page that loads the brand. So publishing is an allow-list, not a filter:
+
+- **The server decides the type, never the uploader.** CRM Sync's brand assets are stored and served only as `image/svg+xml`, `image/png`, `image/jpeg`, `image/gif`, `image/webp` or `image/x-icon`, chosen from the file extension against that list. The caller's `Content-Type` is ignored, the bytes are checked to match the type, and every response carries `X-Content-Type-Options: nosniff`, so a browser can't guess its way to HTML.
+- **Each served file gets its own sandbox.** Brand assets go out with a Content-Security-Policy of `default-src 'none'` and `sandbox`, so an SVG opened directly is a script-free document.
+- **Elements are allow-listed per kind.** An icon may hold geometry, groups, in-file references and labels. A logo may also keep styles, gradients, masks, filters, text and embedded rasters. Anything else is refused.
+- **Metadata is permitted only as named.** Editor metadata from Inkscape or Illustrator (`sodipodi`, `inkscape`, `rdf`, `dc` and similar) may stay, because it is inert, but a file that rebinds a prefix to the HTML, SVG or XLink namespace is refused, since that is how `<html:script>` would run. Embedded rasters are allowed only as base64 PNG, JPEG, GIF or WebP data. Unclosed CDATA, CDATA holding markup, DOCTYPE and ENTITY declarations, and `xml-stylesheet` instructions are refused.
+- **Refused, not rewritten.** A file either passes as sent or comes back with the reasons. Silently "cleaning" a file means publishing something nobody approved.
+- **The well-known files carry their own types.** The JWKS is `application/jwk-set+json` and security.txt and robots.txt are `text/plain`, each from the same protected origin as the pages they describe.
+
+Photos need the same rule for their metadata. EXIF and XMP can carry GPS coordinates, camera serial numbers and the author's name, so a publish should keep only the fields on the allow-list (copyright, credit, the alt text) and drop the rest before the file goes out.
+
 #### Zanzibar is a model, Okta FGA is a product
 
 Three names get used as if they were one:
@@ -1634,6 +1649,15 @@ What it changes, and what it doesn't:
 - **It doesn't change what you send the neocloud.** Datasets, long-running jobs, standing credentials, RDMA networking and the GPU software stack are all behind that front door, so every point below still applies.
 - **It is one more company in the chain,** and in the plaintext path for that traffic, so it belongs in the same contract and audit questions as the neocloud itself.
 
+
+**For the business stakeholder: Cloudflare, Nebius and CUDA kernels in three paragraphs.**
+
+*Why the pairing matters.* Every AI feature, from a chatbot answer to a product recommendation to a fraud check, runs as arithmetic on graphics chips (GPUs). CUDA kernels are the small, low-level programs that tell NVIDIA GPUs exactly how to do that arithmetic, and a well-tuned kernel gets more work out of the same chip: a lower cost per AI answer, and a faster one. Nebius is where that heavy work happens. It is a neocloud that rents GPUs, with access close enough to the hardware that engineers can write and benchmark their own kernels, fine-tune models and run large batch jobs. GPUs are scarce and rented on long commitments, so reserving capacity is a planning decision, not an IT purchase.
+
+*Where Cloudflare fits.* Nebius is the factory; Cloudflare is the gate, the storefront and the delivery network. Workers AI runs models on Cloudflare's network with one API call and no GPUs to manage, close to customers almost everywhere. AI Gateway adds caching, rate limits, model fallback and logs to every AI call, which gives cost control and an audit trail. The partnership above puts Cloudflare's load balancing, DDoS protection, firewall and API checks in front of models served on Nebius. The split that keeps costs down: rent dedicated, kernel-tuned Nebius GPUs only for heavy, predictable work such as training, fine-tuning, batch scoring and evaluation, and send spiky, customer-facing requests to Cloudflare's pay-per-use edge, after the gate and the cache have removed most of them.
+
+*Keep the evidence in R2, so evaluation doesn't pay an exit fee.* An AI evaluation (eval) is how a business proves a model is good enough to ship: the same test set of questions, products or cases, scored again every time the model, the prompt or the data changes. That means the test sets, the model outputs and the scores move often, between the GPUs that produce them and the people and tools that judge them. Kept in a hyperscaler's storage, every move out is billed as egress, and point 7 below is the result: the data stays where it is cheapest to leave it, not where it is best governed. Cloudflare's [R2](https://developers.cloudflare.com/r2/pricing/) charges for storage and operations but **not for egress**, so eval sets, checkpoints and results can live in one bucket the business controls, be read by Nebius for a run, by Workers AI for a quick check, and by the review tool for sign-off, without a transfer bill each time. Check the GPU provider's own network charges too; R2 removes Cloudflare's side of the bill, not anyone else's. The rule stays the same as for everything else in this article: the eval set is minimized and pseudonymized before it leaves, and each read is a grant with an expiry.
+
 Everything in this article works because each request is small, short-lived, labeled and checked. A microservice fits that shape. A neocloud dependency breaks all four:
 
 1. **It needs bulk data, not a request.** Training and batch inference need whole datasets copied into the provider's storage ahead of time. A dataset can't carry a per-request consent label, and once copied it can't be recalled.
@@ -1766,6 +1790,7 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Guardio Labs' SoftSeal research, as reported by [Dark Reading](https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365) and [IT-Connect](https://www.it-connect.tech/softseal-microsoft-365-flaw-let-attackers-send-phishing-emails-as-101-brands/), December 2026.
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
+- Cloudflare, [R2 pricing](https://developers.cloudflare.com/r2/pricing/) and [AI Gateway](https://developers.cloudflare.com/ai-gateway/); MDN, [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options).
 - Amazon, [Selling Partner API](https://developer-docs.amazon.com/sp-api/); Google, [Merchant API](https://developers.google.com/merchant/api); Cloudflare, [Durable Objects](https://developers.cloudflare.com/durable-objects/); Fastly, [Compute](https://www.fastly.com/products/edge-compute); Akamai, [EdgeWorkers](https://techdocs.akamai.com/edgeworkers/docs).
 - Google, [Campaign Manager 360 Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview); Shopify, [Web Pixels API](https://shopify.dev/docs/api/web-pixels-api).
 - Google, [Zanzibar: Google's Consistent, Global Authorization System](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/) (USENIX ATC 2019); [OpenFGA](https://openfga.dev/); [Okta FGA documentation](https://docs.fga.dev/).
