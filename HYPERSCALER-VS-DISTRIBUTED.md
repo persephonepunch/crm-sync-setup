@@ -1272,6 +1272,29 @@ None of these grants anything to a person. But every one of them is trusted by m
 - **The rule and what it governs share a boundary.** A robots.txt, security.txt or JWKS published from somewhere less protected than the site it describes is the weakest link: attackers go after the rule file, not the site.
 
 
+#### HCL, YAML and Kubernetes base64: infrastructure definition vs runtime definition
+
+The rule files above are configuration a machine trusts. Two languages carry most of it, and they define different things.
+
+| | Terraform (HCL) | YAML |
+|---|---|---|
+| **Format** | HashiCorp Configuration Language in `.tf` files (or `.tf.json`); plain text, but not YAML | Indented key–value text in `.yaml` / `.yml` files |
+| **Defines** | **Infrastructure**: zones, DNS, TLS settings, Access rules, Workers, roles, the zone's security.txt | Whatever reads it: Kubernetes manifests, GitHub Actions, CloudFormation, Ansible, or a list Terraform loads |
+| **Applied by** | `terraform plan`, then `terraform apply`, once per reviewed change | The tool that owns it; for Kubernetes, the cluster's API server, continuously |
+| **Remembers state in** | `terraform.tfstate` (JSON; can hold secrets in plain text, so never in git) | Kubernetes: etcd, the cluster's database |
+| **How they meet** | Terraform reads a YAML list with `yamldecode(file("teams.yaml"))` and turns each entry into resources, so people who don't write HCL can edit the list | |
+
+**Kubernetes YAML is a runtime definition.** A Terraform file says what infrastructure should exist; a Kubernetes manifest says what should be running right now: which containers, how many, with which settings and secrets. The cluster stores it in etcd and keeps reconciling to it, so a changed manifest changes the running system within seconds, with no second step.
+
+**Base64 in a Kubernetes Secret is encoding, not encryption.** A Secret's `data` values are base64, so `password: cGFzc3dvcmQ=` is the word `password` to anyone who runs `base64 -d`. Base64 only makes bytes safe to put in YAML or JSON. Everyone who can read the manifest, the etcd database or its backups, CI logs, or `kubectl get secret` can read the value. Treat a Secret manifest as the secret itself:
+
+- **Never commit Secret YAML.** Keep the value in a secret manager and let a controller (External Secrets, Sealed Secrets or SOPS) put it into the cluster at runtime.
+- **Encrypt etcd at rest** with a KMS provider, so a copied disk or backup holds ciphertext, not base64.
+- **Limit who can read Secrets.** Kubernetes RBAC rights to `get`, `list` or `watch` secrets are as powerful as the secrets themselves; grant them to almost no one.
+- **Prefer short-lived credentials** issued at runtime (workload identity, OIDC) over long-lived values stored in a Secret.
+
+**The same rule in CRM Sync.** Keys travel as base64url everywhere in JOSE: the public `x` in the JWKS, every JWS signature. That is transport, not protection. The private half is sealed with AES-GCM under a master key held as a Worker secret before it is stored in KV, and it is never published, so reading the stored record or its encoding gives an attacker nothing.
+
 ### Stack and heap: a memory model for data and permissions
 
 Programs keep data in two kinds of memory, and the split between them is a useful model for both data modeling and permissions.
