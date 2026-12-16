@@ -963,6 +963,19 @@ Two questions come up whenever this architecture is proposed. Why Cloudflare, wh
 - **The zone, the WAF, Access and the private path to the origin** (Tunnel and Workers VPC) under the same account as the code, so the rule file, the gate and the origin lock share one boundary, as described in the DNS and machine-rule sections above.
 - **Queues, D1 and KV beside the Worker,** so a webhook can be verified, recorded, keyed and fanned out without leaving the perimeter.
 
+**Most of the stack is already behind Cloudflare.** Choosing it isn't adding a new vendor to the chain so much as using the one most of the software already sits behind. On 16 December 2026, these front doors answered with a Cloudflare `cf-ray` header:
+
+| Already behind Cloudflare | Role in this article |
+|---|---|
+| **Shopify** (shopify.com, every `*.myshopify.com` store) | Commerce, checkout and customer accounts |
+| **Webflow** (webflow.com, `*.webflow.io` sites; Webflow Cloud apps deploy to Workers) | Design and publishing |
+| **Klaviyo, HubSpot, Zendesk** | Marketing, CRM and customer service |
+| **Okta** | Identity |
+| **Notion, Canva, Discord** | Work and community tools |
+| **OpenAI, Anthropic** | AI models |
+
+A header shows who answers the front door, not where each application's data or compute lives, and the list is a sample, not a census. But the point stands: the business's traffic already crosses Cloudflare on the way to most of its SaaS. Putting the gate, the ledger and the consent check there puts them where the traffic already is, under one zone and one perimeter, instead of adding a second edge in front of the first.
+
 An organization already on Akamai or Fastly can build the same pattern there, with the idempotency ledger and consent records kept in Xano and checked on every send. What it can't do is skip the per-event state: that is what turns the warehouse's stock and the catalog's prices into revenue on Amazon and Google, without overselling, double-sending, or sending what a customer didn't agree to.
 
 ### A sealed bundle isn't a boundary: from Flash SWF to CUDA and Rust
