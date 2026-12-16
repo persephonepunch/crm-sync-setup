@@ -1282,7 +1282,10 @@ The rule files above are configuration a machine trusts. Two languages carry mos
 | **Defines** | **Infrastructure**: zones, DNS, TLS settings, Access rules, Workers, roles, the zone's security.txt | Whatever reads it: Kubernetes manifests, GitHub Actions, CloudFormation, Ansible, or a list Terraform loads |
 | **Applied by** | `terraform plan`, then `terraform apply`, once per reviewed change | The tool that owns it; for Kubernetes, the cluster's API server, continuously |
 | **Remembers state in** | `terraform.tfstate` (JSON; can hold secrets in plain text, so never in git) | Kubernetes: etcd, the cluster's database |
+| **OpenTofu** | The open-source fork of Terraform (Linux Foundation, MPL-2.0): the same HCL and `.tf` files, `tofu plan` / `tofu apply`, the same providers and `yamldecode`, and built-in state encryption | Reads the same YAML lists |
 | **How they meet** | Terraform reads a YAML list with `yamldecode(file("teams.yaml"))` and turns each entry into resources, so people who don't write HCL can edit the list | |
+
+**OpenTofu encrypts the state; Terraform doesn't.** Since version 1.7, OpenTofu can encrypt the state and plan files on the client with AES-GCM, using a key from a passphrase (PBKDF2) or a cloud key service such as AWS KMS or Google Cloud KMS. A copied state file is then ciphertext, the same principle as encrypting etcd at rest or sealing keys in KV. With Terraform, the protection is only the storage backend's access control and encryption. Configurations written for Terraform up to the fork (1.5 / 1.6) generally run unchanged under `tofu`; test features added since before switching a production pipeline.
 
 **Kubernetes YAML is a runtime definition.** A Terraform file says what infrastructure should exist; a Kubernetes manifest says what should be running right now: which containers, how many, with which settings and secrets. The cluster stores it in etcd and keeps reconciling to it, so a changed manifest changes the running system within seconds, with no second step.
 
