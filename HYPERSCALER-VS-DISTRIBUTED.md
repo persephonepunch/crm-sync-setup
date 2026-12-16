@@ -75,6 +75,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Treat revenue feeds (WMS stock to Amazon ASINs, JSON product data to Google Merchant) as per-event, just-in-time state with an idempotency key and resolved consent on every send, not as batches through a middleware licence or a single JVM moving EDI.
 - Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
 - Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
+- Keep high-value events private across the supply chain: shared, signed events carry processor tokens, pointers and keyed pseudonymous IDs, never card, health or raw personal data, and each partner gets its own redacted view.
 - Run consent as a ledger the business owns: append every choice from every channel to a hash chain at the edge, read posture from it everywhere, and erase a person by tombstoning and de-linking, with the erasure recorded in the chain, which a public blockchain can't do.
 - Publish files from an allow-list of MIME types decided by the server, with permitted elements and metadata fields named per kind, refused rather than rewritten.
 - Keep AI evaluation sets, outputs and checkpoints in R2, which charges no egress, so evals can run on Nebius GPUs, Workers AI or a review tool without a transfer bill each time.
@@ -1456,6 +1457,29 @@ Strip the banner away and a consent management platform (CMP) such as OneTrust i
 
 Erasure in CRM Sync is a **reset of the person, not of the history**. Consent evidence in R2 is overwritten with a redacted copy that keeps the event and its timestamp and drops the subject, so the business can still prove consent existed on a date without holding anything about who gave it. Financial rows stay, as the law requires, but the map linking them to a person is deleted: de-linked, not destroyed. And the erasure itself is appended to the chain, including what was withdrawn from Google, because "we deleted every copy" is a claim someone may need to check after the rows are gone. A public blockchain can prove history; this ledger proves history and lets the person leave it.
 
+
+#### High-value events stay private: PHI, PCI and PII across a connected supply chain
+
+The appeal of crypto is a shared record of high-value events that nobody can quietly rewrite. A supply chain wants the same thing: a payment captured, a prescription filled, a pallet shipped, a return received, a consent withdrawn, each provable to every partner it touches. But a public chain makes the event **and its data** visible to everyone, forever. For health data (PHI, under HIPAA), card data (PCI, under PCI DSS) and personal data (PII, under the GDPR and state privacy laws), that is the opposite of what the law asks. The record has to be shared and verifiable; the data inside it has to stay private.
+
+The pattern this article uses keeps the proof and the data apart:
+
+| Data class | What never goes in a shared event | What the event carries instead |
+|---|---|---|
+| **PCI** (card numbers, security codes) | The card number, in any form a partner could use or reverse | The payment processor's token and the last four digits; card data stays with the processor, which keeps the business's PCI scope small |
+| **PHI** (diagnoses, prescriptions, patient identity) | Clinical details or anything that identifies the patient | A pointer to the record in the system that holds it, readable only by a caller granted that purpose: the minimum necessary, per partner |
+| **PII** (names, emails, addresses) | Raw identity, or a plain hash of it | A keyed, per-tenant pseudonymous ID such as CRM Sync's `crm_uuid` v2, which can't be reversed by guessing inputs |
+| **The value itself** (an amount, a quantity, a price) | Nothing hidden from the partners who need it | Signed, with the ledger head hash, so any partner can verify it wasn't altered |
+
+Four rules make it hold across partners:
+
+- **A plain hash is not privacy.** Hashing an email, a card number or a patient ID without a secret key can be reversed by hashing guesses until one matches. CRM Sync retired its unkeyed `crm_uuid` v1 for exactly this reason; v2 uses a key per tenant, and without the key nothing identifiable leaves.
+- **Each partner gets its own view.** The WMS sees the shipment, the payment processor sees the payment, the pharmacy system sees the prescription, and the ad platform sees a consented hash or nothing. One event, several redacted projections, each signed.
+- **Pointers in the shared record, data in the system of record.** The chain holds the event, the time, the signature and a pointer. The sensitive data stays in Xano, the processor or the clinical system, behind its own grant. That is what lets the person be erased later without breaking the chain.
+- **Erase by key and by link.** Destroying a tenant's key makes every pseudonymous ID made with it unlinkable at once (crypto-shredding), and deleting the identity map de-links financial rows that the law requires the business to keep. A public blockchain can do neither.
+
+So the business gets what crypto promised for high-value events (a shared record that can't be rewritten), without what it costs: card, health and personal data copied permanently to everyone who runs a node.
+
 ## The decision ladders
 
 ![Two decision ladders. Orchestration, bottom to top: Webflow publish; Cloudflare Worker; Durable Object; Xano as the system of record; hyperscaler or BYOC cluster. AI binding, bottom to top: no model; Workers AI binding; AI Gateway to a hosted model; agent with tools on Xano; dedicated GPUs. Each rung names the condition that earns the next. Rules on every rung: Xano wins disagreements, fail closed when the projection is stale, personal data stays home, data leaves only through the signed gate.](https://persephonepunch.github.io/crm-sync-setup/assets/hyperscaler-vs-distributed-ladders.svg)
@@ -1825,6 +1849,7 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Guardio Labs' SoftSeal research, as reported by [Dark Reading](https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365) and [IT-Connect](https://www.it-connect.tech/softseal-microsoft-365-flaw-let-attackers-send-phishing-emails-as-101-brands/), December 2026.
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
+- PCI Security Standards Council, [PCI DSS](https://www.pcisecuritystandards.org/standards/pci-dss/); HHS, [HIPAA minimum necessary requirement](https://www.hhs.gov/hipaa/for-professionals/privacy/guidance/minimum-necessary-requirement/index.html).
 - Cloudflare, [R2 pricing](https://developers.cloudflare.com/r2/pricing/) and [AI Gateway](https://developers.cloudflare.com/ai-gateway/); MDN, [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options).
 - Amazon, [Selling Partner API](https://developer-docs.amazon.com/sp-api/); Google, [Merchant API](https://developers.google.com/merchant/api); Cloudflare, [Durable Objects](https://developers.cloudflare.com/durable-objects/); Fastly, [Compute](https://www.fastly.com/products/edge-compute); Akamai, [EdgeWorkers](https://techdocs.akamai.com/edgeworkers/docs).
 - Google, [Campaign Manager 360 Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview); Shopify, [Web Pixels API](https://shopify.dev/docs/api/web-pixels-api).
