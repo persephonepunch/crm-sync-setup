@@ -72,6 +72,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Put Cloudflare Workers above the entitlement layer: no model gets a direct SQL connection, Xano enforces ReBAC and RuBAC rules down to the row, and Webflow theme and design modules are published through a Rust-checked build. That is AI as a service that scales.
 - Treat DNS as part of the perimeter: put every namespace (ERP, WMS, plugins, e-commerce, Google Merchant and Amazon) under one domain on Cloudflare, keep the MX records off the web origin, and limit who can edit records.
 - When IIS or Azure data has to reach Google Cloud (Merchant Center) or AWS (a WMS), the AI layers stay secure only if the encryption policy travels with the data, so a channel migration never drops the protection.
+- Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
 - Publish machine rule definitions (security.txt, robots.txt, nofollow and noindex, the JWKS, Terraform configuration) only from the DDoS-protected boundary, through the same two-person gate as code.
 - Define the perimeter by grants, not purchases: every SaaS tool is a subject with caps in Xano, and any entitlement upgrade (a new IAM binding, a Kubernetes RBAC verb, new cloud credentials) needs two-person approval and a ledger row.
 
@@ -1006,6 +1007,40 @@ The table above assumes the identity provider works. It doesn't always. Entra ID
 
 The pattern across all seven is the same: one service was trusted as the gate, and when it failed, nothing behind it checked again. That is why this article treats Entra roles, Okta sessions and FGA answers as **evidence**, not grants. Xano turns the evidence into a cap with a ledger row, the Worker enforces it and fails closed, and the identity provider's configuration, like DNS, can be changed only by a few people behind two-person approval.
 
+#### Zanzibar is a model, Okta FGA is a product
+
+Three names get used as if they were one:
+
+| Name | What it is | Where the relationship data lives | Who answers "is this allowed?" |
+|---|---|---|---|
+| **Google Zanzibar** | Google's internal authorization system, described in a [2019 paper](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/). Not sold. | Google's own infrastructure | Google, for Google's products only |
+| **OpenFGA** | An [open-source engine](https://openfga.dev/) built on the Zanzibar model, created by Auth0 and now a CNCF project | Wherever you run it | Your OpenFGA server, over the network |
+| **Okta FGA** (formerly Auth0 FGA) | Okta's [managed service](https://docs.fga.dev/), built on OpenFGA | Okta's tenant | Okta, over the network, on every check |
+| **CRM Sync (Zanzibar-style)** | The same model, on parts the business owns | Xano, as ownership tuples (`order:5512#owner@subject:…`) | A WASM `is_owner` check inside the Worker, with no network call; each decision logs its rules version |
+
+The model is the same in all four: access is a relationship ("this person owns this order", "this order belongs to this household"), and a check follows the relationships. What differs is **custody**. With Okta FGA, the graph of who bought what, and who belongs to which team or household, sits in a vendor's tenant, and every permission check depends on that vendor being up and not breached. That is the OpenFGA row in the table above. With a Zanzibar-style check on your own record, the graph stays first-party, and an outage or breach at an identity vendor can't answer "allowed" for you.
+
+#### Why custody matters for revenue: first-party audiences without buying third-party data
+
+The relationship graph isn't only a security asset. It is the source of the business's best audiences. A customer who signs in, buys and consents is a known, first-party relationship, and that relationship is what Google's advertising and AI tools reward.
+
+The path, using parts already described in this article:
+
+1. **Sign in with Shopify's customer account (OIDC).** The [Customer Account API](https://shopify.dev/docs/api/customer) gives a verified email and a stable subject for the person who placed the order. Identity comes from the store's own relationship with the customer, not from a matched or rented profile.
+2. **The order writes an ownership tuple, and consent is recorded at the same moment.** The tuple says this subject owns this order; the consent record says which purposes they agreed to, including Consent Mode v2's `ad_user_data` and `ad_personalization`.
+3. **An audience is a query, not a purchase.** "Bought twice in 90 days and granted ad consent" is a read over tuples and consent records in Xano. No list is bought, and nothing is enriched by a data broker.
+4. **Only a hash leaves, and only with consent.** The gate sends a SHA-256 hash of the normalized email to a BigQuery dataset inside a VPC Service Controls perimeter, for [Customer Match](https://support.google.com/google-ads/answer/6379332) and [enhanced conversions](https://support.google.com/google-ads/answer/9888656). No consent means nothing is sent.
+5. **Vertex AI models the value inside the same perimeter.** A propensity or lifetime-value model in [Vertex AI](https://cloud.google.com/vertex-ai/docs) or BigQuery ML trains on pseudonymous IDs and category counts, never raw email or address. Its scores feed value-based bidding and audience expansion.
+6. **Withdrawal flows back the same way.** When consent is withdrawn, the next audience refresh drops the person, because the query reads the consent record at the time it runs.
+
+Why this beats buying third-party data:
+
+- **Consent you can show.** A bought list arrives without evidence that each person agreed to your use. First-party audiences carry a signed consent record per person, per purpose, at the time of the action.
+- **Tied to real revenue.** Each audience member is linked by tuple to orders the business actually took, so conversion value sent back to Google is measured, not modelled from someone else's data.
+- **Nothing new to buy, and nothing new to breach.** No audience SaaS, no enrichment vendor, no second copy of customer data in another tenant. The Zanzibar-style graph stays in Xano, the hash goes to Google only under consent, and the decision is made at the gate.
+
+Customer Match and enhanced conversions are subject to Google's eligibility rules and customer data policies, and the business remains responsible for its own consent notices.
+
 #### The MX record: one zone, one perimeter
 
 To put a site behind Cloudflare's WAF, its DNS has to be managed by Cloudflare. That means the whole zone on Cloudflare's nameservers, or a CNAME (partial) setup on Business and Enterprise plans. Either way, every record in the zone has to come across exactly, and the MX records most of all, or mail stops.
@@ -1681,6 +1716,8 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Guardio Labs' SoftSeal research, as reported by [Dark Reading](https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365) and [IT-Connect](https://www.it-connect.tech/softseal-microsoft-365-flaw-let-attackers-send-phishing-emails-as-101-brands/), December 2026.
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
+- Google, [Zanzibar: Google's Consistent, Global Authorization System](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/) (USENIX ATC 2019); [OpenFGA](https://openfga.dev/); [Okta FGA documentation](https://docs.fga.dev/).
+- Google Ads, [Customer Match](https://support.google.com/google-ads/answer/6379332) and [enhanced conversions](https://support.google.com/google-ads/answer/9888656); Google Cloud, [Vertex AI](https://cloud.google.com/vertex-ai/docs); Shopify, [Customer Account API](https://shopify.dev/docs/api/customer).
 - OpenFGA authorization bypass advisories: [CVE-2024-42473](https://advisories.gitlab.com/golang/github.com/openfga/openfga/CVE-2024-42473/), [CVE-2025-48371](https://advisories.gitlab.com/pkg/golang/github.com/openfga/openfga/CVE-2025-48371/).
 - Descope, nOAuth: account takeover in Microsoft Entra apps that trust the `email` claim, 2023.
 - Adobe, [AEM Edge Functions](https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/edge-functions) and the [Edge Functions overview](https://experienceleague.adobe.com/en/docs/experience-manager-learn/cloud-service/edge-functions/overview): runs on Adobe's managed CDN, powered by Fastly Compute; beta.
