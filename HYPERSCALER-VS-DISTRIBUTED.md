@@ -72,6 +72,7 @@ Most work doesn't need a giant cloud or rented GPUs. Run each job in the smalles
 - Put Cloudflare Workers above the entitlement layer: no model gets a direct SQL connection, Xano enforces ReBAC and RuBAC rules down to the row, and Webflow theme and design modules are published through a Rust-checked build. That is AI as a service that scales.
 - Treat DNS as part of the perimeter: put every namespace (ERP, WMS, plugins, e-commerce, Google Merchant and Amazon) under one domain on Cloudflare, keep the MX records off the web origin, and limit who can edit records.
 - When IIS or Azure data has to reach Google Cloud (Merchant Center) or AWS (a WMS), the AI layers stay secure only if the encryption policy travels with the data, so a channel migration never drops the protection.
+- Make sign-in and the terms and consent form the revenue interface, not the Thank you page: record revenue server-side from the paid order, once per order ID, only under recorded consent, instead of paying for Thank you page views and page-based Floodlight values.
 - Keep the relationship graph first-party: a Zanzibar-style check on your own record rather than Okta FGA, and build Google and Vertex AI audiences from Shopify-signed-in, consented customers instead of buying third-party data.
 - Publish machine rule definitions (security.txt, robots.txt, nofollow and noindex, the JWKS, Terraform configuration) only from the DDoS-protected boundary, through the same two-person gate as code.
 - Define the perimeter by grants, not purchases: every SaaS tool is a subject with caps in Xano, and any entitlement upgrade (a new IAM binding, a Kubernetes RBAC verb, new cloud credentials) needs two-person approval and a ledger row.
@@ -1041,6 +1042,27 @@ Why this beats buying third-party data:
 
 Customer Match and enhanced conversions are subject to Google's eligibility rules and customer data policies, and the business remains responsible for its own consent notices.
 
+#### Floodlight after the Thank you page: sign-in and terms forms are the revenue interface
+
+Many organizations still pay agencies and tools to count a **Thank you page view** as the sale, and to read revenue from a Floodlight tag on that page. On Shopify that page no longer runs added scripts. Additional Scripts and order-status script tags stopped on Plus stores in August 2025 and on other plans in August 2026, and Shopify stops injecting script tags into storefronts entirely on 1 March 2027.
+
+| What the organization still has | What it gets now |
+|---|---|
+| Floodlight in Additional Scripts or a script tag on the order-status page | Nothing fires. Floodlight sales and revenue in Campaign Manager 360 and Search Ads 360 fall toward zero while real sales don't |
+| Floodlight moved into a Shopify custom pixel on `checkout_completed` | It fires, from Shopify's sandboxed [pixel environment](https://shopify.dev/docs/api/web-pixels-api). Click matching can be weaker, so measure the match rate rather than assume it |
+| A page-view counter on the Thank you page (no order ID) | Page loads, not orders. Reloads and return visits inflate it, and it carries no revenue value |
+
+The cost isn't only in reports. Value-based bidding (target ROAS, maximize conversion value) learns from those revenue values: missing revenue lowers bids on campaigns that are working, inflated counts raise them on campaigns that aren't, and finance reads a measurement gap as a sales drop. If an old tag and a new pixel both fire, revenue is counted twice unless each conversion carries the order ID.
+
+**The fix is to stop treating the last page as the revenue interface, and make the first ones do it: sign-in and the terms and consent form.** Those are the moments a business learns who the customer is and what they agreed to, and both are first-party:
+
+- **Sign-in is the identity.** A Shopify customer-account (OIDC) or Google sign-in gives a verified subject, reconciled in Xano and linked to every later order by an ownership tuple. Revenue is attributed to a person the business knows, not to a page load.
+- **The terms of use (TOU) form is the contract, and it isn't ad consent.** CRM Sync's consent form records each purpose separately: terms (`tos`), privacy, cookies, marketing, newsletter, and agent permissions (`a2a`, `ap2`). Each one is a signed record in Xano and is mirrored to the Shopify customer as `accepts_…` or `rejects_…` tags. Accepting terms never turns on advertising, and a newsletter sign-up isn't ad consent either; only the marketing grant maps to `ad_user_data` and `ad_personalization`.
+- **Paying doesn't accept terms.** Where a purchase grants a right that needs the terms, such as turning a customer's content into machine-readable features, the entitlement is refused until the buyer's own record shows acceptance. The order stays payable, and because the grant path is idempotent, it is granted normally once they accept.
+- **Revenue is recorded from the paid order, server-side, once.** The Shopify `orders/paid` webhook is verified at the Worker and written to Xano. The release gate checks the buyer's latest consent. Only then is the conversion sent to Google with its value and currency, and a hashed email for enhanced conversions or a click ID. The order ID is the idempotency key, sent as the conversion's ordinal, so a retried webhook can't count the same sale twice. Campaign Manager 360 accepts this through its [Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview).
+
+The browser pixel can keep reporting the visitor's Consent Mode choice, but it no longer decides what counts as revenue. Revenue counts when a signed-in customer, under recorded terms and consent, pays for an order, and it is sent once, from the server. CRM Sync already sends consented Customer Match audiences this way through Google's Data Manager API; a Floodlight conversion upload follows the same path but isn't built yet.
+
 #### The MX record: one zone, one perimeter
 
 To put a site behind Cloudflare's WAF, its DNS has to be managed by Cloudflare. That means the whole zone on Cloudflare's nameservers, or a CNAME (partial) setup on Business and Enterprise plans. Either way, every record in the zone has to come across exactly, and the MX records most of all, or mail stops.
@@ -1716,6 +1738,7 @@ The trade is real. The distributed pattern only pays off if the gate is the sing
 - Guardio Labs' SoftSeal research, as reported by [Dark Reading](https://www.darkreading.com/perimeter/softseal-flaw-hackers-spoof-100-brands-microsoft-365) and [IT-Connect](https://www.it-connect.tech/softseal-microsoft-365-flaw-let-attackers-send-phishing-emails-as-101-brands/), December 2026.
 - Huntress, [Hostile Harbor Phishing Kit Launches a Scripted Account Takeover in Seconds](https://www.huntress.com/blog/hostile-harbor-phishing-kit), 14 December 2026.
 - Okta, [Unauthorized Access to Okta's Support Case Management System: Root Cause and Remediation](https://sec.okta.com/articles/2023/11/unauthorized-access-oktas-support-case-management-system-root-cause/), November 2023; [Cross-Tenant Impersonation: Prevention and Detection](https://sec.okta.com/articles/2023/08/cross-tenant-impersonation-prevention-and-detection), 2023; [AD/LDAP Delegated Authentication: Username Above 52 Characters](https://trust.okta.com/security-advisories/okta-ad-ldap-delegated-authentication-username/), 2024.
+- Google, [Campaign Manager 360 Conversions API](https://developers.google.com/doubleclick-advertisers/guides/conversions_overview); Shopify, [Web Pixels API](https://shopify.dev/docs/api/web-pixels-api).
 - Google, [Zanzibar: Google's Consistent, Global Authorization System](https://research.google/pubs/zanzibar-googles-consistent-global-authorization-system/) (USENIX ATC 2019); [OpenFGA](https://openfga.dev/); [Okta FGA documentation](https://docs.fga.dev/).
 - Google Ads, [Customer Match](https://support.google.com/google-ads/answer/6379332) and [enhanced conversions](https://support.google.com/google-ads/answer/9888656); Google Cloud, [Vertex AI](https://cloud.google.com/vertex-ai/docs); Shopify, [Customer Account API](https://shopify.dev/docs/api/customer).
 - OpenFGA authorization bypass advisories: [CVE-2024-42473](https://advisories.gitlab.com/golang/github.com/openfga/openfga/CVE-2024-42473/), [CVE-2025-48371](https://advisories.gitlab.com/pkg/golang/github.com/openfga/openfga/CVE-2025-48371/).
