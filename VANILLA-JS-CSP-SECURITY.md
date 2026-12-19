@@ -177,7 +177,7 @@ Run every game build from its own origin, in a sandboxed `<iframe>`, under its o
 
 ### IoT and Samsung TV (Tizen)
 
-[wall-tv](https://github.com/persephonepunch/wall-tv) packages the wall as a Tizen web app so the remote's number, colour and channel keys reach it, and its tiles open installed apps. The package carries its own copy of the web files, so the server's headers don't reach it: **its policy has to be set in the package's `config.xml`** (Tizen's `content-security-policy` element), with the same string the website sends. The wall-tv package doesn't set one yet; that is the next change there. The same holds for the tv.ysl150.com TV app: its packaged shell fetches the live page and runs it inside the package, so the page's header doesn't apply there either, and the package config is where its policy belongs.
+[wall-tv](https://github.com/persephonepunch/wall-tv) packages the wall as a Tizen web app so the remote's number, colour and channel keys reach it, and its tiles open installed apps. The package carries its own copy of the web files, so the server's headers don't reach it: **its policy has to be set in the package's `config.xml`** (Tizen's `content-security-policy` element), with the same string the website sends. wall-tv does this, and its build script recomputes the inline script's hash and refuses to package if `config.xml` no longer matches, so a page change can't ship a blank TV app. The same holds for the tv.ysl150.com TV app: its packaged shell fetches the live page and runs it inside the package, so the page's header doesn't apply there either, and the package config is where its policy belongs.
 
 ### Samsung DeX and Android
 
