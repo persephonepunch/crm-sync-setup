@@ -40,6 +40,10 @@ keywords:
   - Samsung DeX
   - Capacitor
   - Tauri 2
+  - next/image
+  - ImageMagick
+  - ImageTragick
+  - PHP Imagick
   - Encrypted Media Extensions
   - Client Hints Device-Memory
   - ARINC 665
@@ -178,6 +182,24 @@ Client-free means the page keeps no secrets and no one's data beyond its own ses
 
 Device Memory is a W3C working draft and not in every browser, so the budget needs a default. The hints are coarse by design (memory rounds to a power of two), and nothing about them is stored.
 
+## No server-side decoding of untrusted bytes
+
+A browser policy governs the page. It can't see what the server does before the page exists. Two common setups make the server open images that someone else chose:
+
+| Setup | What the server does | What has gone wrong |
+|---|---|---|
+| Next.js image optimizer (`next/image`, served at `/_next/image`) | Fetches images from allowed hosts, resizes them, caches them and serves them from your domain | Private images cached without their login headers and served to other people (CVE-2025-57752); an attacker's image host making your domain serve a file download with its content and filename (CVE-2025-55173). Fixed in 14.2.31 and 15.4.5. `dangerouslyAllowSVG` serves SVGs, which can carry script, from your own domain. |
+| PHP with the Imagick extension (ImageMagick) | Decodes uploads in any of 200+ formats, each a decoder written in C; the file, not its name, picks the decoder | ImageTragick (2016, CVE-2016-3714): an uploaded "image" ran shell commands, fetched internal URLs and read files. CVE-2022-44268: a crafted PNG copied a server file into the resized thumbnail. Decoder memory bugs still ship, such as CVE-2026-23876 in XBM. |
+
+Same gap in both: attacker-chosen bytes or URLs are processed on the server, where CSP doesn't reach. The fix is structural, not a header:
+
+- **Don't fetch on anyone's behalf.** The wall's images are static files on its own origin (`img-src 'self' data:`); no route takes a URL and fetches it.
+- **Don't cache anything personal.** No image depends on a login, so nothing private can land in a shared cache.
+- **Don't decode uploads on your server.** Images go to R2 and are resized by Cloudflare Images, which accepts a short list of formats and runs outside the Worker.
+- **Check SVGs before serving, and show them through `<img>`,** where script never runs.
+
+If ImageMagick has to run, set `policy.xml` to `rights="none"` for every coder you don't use, check magic bytes against an allow-list first, run it in a sandbox with no network, strip metadata from the output, and keep it patched.
+
 ## Where the same policy goes
 
 ### Games
@@ -243,6 +265,7 @@ openssl dgst -sha384 -binary file.js | openssl base64 -A
 - Trimble Cityworks: [NVD CVE-2025-0994](https://nvd.nist.gov/vuln/detail/CVE-2025-0994) · [CISA alert](https://www.cisa.gov/news-events/alerts/2025/02/07/trimble-releases-security-updates-address-vulnerability-cityworks-software) · [BleepingComputer](https://www.bleepingcomputer.com/news/security/hackers-exploit-cityworks-rce-bug-to-breach-microsoft-iis-servers/)
 - Unity: [Unity security advisory](https://unity.com/en/security/sept-2025-01) · [NVD CVE-2025-59489](https://nvd.nist.gov/vuln/detail/cve-2025-59489) · [SecurityWeek](https://www.securityweek.com/microsoft-and-steam-take-action-as-unity-vulnerability-puts-games-at-risk/)
 - Aviation software loading: [ARINC 835-2](https://saemobilus.sae.org/standards/arinc835-2-arinc-835-2-guidance-security-loadable-software-parts-using-digital-signatures) · [AIA software distribution security white paper](https://www.aia-aerospace.org/wp-content/uploads/AIA-Civil-Aviation-Cyber-Security-Subcommittee-Software-Distribution-Security-White-Paper-2022.pdf)
+- Image processing: [NVD CVE-2025-57752](https://nvd.nist.gov/vuln/detail/CVE-2025-57752) · [NVD CVE-2025-55173](https://nvd.nist.gov/vuln/detail/CVE-2025-55173) · [NVD CVE-2016-3714](https://nvd.nist.gov/vuln/detail/CVE-2016-3714) · [NVD CVE-2022-44268](https://nvd.nist.gov/vuln/detail/CVE-2022-44268) · [Red Hat CVE-2026-23876](https://access.redhat.com/security/cve/CVE-2026-23876) · [ImageMagick security policy](https://imagemagick.org/script/security-policy.php)
 - Tauri: [Tauri 2](https://v2.tauri.app/) · [Content Security Policy](https://v2.tauri.app/security/csp/)
 - Device hints: [MDN Device Memory API](https://developer.mozilla.org/en-US/docs/Web/API/Device_Memory_API) · [MDN Sec-CH-Device-Memory](https://developer.mozilla.org/docs/Web/HTTP/Reference/Headers/Sec-CH-Device-Memory)
 - DRM: [web.dev EME basics](https://web.dev/articles/eme-basics) · [Widevine DRM overview](https://developers.google.com/widevine/drm/overview)
