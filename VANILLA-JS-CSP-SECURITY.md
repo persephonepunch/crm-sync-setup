@@ -112,6 +112,22 @@ Hashes only hold on files that never change, so the address carries a version: a
 
 When aircraft software loading moved from disks to network data loaders (ARINC 615A), integrity had to travel with the part, not with the cable. ARINC 665 gives every loadable software part a part number and a CRC for each file. ARINC 835 adds digital signatures, checked end to end by the data loader. A browser loading a script over broadband has the same problem: the network is not the trust boundary, the part is. Version it, hash it, refuse it on mismatch.
 
+## Layered, not lattice
+
+The front end does no lattice cryptography. The post-quantum part is the TLS 1.3 handshake, which runs in the browser and at the Cloudflare edge before any page code loads. It combines classical X25519 with lattice-based ML-KEM (X25519MLKEM768), so a connection stays safe if either one holds: an attacker has to break both.
+
+The rest of the stack follows the same principle. Each layer stops a different failure, so an attacker has to beat every one, not one:
+
+| Layer | What it stops on its own |
+|---|---|
+| Hybrid TLS (X25519 + ML-KEM) | Recording traffic now and decrypting it later |
+| CSP header | Injected code running, or data going anywhere but the one API |
+| SRI hashes | A changed file from an allowed host |
+| Xano claims and release gate | Data leaving without a claim, even from a trusted page |
+| Short-lived keys | A stolen key staying useful |
+
+"Lattice" names the maths; "layered" names the architecture. Lattice security is a measured mathematical hardness. Layering only multiplies an attacker's work while the layers fail independently: one key that unlocks every layer would turn five layers into one.
+
 ## What Trimble and Unity show
 
 ### Trimble Cityworks, CVE-2025-0994
