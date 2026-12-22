@@ -1,0 +1,13 @@
+{
+  "name": "crm-sync-docs",
+  "private": true,
+  "description": "Serves this repo's public docs from a static Cloudflare Worker",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.148.0"
+  }
+}
