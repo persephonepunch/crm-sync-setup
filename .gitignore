@@ -3,3 +3,8 @@ build-legal-i18n.py
 # The book is built by the Pages workflow (book-src -> book/), never committed.
 book/
 book-src/node_modules/
+
+# Static Worker build output.
+docs-worker/dist/
+docs-worker/node_modules/
+docs-worker/.wrangler/

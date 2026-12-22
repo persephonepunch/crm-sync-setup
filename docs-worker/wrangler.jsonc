@@ -1,0 +1,14 @@
+{
+  // Public docs as static files. No Worker script, no bindings, no secrets.
+  "name": "crm-sync-docs",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "docs.crm-sync.dev", "custom_domain": true }],
+  "assets": {
+    "directory": "./dist",
+    // Keep .html URLs exactly as GitHub Pages serves them. build.mjs adds the folder pages.
+    "html_handling": "none",
+    "not_found_handling": "none"
+  }
+}
