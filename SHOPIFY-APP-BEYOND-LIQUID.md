@@ -1,0 +1,236 @@
+---
+title: "You Can't Just Use Liquid: Building a Shopify App with Cloudflare and Xano"
+description: "Liquid shows things. It can't keep a secret, enforce a rule or process an event. This page covers what Shopify Shell adds, and maps the parts a Shopify app still needs: a Cloudflare and Xano backend, Shopify Functions, Xano functions, and the OIDC entitlement that decides what an app may do."
+canonical: https://persephonepunch.github.io/crm-sync-setup/shopify-app-beyond-liquid.html
+category: "Setup"
+date: 2026-12-22
+source: https://github.com/persephonepunch/crm-sync-setup/blob/master/SHOPIFY-APP-BEYOND-LIQUID.md
+licence: CC-BY-4.0
+links:
+  - "https://www.shopify.com/news/introducing-shell|Introducing Shell (Shopify)"
+  - "https://docs.ysl150.com/keys-tokens.pdf|Keys and tokens (PDF)"
+  - "https://files.ysl150.com/runbooks/entitlement/|Entitlement runbook"
+  - "https://files.ysl150.com/runbooks/saml-iis-oidc/|SAML to OIDC runbook"
+tags:
+  - shopify
+  - xano
+  - cloudflare
+  - oidc
+  - entitlement
+  - architecture
+keywords:
+  - Shopify Shell
+  - Shopify Sidekick
+  - Shopify app architecture
+  - Shopify Functions
+  - Xano functions
+  - Cloudflare Workers
+  - Liquid limitations
+  - Beautiful Soup
+  - Rust structs
+  - Webflow Collection
+  - GraphQL Admin API
+  - OIDC
+  - app entitlement
+---
+# You can't just use Liquid
+
+**For:** Shopify theme developers moving to apps, and the project managers and analysts deciding between a plugin and an app.
+
+Liquid is good at building pages. Once a store needs more than that, it needs an app with a server behind it.
+
+**PDF:** [Keys and tokens](https://docs.ysl150.com/keys-tokens.pdf). The diagrams from its pages 4 and 5 are shown below.
+
+## What Liquid can't do
+
+| The job | Why Liquid can't do it | What does it |
+|---|---|---|
+| Keep a secret | Anything a theme sends to the browser can be read by anyone | A server, such as a Cloudflare Worker |
+| Enforce a rule | Hiding a button doesn't block the action | A Shopify Function at checkout, or your server |
+| Process an event | Liquid runs when a page is requested, not when an order is paid | A webhook, a queue and a Worker |
+| Check permission each time | A theme has no trusted record of who may do what | An entitlement check on the server |
+
+### Show and hide isn't security
+
+An `if` rule in a theme decides what a shopper **sees**. It doesn't decide what they can **do**.
+
+| The method | What happens | Is it security? |
+|---|---|---|
+| Hide it with CSS or JavaScript | It's still in the page. "View source" shows it | No |
+| Leave it out with a Liquid `if` | It isn't in that page, but the cart, an app or an API may still allow the action | Not on its own |
+| Check on the server, every time | The action is refused, and the refusal can be recorded | Yes |
+
+**Example:** a theme hides wholesale prices from regular shoppers, but still prints them in the page. Anyone can read them.
+
+Liquid also can't follow consent as it changes, or keep proof of it. **Everything a theme sends is public, so the real check has to happen on a server, when the action happens.**
+
+## 1. Shopify Shell
+
+[Shell](https://www.shopify.com/news/introducing-shell) is a new workspace from Shopify, launched on 21 December 2026. You describe what you need, and Shopify's assistant, Sidekick, builds a page, a small app or an automation from your store's data. Shopify calls it an experimental, early product. It's included with every Shopify plan.
+
+[![Shopify Shell open on a store. Sidekick's chat is on the left, the workspace menu is in the middle, and the store's product list is on the right](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-shell-workspace.jpg)](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-shell-workspace.jpg)
+
+*Shell on the segment-data store: chat on the left, the store on the right.*
+
+**Changes wait in a draft by default.** Here, Sidekick was asked to write search descriptions for 11 products. The bar at the top counts 25 changes, and nothing is live yet.
+
+[![Shell with a blue bar at the top reading Product search descriptions, 25 changes, with a Review button. Sidekick explains what it changed and says nothing is live yet](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-shell-draft.jpg)](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-shell-draft.jpg)
+
+*The draft: 25 changes, waiting for a person.*
+
+[![Shell's Review before applying screen, listing new metafields with their values, and a Discard draft button](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-shell-review.jpg)](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-shell-review.jpg)
+
+*The review screen lists each change before it's applied.*
+
+This is the pattern the rest of this page follows: **AI proposes, a person reviews, and only then does it go live.**
+
+### What Shell covers, and what still needs a backend
+
+| The job | Shell | Your own app and backend |
+|---|---|---|
+| Edit products, write descriptions, build reports | Good fit | More than you need |
+| Small internal tools | Good fit, but still experimental | When it becomes essential |
+| Permission | Follows each person's Shopify permissions | Also checks consent, purpose and time |
+| Data from an ERP or warehouse | Some outside tools can be connected | A queue, a review gate and your own record |
+| System of record | Shopify | Xano, or another system you choose |
+| Support | No Shopify Support yet | Your own team |
+
+**Shell doesn't replace the backend.** It changes who can build the simple parts, and that leaves more time for the parts that need a server.
+
+## 2. The app folder
+
+For the work Shell doesn't cover, you build an app. The folder holds the settings Shopify reads, the sign-in, and the screens a merchant sees inside the Shopify admin. **It shouldn't hold the business data or the long-running work.**
+
+[![A typical Shopify app folder, csv-ingest-app: configuration files at the top, then Prisma for sessions, app routes for screens and webhooks, a lib folder for calls to Xano and Workers, and components](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-app-filesystem.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-app-filesystem.svg)
+
+*A typical app folder. Select the image for full size, or [open page 5 of the PDF](https://docs.ysl150.com/keys-tokens.pdf#page=5).*
+
+| Part of the folder | What it does |
+|---|---|
+| `shopify.app.toml` | Scopes, webhooks and URLs, sent to the Dev Dashboard |
+| `app/routes/` | Screens in the admin, sign-in, and webhook addresses |
+| `app/lib/` | Calls to Xano and to the Workers |
+| `prisma/` | Shopify sign-in sessions |
+| `.env.example` | The names of the secrets, never their values |
+
+## 3. The Cloudflare and Xano backend
+
+Behind those screens, each part has one job. **Cloudflare is the gate, Xano is the record, and Shopify is the output.**
+
+[![Data flow for a CSV import: the file goes to an ingest Worker and private storage, then to Xano as the system of record with a review gate, then to a sync Worker that holds the token and writes to Shopify, with webhooks returning to Xano](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-app-cloudflare-xano-backend.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-app-cloudflare-xano-backend.svg)
+
+*A product import, from file to store. Select the image for full size, or [open page 4 of the PDF](https://docs.ysl150.com/keys-tokens.pdf#page=4).*
+
+1. **The raw file stays private.** It's checked row by row, and unchanged rows are skipped.
+2. **Xano keeps the main record.** A person approves the job before anything is published.
+3. **A Worker holds the Shopify token.** It never reaches the browser.
+4. **Large jobs use bulk operations.** Smaller ones slow down before Shopify's rate limit.
+5. **Webhooks close the loop.** Changes made in Shopify return to Xano.
+
+### No permission, no payload
+
+The sender asks first, over an encrypted connection. It sends the data only after a yes.
+
+| Step | What happens | Answer |
+|---|---|---|
+| 1. Connect | TLS encrypts the connection | Connected, or not |
+| 2. Ask | May I send this, for this purpose? | `200 OK` with a short-lived pass, or `403` refused |
+| 3. Send | JSON, within the size and rate the pass allows | `202 Accepted`: received, not finished |
+| 4. Check and save | Each record is checked against a schema | Saved, or refused with a reason |
+
+CSV files are still welcome, because ERPs and spreadsheets export them. They're converted to JSON before they go any further.
+
+### When a ZIP code loses its zero
+
+A ZIP code looks like a number, but it's text. If any step treats it as a number, the zero at the front disappears.
+
+| Step | Value |
+|---|---|
+| The customer's ZIP code | `06880` |
+| A spreadsheet or import reads it as a number | `6880` |
+| JSON sent as a number | `{"zip": 6880}`, which is valid JSON and a wrong address |
+| JSON sent as text | `{"zip": "06880"}`, which is correct |
+
+**The rule: if you'd never do math with it, store it as text.** That covers ZIP codes, barcodes (GTIN and UPC), SKUs, phone numbers, and ERP customer or account numbers.
+
+1. Set the field to text in the import, in Xano and in the schema.
+2. Check the shape as well as the type. A US ZIP code is five digits, or five plus four.
+3. Refuse a bad value and report the row. Don't guess the missing zero, because `6880` could also be a real postal code in another country.
+
+### From a CSV or Webflow Collection to a typed record
+
+The record can start in a CSV file or a Webflow Collection. Beautiful Soup turns the HTML details into named values, and a Rust struct decides what each value is allowed to be.
+
+[![Diagram of one product moving from a CSV row or a Webflow Collection item, through Beautiful Soup and JSON, into a typed Rust struct. It lists what each type accepts and refuses, and four common mistakes](https://persephonepunch.github.io/crm-sync-setup/assets/csv-webflow-to-rust-struct.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/csv-webflow-to-rust-struct.svg)
+
+*One product at every stage. Select the image for full size.*
+
+- **Fields you depend on get a strict type.** A bad ZIP code, price or barcode is refused, with a reason.
+- **New details go in a flexible part.** "Finish: Walnut" is kept without breaking the import. Review new names before you use them.
+
+## 4. Shopify Functions and Xano functions
+
+They share a name, but they do different jobs.
+
+| | Shopify Function | Xano function |
+|---|---|---|
+| Where it runs | Inside Shopify, at moments such as checkout | On Xano, next to the database |
+| What it's for | A quick decision: allow, refuse or discount | Steps that read, check and save records |
+| Written in | A language that compiles to WebAssembly. Shopify recommends Rust | Visual steps or XanoScript |
+| Can it call other systems? | No, except custom apps on Enterprise stores | Yes |
+| Shopify plan | Custom apps need Plus. App Store apps work on any plan | Any |
+
+**How they work together:** Xano decides, a Worker saves the answer to a Shopify metafield, and the Shopify Function reads that metafield at checkout.
+
+[![Map of four places code can run: Liquid theme, Shopify Function, Cloudflare Worker and Xano function. It shows the event path in eight steps, how GraphQL is split, and five common mistakes](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-function-graphql-map.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/shopify-function-graphql-map.svg)
+
+*Where a function runs, and how GraphQL is split. Select the image for full size.*
+
+**Reply first, then work.** Shopify allows five seconds for the whole webhook request. Save the event to a queue, reply `200 OK`, then process it. A 200 means "received", not "finished".
+
+## 5. The same path for devices
+
+A register, a scanner, a thermostat or a game sends events too. The path is the same: check who sent it, save it, check permission, then record it.
+
+[![Map of four kinds of device: factory machine, household device, game or TV app, and institutional equipment. It shows the data path to your records, the firmware path back to the device, and five common mistakes](https://persephonepunch.github.io/crm-sync-setup/assets/device-data-event-map.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/device-data-event-map.svg)
+
+*Data comes up, firmware goes down, and both are checked. This is an illustration, not a specific product. Select the image for full size.*
+
+## 6. Entitlement: what an app may do
+
+Installing an app isn't the same as giving it permission for everything. Three questions need separate answers:
+
+| Layer | The question | Answered by |
+|---|---|---|
+| Authentication | Who is this? | OIDC sign-in |
+| Authorization | May they do this action? | Roles and relationships |
+| **Entitlement** | May this data be used, for this purpose, right now? | A live record, checked on every request |
+
+**OIDC says who someone is. It doesn't say what an app may do.** That comes from the entitlement record, which can be changed or withdrawn without reinstalling anything.
+
+**Where it's defined**
+
+- [Three layers: authentication, authorization, entitlement](https://files.ysl150.com/runbooks/entitlement/#three-layers-authentication-authorization-entitlement): the definitions
+- [What changes for apps on the account pages](https://files.ysl150.com/runbooks/entitlement/#what-changes-for-apps-on-the-account-pages): apps and Shopify's OIDC customer accounts
+- [Setting and reading extras in Xano](https://files.ysl150.com/runbooks/entitlement/#setting-and-reading-extras-in-xano): carrying the result in a Xano token
+- [SAML to OIDC](https://files.ysl150.com/runbooks/saml-iis-oidc/#why-oidc-login-entitlement-and-consent): why sign-in, entitlement and consent belong together
+- [Trust with login](https://docs.crm-sync.dev/trust-with-login.html): permissions come from the register, not the install
+- [Entitlement strategy](https://docs.crm-sync.dev/entitlement-strategy.html): roles, attributes, rules and AI agents
+
+## Before you build
+
+1. Ask whether Shell can do it. If it can, and it isn't critical, start there.
+2. List every secret, and confirm none of them is in the theme.
+3. List every rule, and name the server or Function that enforces it.
+4. Choose one system of record for each kind of data.
+5. Reply to webhooks quickly, and do the work from a queue.
+6. Check entitlement when the action happens, not only at sign-in.
+7. Confirm the store's plan before you design around a custom Shopify Function.
+
+## Sources
+
+- [Keys and tokens (PDF)](https://docs.ysl150.com/keys-tokens.pdf)
+- Shopify Shell: [Introducing Shell](https://www.shopify.com/news/introducing-shell) · [shell.app](https://shell.app/)
+- Shopify: [About Shopify Functions](https://shopify.dev/docs/apps/build/functions) · [Function limits](https://shopify.dev/docs/api/functions/latest) · [Webhook deliveries](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries) · [Rate limits](https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits)
+- Data types: [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) · [Serde](https://serde.rs/)
+- Xano: [Functions](https://docs.xano.com/the-function-stack/functions)

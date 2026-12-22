@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 1450 1420" width="1450" height="1420" role="img" aria-label="Diagram of a CSV row or Webflow Collection item passing through Beautiful Soup and JSON into a typed Rust struct">
+<rect id="background" x="-5" y="-5" width="1450" height="1420" fill="#ffffff"/>
+<g id="title">
+<text x="0" y="38" font-family="Times New Roman, Times, serif" font-size="40" fill="#000000">From a CSV or Webflow Collection to a Rust struct</text>
+<text x="0" y="70" font-family="Arial" font-size="18" fill="#555555">Beautiful Soup reads the HTML. Rust decides what each value is allowed to be, and refuses the rest.</text>
+</g>
+<g id="h1">
+<rect x="0" y="96" width="1440" height="1" fill="#000000"/>
+<text x="0" y="126" font-family="Arial" font-size="22" fill="#000000">1  Two origins, one path</text>
+</g>
+<g id="origin-csv">
+<rect x="0" y="146" width="268" height="88" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="176" font-family="Arial" font-size="17" fill="#000000">CSV file</text>
+<text x="14" y="202" font-family="Arial" font-size="15" fill="#000000">One row for each product.</text>
+</g>
+<g id="origin-webflow">
+<rect x="0" y="250" width="268" height="88" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="280" font-family="Arial" font-size="17" fill="#000000">Webflow Collection</text>
+<text x="14" y="306" font-family="Arial" font-size="15" fill="#000000">One item for each product.</text>
+</g>
+<g id="soup">
+<rect x="293" y="179.0" width="268" height="126" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="307" y="209.0" font-family="Arial" font-size="17" fill="#000000">1  Beautiful Soup</text>
+<text x="307" y="235.0" font-family="Arial" font-size="15" fill="#000000">Turns HTML details into named</text>
+<text x="307" y="255.0" font-family="Arial" font-size="15" fill="#000000">values. The other fields pass</text>
+<text x="307" y="275.0" font-family="Arial" font-size="15" fill="#000000">through as text.</text>
+</g>
+<g id="json">
+<rect x="586" y="179.0" width="268" height="126" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="600" y="209.0" font-family="Arial" font-size="17" fill="#000000">2  JSON record</text>
+<text x="600" y="235.0" font-family="Arial" font-size="15" fill="#000000">Both origins now have the same</text>
+<text x="600" y="255.0" font-family="Arial" font-size="15" fill="#000000">shape. Every value is still text.</text>
+</g>
+<g id="struct">
+<rect x="879" y="179.0" width="268" height="126" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="893" y="209.0" font-family="Arial" font-size="17" fill="#000000">3  Rust struct</text>
+<text x="893" y="235.0" font-family="Arial" font-size="15" fill="#000000">Each field gets a type. A wrong</text>
+<text x="893" y="255.0" font-family="Arial" font-size="15" fill="#000000">value stops here.</text>
+</g>
+<g id="save">
+<rect x="1172" y="179.0" width="268" height="126" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="1186" y="209.0" font-family="Arial" font-size="17" fill="#000000">4  Saved record</text>
+<text x="1186" y="235.0" font-family="Arial" font-size="15" fill="#000000">Only a record that passed goes to</text>
+<text x="1186" y="255.0" font-family="Arial" font-size="15" fill="#000000">Xano, then to Shopify.</text>
+</g>
+<g id="path-arrows">
+<path d="M562 240.5H576V236.0L585 242.0L576 248.0V243.5H562Z" fill="#f22468"/>
+<path d="M855 240.5H869V236.0L878 242.0L869 248.0V243.5H855Z" fill="#f22468"/>
+<path d="M1148 240.5H1162V236.0L1171 242.0L1162 248.0V243.5H1148Z" fill="#f22468"/>
+<path d="M269 188.5H279.5V240.5H283V236.0L292 242.0L283 248.0V243.5H279.5V295.5H269V292.5H276.5V191.5H269Z" fill="#f22468"/>
+</g>
+<g id="key">
+<rect x="1100" y="114" width="14" height="14" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="1122" y="126" font-family="Arial" font-size="14" fill="#000000">Types are enforced</text>
+<rect x="1290" y="114" width="14" height="14" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="1312" y="126" font-family="Arial" font-size="14" fill="#000000">Still text</text>
+</g>
+<g id="h2">
+<rect x="0" y="368" width="1440" height="1" fill="#000000"/>
+<text x="0" y="398" font-family="Arial" font-size="22" fill="#000000">2  One record at every stage</text>
+</g>
+<g id="code-csv">
+<rect x="0" y="416" width="342" height="204" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="0" y="416" width="342" height="36" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="12" y="440" font-family="Arial" font-size="15" fill="#000000">CSV row</text>
+<text x="12" y="476" font-family="Arial" font-size="13" fill="#000000">gtin: 00012345678905</text>
+<text x="12" y="496" font-family="Arial" font-size="13" fill="#000000">title: Oak Chair</text>
+<text x="12" y="516" font-family="Arial" font-size="13" fill="#000000">price: $1,299.00</text>
+<text x="12" y="536" font-family="Arial" font-size="13" fill="#000000">zip: 06880</text>
+<text x="12" y="556" font-family="Arial" font-size="13" fill="#000000">status: active</text>
+<text x="12" y="576" font-family="Arial" font-size="13" fill="#000000">body_html:</text>
+<rect x="6" y="582" width="330" height="20" fill="#fdeaf0"/>
+<text x="22" y="596" font-family="Arial" font-size="13" fill="#000000">&lt;li&gt;Finish: Walnut&lt;/li&gt;</text>
+</g>
+<g id="code-webflow">
+<rect x="0" y="636" width="342" height="204" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="0" y="636" width="342" height="36" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="12" y="660" font-family="Arial" font-size="15" fill="#000000">Webflow Collection item</text>
+<text x="12" y="696" font-family="Arial" font-size="13" fill="#000000">&quot;gtin&quot;: &quot;00012345678905&quot;</text>
+<text x="12" y="716" font-family="Arial" font-size="13" fill="#000000">&quot;name&quot;: &quot;Oak Chair&quot;</text>
+<text x="12" y="736" font-family="Arial" font-size="13" fill="#000000">&quot;price&quot;: &quot;$1,299.00&quot;</text>
+<text x="12" y="756" font-family="Arial" font-size="13" fill="#000000">&quot;zip&quot;: &quot;06880&quot;</text>
+<text x="12" y="776" font-family="Arial" font-size="13" fill="#000000">&quot;status&quot;: &quot;active&quot;</text>
+<text x="12" y="796" font-family="Arial" font-size="13" fill="#000000">&quot;details&quot;:</text>
+<rect x="6" y="802" width="330" height="20" fill="#fdeaf0"/>
+<text x="22" y="816" font-family="Arial" font-size="13" fill="#000000">&quot;&lt;li&gt;Finish: Walnut&lt;/li&gt;&quot;</text>
+</g>
+<g id="code-python">
+<rect x="366" y="416" width="342" height="424" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="366" y="416" width="342" height="36" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="378" y="440" font-family="Arial" font-size="15" fill="#000000">Python: Beautiful Soup</text>
+<text x="378" y="476" font-family="Arial" font-size="13" fill="#000000">def details(html):</text>
+<text x="398" y="496" font-family="Arial" font-size="13" fill="#000000">out = {}</text>
+<text x="398" y="516" font-family="Arial" font-size="13" fill="#000000">soup = BeautifulSoup(</text>
+<text x="418" y="536" font-family="Arial" font-size="13" fill="#000000">html, &quot;html.parser&quot;)</text>
+<text x="398" y="556" font-family="Arial" font-size="13" fill="#000000">for li in soup.select(&quot;li&quot;):</text>
+<text x="418" y="576" font-family="Arial" font-size="13" fill="#000000">k, _, v = li.get_text()</text>
+<text x="438" y="596" font-family="Arial" font-size="13" fill="#000000">.partition(&quot;:&quot;)</text>
+<text x="418" y="616" font-family="Arial" font-size="13" fill="#000000">out[k.strip().lower()] = v.strip()</text>
+<text x="398" y="636" font-family="Arial" font-size="13" fill="#000000">return out</text>
+<text x="378" y="676" font-family="Arial" font-size="13" fill="#000000"># Known fields come last, so HTML</text>
+<text x="378" y="696" font-family="Arial" font-size="13" fill="#000000"># can never replace a real price.</text>
+<rect x="372" y="702" width="330" height="20" fill="#fdeaf0"/>
+<text x="378" y="716" font-family="Arial" font-size="13" fill="#000000">record = details(html) | row</text>
+</g>
+<g id="code-json">
+<rect x="732" y="416" width="342" height="424" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="732" y="416" width="342" height="36" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="744" y="440" font-family="Arial" font-size="15" fill="#000000">JSON: the same from both origins</text>
+<text x="744" y="476" font-family="Arial" font-size="13" fill="#000000">{</text>
+<text x="764" y="496" font-family="Arial" font-size="13" fill="#000000">&quot;gtin&quot;: &quot;00012345678905&quot;,</text>
+<text x="764" y="516" font-family="Arial" font-size="13" fill="#000000">&quot;title&quot;: &quot;Oak Chair&quot;,</text>
+<text x="764" y="536" font-family="Arial" font-size="13" fill="#000000">&quot;price&quot;: &quot;$1,299.00&quot;,</text>
+<text x="764" y="556" font-family="Arial" font-size="13" fill="#000000">&quot;zip&quot;: &quot;06880&quot;,</text>
+<text x="764" y="576" font-family="Arial" font-size="13" fill="#000000">&quot;status&quot;: &quot;active&quot;,</text>
+<rect x="738" y="582" width="330" height="20" fill="#fdeaf0"/>
+<text x="764" y="596" font-family="Arial" font-size="13" fill="#000000">&quot;finish&quot;: &quot;Walnut&quot;</text>
+<text x="744" y="616" font-family="Arial" font-size="13" fill="#000000">}</text>
+<text x="744" y="656" font-family="Arial" font-size="13" fill="#000000">The quotes keep the zeros at the</text>
+<text x="744" y="676" font-family="Arial" font-size="13" fill="#000000">front of gtin and zip.</text>
+</g>
+<g id="code-rust">
+<rect x="1098" y="416" width="342" height="424" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="1098" y="416" width="342" height="36" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="1110" y="440" font-family="Arial" font-size="15" fill="#000000">Rust: the struct</text>
+<text x="1110" y="476" font-family="Arial" font-size="13" fill="#000000">#[derive(Deserialize)]</text>
+<text x="1110" y="496" font-family="Arial" font-size="13" fill="#000000">struct Product {</text>
+<text x="1130" y="516" font-family="Arial" font-size="13" fill="#000000">gtin: Gtin,</text>
+<text x="1130" y="536" font-family="Arial" font-size="13" fill="#000000">title: String,</text>
+<text x="1130" y="556" font-family="Arial" font-size="13" fill="#000000">price: Cents,</text>
+<text x="1130" y="576" font-family="Arial" font-size="13" fill="#000000">zip: Zip,</text>
+<text x="1130" y="596" font-family="Arial" font-size="13" fill="#000000">status: Status,</text>
+<text x="1130" y="616" font-family="Arial" font-size="13" fill="#000000">sale_price: Option&lt;Cents&gt;,</text>
+<text x="1130" y="656" font-family="Arial" font-size="13" fill="#000000">// anything new lands here</text>
+<rect x="1104" y="662" width="330" height="20" fill="#fdeaf0"/>
+<text x="1130" y="676" font-family="Arial" font-size="13" fill="#000000">#[serde(flatten)]</text>
+<rect x="1104" y="682" width="330" height="20" fill="#fdeaf0"/>
+<text x="1130" y="696" font-family="Arial" font-size="13" fill="#000000">extra: HashMap&lt;String, String&gt;,</text>
+<text x="1110" y="716" font-family="Arial" font-size="13" fill="#000000">}</text>
+</g>
+<g id="h3">
+<rect x="0" y="870" width="1440" height="1" fill="#000000"/>
+<text x="0" y="900" font-family="Arial" font-size="22" fill="#000000">3  What each type accepts</text>
+</g>
+<g id="types">
+<text x="0" y="924" font-family="Arial" font-size="14" fill="#555555">Field</text>
+<text x="170" y="924" font-family="Arial" font-size="14" fill="#555555">Arrives as</text>
+<text x="430" y="924" font-family="Arial" font-size="14" fill="#555555">Rust type</text>
+<text x="800" y="924" font-family="Arial" font-size="14" fill="#555555">Refused when</text>
+<rect x="0" y="936" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="959" font-family="Arial" font-size="16" fill="#000000">gtin</text>
+<text x="170" y="959" font-family="Arial" font-size="16" fill="#000000">&quot;00012345678905&quot;</text>
+<text x="430" y="959" font-family="Arial" font-size="16" fill="#000000">Gtin: text with a check digit</text>
+<text x="800" y="959" font-family="Arial" font-size="16" fill="#000000">A digit is wrong or missing</text>
+<rect x="0" y="970" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="993" font-family="Arial" font-size="16" fill="#000000">price</text>
+<text x="170" y="993" font-family="Arial" font-size="16" fill="#000000">&quot;$1,299.00&quot;</text>
+<text x="430" y="993" font-family="Arial" font-size="16" fill="#000000">Cents: a whole number, 129900</text>
+<text x="800" y="993" font-family="Arial" font-size="16" fill="#000000">“Call us”, or no dollar sign</text>
+<rect x="0" y="1004" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1027" font-family="Arial" font-size="16" fill="#000000">zip</text>
+<text x="170" y="1027" font-family="Arial" font-size="16" fill="#000000">&quot;06880&quot;</text>
+<text x="430" y="1027" font-family="Arial" font-size="16" fill="#000000">Zip: text, five digits or five plus four</text>
+<text x="800" y="1027" font-family="Arial" font-size="16" fill="#000000">6880, as a number or as text</text>
+<rect x="0" y="1038" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1061" font-family="Arial" font-size="16" fill="#000000">status</text>
+<text x="170" y="1061" font-family="Arial" font-size="16" fill="#000000">&quot;active&quot;</text>
+<text x="430" y="1061" font-family="Arial" font-size="16" fill="#000000">Status: active or draft only</text>
+<text x="800" y="1061" font-family="Arial" font-size="16" fill="#000000">Any other word, such as “live”</text>
+<rect x="0" y="1072" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1095" font-family="Arial" font-size="16" fill="#000000">sale_price</text>
+<text x="170" y="1095" font-family="Arial" font-size="16" fill="#000000">not there</text>
+<text x="430" y="1095" font-family="Arial" font-size="16" fill="#000000">Option: may be missing</text>
+<text x="800" y="1095" font-family="Arial" font-size="16" fill="#000000">It’s there, but isn’t a dollar amount</text>
+<rect x="0" y="1106" width="1440" height="1" fill="#cccccc"/>
+<rect x="0" y="1107" width="1440" height="33" fill="#fdeaf0"/>
+<text x="6" y="1129" font-family="Arial" font-size="16" fill="#000000">finish</text>
+<text x="170" y="1129" font-family="Arial" font-size="16" fill="#000000">&quot;Walnut&quot;</text>
+<text x="430" y="1129" font-family="Arial" font-size="16" fill="#000000">extra: the dynamic part, kept as text</text>
+<text x="800" y="1129" font-family="Arial" font-size="16" fill="#000000">It isn’t text. Review new names by hand</text>
+</g>
+<g id="h4">
+<rect x="0" y="1166" width="1440" height="1" fill="#000000"/>
+<text x="0" y="1196" font-family="Arial" font-size="22" fill="#000000">4  What goes wrong</text>
+</g>
+<g id="mistakes">
+<text x="0" y="1220" font-family="Arial" font-size="14" fill="#555555">The mistake</text>
+<text x="732" y="1220" font-family="Arial" font-size="14" fill="#555555">What to do instead</text>
+<rect x="0" y="1232" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1256" font-family="Arial" font-size="17" fill="#000000">A spreadsheet or pandas guesses the types</text>
+<path d="M660 1248.5H697V1244L706 1250L697 1256V1251.5H660Z" fill="#f22468"/>
+<text x="732" y="1256" font-family="Arial" font-size="17" fill="#000000">Read every CSV column as text, and let Rust decide.</text>
+<rect x="0" y="1268" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1292" font-family="Arial" font-size="17" fill="#000000">ZIP code or barcode is a Number field in Webflow</text>
+<path d="M660 1284.5H697V1280L706 1286L697 1292V1287.5H660Z" fill="#f22468"/>
+<text x="732" y="1292" font-family="Arial" font-size="17" fill="#000000">Use a Plain Text field, so the zeros stay.</text>
+<rect x="0" y="1304" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1328" font-family="Arial" font-size="17" fill="#000000">Every field goes in the dynamic part</text>
+<path d="M660 1320.5H697V1316L706 1322L697 1328V1323.5H660Z" fill="#f22468"/>
+<text x="732" y="1328" font-family="Arial" font-size="17" fill="#000000">Name the fields you depend on. Keep extra for new ones.</text>
+<rect x="0" y="1340" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1364" font-family="Arial" font-size="17" fill="#000000">One bad row stops the whole import</text>
+<path d="M660 1356.5H697V1352L706 1358L697 1364V1359.5H660Z" fill="#f22468"/>
+<text x="732" y="1364" font-family="Arial" font-size="17" fill="#000000">Save the good rows, and report the bad ones by row number.</text>
+</g>
+<g id="note">
+<text x="0" y="1404" font-family="Arial" font-size="13" fill="#555555">The Python and Rust were run on this record, from both origins, on 22 December 2026. Rust uses the serde and serde_json libraries. The rules inside Gtin, Cents and Zip aren’t shown.</text>
+</g>
+</svg>

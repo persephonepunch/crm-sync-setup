@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="35 20 1340 930" width="1340" height="930" role="img" aria-label="CSV import data flow through Cloudflare, Xano and Shopify">
+  
+  <defs>
+    <style>
+      .st0 {
+        fill: #666;
+      }
+
+      .st0, .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12 {
+        isolation: isolate;
+      }
+
+      .st0, .st1, .st2, .st3, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12 {
+        font-family: ArialMT, Arial;
+      }
+
+      .st0, .st2, .st8, .st11, .st12 {
+        font-size: 11px;
+      }
+
+      .st13 {
+        stroke: #e4e4e4;
+      }
+
+      .st13, .st1, .st5, .st14, .st8, .st15, .st16 {
+        fill: #fff;
+      }
+
+      .st1, .st6, .st9 {
+        font-size: 15px;
+      }
+
+      .st17 {
+        fill: #f4f4f4;
+      }
+
+      .st2, .st3, .st9, .st18 {
+        fill: #e6007e;
+      }
+
+      .st3, .st7, .st10 {
+        font-size: 12px;
+      }
+
+      .st4 {
+        font-family: TimesNewRomanPSMT, 'Times New Roman';
+        font-size: 26px;
+      }
+
+      .st4, .st6, .st19, .st10, .st12 {
+        fill: #1f1f1f;
+      }
+
+      .st5 {
+        font-size: 10px;
+        letter-spacing: 0em;
+      }
+
+      .st20 {
+        fill: #fde7f3;
+        stroke: #f7b6da;
+      }
+
+      .st7 {
+        fill: #444;
+      }
+
+      .st21 {
+        fill: #ededed;
+      }
+
+      .st11 {
+        fill: #f7b6da;
+      }
+
+      .st15 {
+        stroke: #e6007e;
+        stroke-width: 2px;
+      }
+
+      .st16 {
+        stroke: #d6d6d6;
+        stroke-width: 1.5px;
+      }
+    </style>
+  </defs>
+  <rect id="background" class="st14" width="1410" height="970"/>
+  <g id="title">
+    <text class="st4" transform="translate(45 57)"><tspan x="0" y="0">CSV Ingest → Shopify Dev Dashboard App — Cloudflare + Xano Data Flow</tspan></text>
+    <text class="st0" transform="translate(45 83)"><tspan x="0" y="0">Raw file stays private in R2 · Xano is the system of record · Worker holds the token and picks the write path · webhooks close the loop</tspan></text>
+    <rect class="st18" x="45" y="97" width="120" height="4"/>
+  </g>
+  <g id="csv-source">
+    <rect class="st16" x="45" y="305" width="180" height="210"/>
+    <text class="st0" transform="translate(61 335)"><tspan x="0" y="0">INPUT</tspan></text>
+    <text class="st6" transform="translate(61 358)"><tspan x="0" y="0">CSV file</tspan></text>
+    <rect class="st19" x="61" y="371" width="148" height="26"/>
+    <text class="st5" transform="translate(92.3 388)"><tspan x="0" y="0">PRODUCTS.CSV</tspan></text>
+    <text class="st7" transform="translate(61 419)"><tspan x="0" y="0">Shopify export format</tspan></text>
+    <text class="st7" transform="translate(61 435)"><tspan x="0" y="0">or ERP / PIM spreadsheet</tspan></text>
+    <text class="st0" transform="translate(61 467)"><tspan x="0" y="0">Uploaded in App Home</tspan></text>
+    <text class="st0" transform="translate(61 483)"><tspan x="0" y="0">(Polaris · session token)</tspan></text>
+  </g>
+  <g id="cloudflare-ingest">
+    <rect class="st16" x="265" y="135" width="220" height="500"/>
+    <text class="st0" transform="translate(281 163)"><tspan x="0" y="0">CLOUDFLARE · INGEST</tspan></text>
+    <text class="st6" transform="translate(281 186)"><tspan x="0" y="0">Ingest Worker</tspan></text>
+    <g id="ingest-r2">
+      <rect class="st17" x="281" y="201" width="188" height="58"/>
+      <text class="st10" transform="translate(291 219)"><tspan x="0" y="0">R2 · raw file</tspan></text>
+      <text class="st0" transform="translate(291 236)"><tspan x="0" y="0">private bucket</tspan></text>
+      <text class="st0" transform="translate(291 252)"><tspan x="0" y="0">jobs/{job_id}.csv · never public</tspan></text>
+    </g>
+    <g id="ingest-parse">
+      <rect class="st17" x="281" y="269" width="188" height="74"/>
+      <text class="st10" transform="translate(291 287)"><tspan x="0" y="0">Stream parse + validate</tspan></text>
+      <text class="st0" transform="translate(291 304)"><tspan x="0" y="0">headers · Handle · Variant SKU</tspan></text>
+      <text class="st0" transform="translate(291 320)"><tspan x="0" y="0">encoding · quotes · duplicates</tspan></text>
+      <text class="st0" transform="translate(291 336)"><tspan x="0" y="0">errors kept per row</tspan></text>
+    </g>
+    <g id="ingest-hash">
+      <rect class="st20" x="281" y="353" width="188" height="74"/>
+      <text class="st3" transform="translate(291 371)"><tspan x="0" y="0">Row hash · master ID</tspan></text>
+      <text class="st2" transform="translate(291 388)"><tspan x="0" y="0">sha-256 per row</tspan></text>
+      <text class="st0" transform="translate(291 404)"><tspan x="0" y="0">unchanged rows skipped</tspan></text>
+      <text class="st0" transform="translate(291 420)"><tspan x="0" y="0">SKU → master ID lookup</tspan></text>
+    </g>
+    <g id="ingest-queue">
+      <rect class="st17" x="281" y="437" width="188" height="58"/>
+      <text class="st10" transform="translate(291 455)"><tspan x="0" y="0">Queues · batches of 100</tspan></text>
+      <text class="st0" transform="translate(291 472)"><tspan x="0" y="0">retry with backoff</tspan></text>
+      <text class="st0" transform="translate(291 488)"><tspan x="0" y="0">dead-letter for bad rows</tspan></text>
+    </g>
+  </g>
+  <g id="xano-system-of-record">
+    <rect class="st15" x="525" y="165" width="220" height="356"/>
+    <text class="st2" transform="translate(541 193)"><tspan x="0" y="0">SYSTEM OF RECORD</tspan></text>
+    <text class="st6" transform="translate(541 216)"><tspan x="0" y="0">Xano workspace</tspan></text>
+    <rect class="st18" x="541" y="229" width="188" height="26"/>
+    <text class="st5" transform="translate(589.6 246)"><tspan x="0" y="0">MASTER ID / SKU</tspan></text>
+    <g id="xano-import-jobs">
+      <rect class="st17" x="541" y="267" width="188" height="42"/>
+      <text class="st10" transform="translate(551 285)"><tspan x="0" y="0">import_jobs</tspan></text>
+      <text class="st0" transform="translate(551 302)"><tspan x="0" y="0">status · row counts · R2 key</tspan></text>
+    </g>
+    <g id="xano-staging-rows">
+      <rect class="st17" x="541" y="319" width="188" height="42"/>
+      <text class="st10" transform="translate(551 337)"><tspan x="0" y="0">staging_rows</tspan></text>
+      <text class="st0" transform="translate(551 354)"><tspan x="0" y="0">row hash · field errors</tspan></text>
+    </g>
+    <g id="xano-products">
+      <rect class="st17" x="541" y="371" width="188" height="58"/>
+      <text class="st10" transform="translate(551 389)"><tspan x="0" y="0">products / variants</tspan></text>
+      <text class="st0" transform="translate(551 406)"><tspan x="0" y="0">canonical record</tspan></text>
+      <text class="st0" transform="translate(551 422)"><tspan x="0" y="0">store GIDs · sync hash</tspan></text>
+    </g>
+    <g id="xano-review-gate">
+      <rect class="st20" x="541" y="439" width="188" height="58"/>
+      <text class="st3" transform="translate(551 457)"><tspan x="0" y="0">Review gate</tspan></text>
+      <text class="st2" transform="translate(551 474)"><tspan x="0" y="0">approve job before publish</tspan></text>
+      <text class="st0" transform="translate(551 490)"><tspan x="0" y="0">error report → App Home</tspan></text>
+    </g>
+  </g>
+  <g id="cloudflare-push">
+    <rect class="st16" x="785" y="135" width="200" height="500"/>
+    <text class="st0" transform="translate(801 163)"><tspan x="0" y="0">CLOUDFLARE · PUSH</tspan></text>
+    <text class="st6" transform="translate(801 186)"><tspan x="0" y="0">Sync Worker</tspan></text>
+    <g id="push-kv-token">
+      <rect class="st17" x="801" y="201" width="168" height="58"/>
+      <text class="st10" transform="translate(811 219)"><tspan x="0" y="0">KV · tenant token</tspan></text>
+      <text class="st0" transform="translate(811 236)"><tspan x="0" y="0">per shop · refreshed here</tspan></text>
+      <text class="st0" transform="translate(811 252)"><tspan x="0" y="0">never sent to the browser</tspan></text>
+    </g>
+    <g id="push-size-check">
+      <rect class="st20" x="801" y="269" width="168" height="58"/>
+      <text class="st3" transform="translate(811 287)"><tspan x="0" y="0">Size check</tspan></text>
+      <text class="st2" transform="translate(811 304)"><tspan x="0" y="0">≤ 250 rows → productSet</tspan></text>
+      <text class="st0" transform="translate(811 320)"><tspan x="0" y="0">larger → bulk JSONL</tspan></text>
+    </g>
+    <g id="push-staged-upload">
+      <rect class="st17" x="801" y="337" width="168" height="58"/>
+      <text class="st10" transform="translate(811 355)"><tspan x="0" y="0">Bulk build</tspan></text>
+      <text class="st0" transform="translate(811 372)"><tspan x="0" y="0">JSONL of productSet input</tspan></text>
+      <text class="st0" transform="translate(811 388)"><tspan x="0" y="0">stagedUploadsCreate</tspan></text>
+    </g>
+    <g id="push-rate-limit">
+      <rect class="st17" x="801" y="405" width="168" height="58"/>
+      <text class="st10" transform="translate(811 423)"><tspan x="0" y="0">Cost-aware pacing</tspan></text>
+      <text class="st0" transform="translate(811 440)"><tspan x="0" y="0">reads throttleStatus</tspan></text>
+      <text class="st0" transform="translate(811 456)"><tspan x="0" y="0">backs off on THROTTLED</tspan></text>
+    </g>
+  </g>
+  <g id="shopify-dev-dashboard-app">
+    <rect class="st16" x="1025" y="125" width="340" height="530"/>
+    <rect class="st19" x="1025" y="125" width="340" height="46"/>
+    <text class="st1" transform="translate(1045 154)"><tspan x="0" y="0">Shopify Dev Dashboard App</tspan></text>
+    <text class="st11" transform="translate(1267.1514 154)"><tspan x="0" y="0">dev.shopify.com</tspan></text>
+    <g id="band-1-app-auth">
+      <rect class="st13" x="1041" y="185" width="308" height="112"/>
+      <text class="st9" transform="translate(1055 206)"><tspan x="0" y="0">1 · App + auth</tspan></text>
+      <text class="st12" transform="translate(1055 227)"><tspan x="0" y="0">Scopes ship with each app version</tspan></text>
+      <text class="st0" transform="translate(1055 242)"><tspan x="0" y="0">write_products · write_inventory · write_files</tspan></text>
+      <text class="st2" transform="translate(1055 257)"><tspan x="0" y="0">client credentials (same-org stores)</tspan></text>
+      <text class="st0" transform="translate(1055 272)"><tspan x="0" y="0">or OAuth expiring token + refresh</tspan></text>
+    </g>
+    <g id="band-2-write">
+      <rect class="st20" x="1041" y="307" width="308" height="112"/>
+      <text class="st9" transform="translate(1055 328)"><tspan x="0" y="0">2 · Write path</tspan></text>
+      <text class="st2" transform="translate(1055 349)"><tspan x="0" y="0">productSet</tspan></text>
+      <text class="st12" transform="translate(1055 364)"><tspan x="0" y="0">sync · idempotent by handle + SKU</tspan></text>
+      <text class="st2" transform="translate(1055 379)"><tspan x="0" y="0">bulkOperationRunMutation</tspan></text>
+      <text class="st12" transform="translate(1055 394)"><tspan x="0" y="0">runs the staged JSONL · one job per shop</tspan></text>
+    </g>
+    <g id="band-3-media-stock">
+      <rect class="st13" x="1041" y="429" width="308" height="82"/>
+      <text class="st9" transform="translate(1055 450)"><tspan x="0" y="0">3 · Media + stock</tspan></text>
+      <text class="st0" transform="translate(1055 471)"><tspan x="0" y="0">originalSource = signed R2 URL</tspan></text>
+      <text class="st0" transform="translate(1055 486)"><tspan x="0" y="0">inventorySetQuantities per location</tspan></text>
+    </g>
+    <g id="band-4-webhooks">
+      <rect class="st13" x="1041" y="521" width="308" height="118"/>
+      <text class="st9" transform="translate(1055 542)"><tspan x="0" y="0">4 · Webhooks</tspan></text>
+      <text class="st2" transform="translate(1055 563)"><tspan x="0" y="0">bulk_operations/finish → job complete</tspan></text>
+      <text class="st2" transform="translate(1055 578)"><tspan x="0" y="0">products/update → back to Xano</tspan></text>
+      <text class="st2" transform="translate(1055 593)"><tspan x="0" y="0">app/uninstalled → revoke tenant token</tspan></text>
+      <text class="st0" transform="translate(1055 608)"><tspan x="0" y="0">HMAC verified at the Worker</tspan></text>
+    </g>
+  </g>
+  <g id="ai-runner">
+    <path id="arrow-ai-to-gate" d="M611,499l-6,11h12L611,499Z" fill="#e6007e"/>
+    <line x1="611" y1="509" x2="611" y2="545" stroke="#e6007e" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text class="st2" transform="translate(617 537)"><tspan x="0" y="0">suggests</tspan></text>
+    <rect x="500" y="545" width="222" height="100" fill="#fff" stroke="#e6007e" stroke-width="1.5" stroke-dasharray="5 3"/>
+    <text class="st2" transform="translate(514 563)"><tspan x="0" y="0">BESIDE THE GATE</tspan></text>
+    <text class="st6" transform="translate(514 584)"><tspan x="0" y="0">AI runner</tspan></text>
+    <text class="st0" transform="translate(514 602)"><tspan x="0" y="0">reads staging_rows (a snapshot)</tspan></text>
+    <text class="st0" transform="translate(514 618)"><tspan x="0" y="0">writes suggestions · quarantine flag</tspan></text>
+    <text class="st2" transform="translate(514 634)"><tspan x="0" y="0">no Shopify token · never approves</tspan></text>
+  </g>
+  <g id="arrows">
+    <path id="arrow-csv-to-ingest" class="st18" d="M264,410l-11-6v12L264,410ZM225,408.8h29v2.4h-29V408.8Z"/>
+    <path id="arrow-ingest-to-xano" class="st18" d="M524,385l-11-6v12L524,385ZM485,383.8h29v2.4h-29V383.8Z"/>
+    <path id="arrow-xano-to-push" class="st18" d="M784,385l-11-6v12L784,385ZM745,383.8h29v2.4h-29V383.8Z"/>
+    <path id="arrow-push-to-shopify" class="st18" d="M1024,365l-11-6v12L1024,365ZM985,363.8h29v2.4h-29V363.8Z"/>
+    <path id="arrow-webhooks-to-xano" class="st18" d="M740,522l-6,11h12L740,522ZM1193.8,655v51.2h-455v-174.2h2.5v171.8h455v-48.8H1193.8Z"/>
+  </g>
+  <g id="webhook-loop-tag">
+    <rect class="st18" x="825" y="693" width="190" height="26"/>
+    <text class="st5" transform="translate(839.9 710)"><tspan x="0" y="0">WEBHOOKS CLOSE THE LOOP</tspan></text>
+    <text class="st0" transform="translate(651 731)"><tspan x="0" y="0">Worker drops echoes whose sync hash already matches, then updates import_jobs and products in Xano</tspan></text>
+  </g>
+  <g id="rules">
+    <rect class="st21" x="45" y="757" width="1320" height="1"/>
+    <text class="st6" transform="translate(45 789)"><tspan x="0" y="0">Rules</tspan></text>
+    <g id="rule-1">
+      <rect class="st18" x="45" y="808" width="22" height="22"/>
+      <text class="st8" transform="translate(52.9 823)"><tspan x="0" y="0">1</tspan></text>
+      <text class="st10" transform="translate(77 817)"><tspan x="0" y="0">Raw CSV stays private</tspan></text>
+      <text class="st0" transform="translate(77 833)"><tspan x="0" y="0">R2 key per job; only short-lived signed URLs leave Cloudflare (for media)</tspan></text>
+    </g>
+    <g id="rule-2">
+      <rect class="st18" x="705" y="808" width="22" height="22"/>
+      <text class="st8" transform="translate(712.9 823)"><tspan x="0" y="0">2</tspan></text>
+      <text class="st10" transform="translate(737 817)"><tspan x="0" y="0">Xano is the system of record</tspan></text>
+      <text class="st0" transform="translate(737 833)"><tspan x="0" y="0">Shopify is output; store GIDs map back to the master ID</tspan></text>
+    </g>
+    <g id="rule-3">
+      <rect class="st18" x="45" y="858" width="22" height="22"/>
+      <text class="st8" transform="translate(52.9 873)"><tspan x="0" y="0">3</tspan></text>
+      <text class="st10" transform="translate(77 867)"><tspan x="0" y="0">Idempotent by row hash</tspan></text>
+      <text class="st0" transform="translate(77 883)"><tspan x="0" y="0">Uploading the same CSV twice writes nothing new</tspan></text>
+    </g>
+    <g id="rule-4">
+      <rect class="st18" x="705" y="858" width="22" height="22"/>
+      <text class="st8" transform="translate(712.9 873)"><tspan x="0" y="0">4</tspan></text>
+      <text class="st10" transform="translate(737 867)"><tspan x="0" y="0">Pick the write path by size</tspan></text>
+      <text class="st0" transform="translate(737 883)"><tspan x="0" y="0">productSet for small jobs, bulk JSONL for whole catalogs</tspan></text>
+    </g>
+    <g id="rule-5">
+      <rect class="st18" x="45" y="908" width="22" height="22"/>
+      <text class="st8" transform="translate(52.9 923)"><tspan x="0" y="0">5</tspan></text>
+      <text class="st10" transform="translate(77 917)"><tspan x="0" y="0">Tokens live at the edge</tspan></text>
+      <text class="st0" transform="translate(77 933)"><tspan x="0" y="0">Per-tenant KV, refreshed by the Worker, never sent to App Home</tspan></text>
+    </g>
+    <g id="rule-6">
+      <rect class="st18" x="705" y="908" width="22" height="22"/>
+      <text class="st8" transform="translate(712.9 923)"><tspan x="0" y="0">6</tspan></text>
+      <text class="st10" transform="translate(737 917)"><tspan x="0" y="0">Nothing publishes past the gate</tspan></text>
+      <text class="st0" transform="translate(737 933)"><tspan x="0" y="0">Errors go back to the merchant before any Shopify write</tspan></text>
+    </g>
+  </g>
+  
+</svg>

@@ -18,6 +18,7 @@ chapters:
       - WORDPRESS-WEB-COMPONENTS.md   # 2026-07-18 · File System Agnostic Publishing
       - HOW-TO-CAPTURE-A-HAR.md   # 2026-09-07 · How to capture a HAR file — a plain-language guide
       - LOGGING-AND-TRACE-FEES.md   # 2026-09-16 · Logging and trace fees: what monitoring costs by volume
+      - SHOPIFY-APP-BEYOND-LIQUID.md   # 2026-12-22 · You Can't Just Use Liquid: Building a Shopify App with Cloudflare and Xano
   - category: Security
     docs:
       - SECURITY-AUDIT.md   # 2026-05-26 · CRM Sync — Security Audit & Paired Data Requirements

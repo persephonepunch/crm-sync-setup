@@ -1,0 +1,154 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 1450 1328" width="1450" height="1328" role="img" aria-label="Typical Shopify app folder with a note for each file">
+<rect id="background" x="-5" y="-5" width="1450" height="1328" fill="#ffffff"/>
+<g id="title">
+<text x="0" y="38" font-family="Times New Roman, Times, serif" font-size="40" fill="#000000">Shopify app: typical filesystem</text>
+<text x="0" y="70" font-family="Arial" font-size="18" fill="#555555">What each part of the folder does, and the tool that can stand in for it or feed it.</text>
+</g>
+<g id="config">
+<rect x="0" y="100" width="300" height="243" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<rect x="330" y="100" width="1110" height="243" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="174" font-family="Arial" font-size="16" fill="#000000">Cloudflare: Workers, Wrangler</text>
+<text x="14" y="196" font-family="Arial" font-size="16" fill="#000000">compile-env, KV, D1</text>
+<text x="14" y="238" font-family="Arial" font-size="16" fill="#000000">Xano gating with secrets failover.</text>
+<text x="14" y="258" font-family="Arial" font-size="16" fill="#000000">Payload release with auth</text>
+<text x="14" y="280" font-family="Arial" font-size="16" fill="#000000">claims and extras</text>
+<rect x="300" y="220.5" width="30" height="2" fill="#f22468"/>
+<rect x="350" y="134" width="1" height="162.5" fill="#999999"/>
+<text x="344" y="127" font-family="Arial" font-size="17" fill="#000000">csv-ingest-app/</text>
+<rect x="350" y="146.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="152" font-family="Arial" font-size="16" fill="#000000">shopify.app.toml</text>
+<text x="744" y="152" font-family="Arial" font-size="15" fill="#555555">App config pushed to the Dev Dashboard: scopes, webhooks, URLs</text>
+<rect x="350" y="171.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="177" font-family="Arial" font-size="16" fill="#000000">shopify.web.toml</text>
+<text x="744" y="177" font-family="Arial" font-size="15" fill="#555555">Tells the Shopify CLI how to run the web app</text>
+<rect x="350" y="196.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="202" font-family="Arial" font-size="16" fill="#000000">package.json</text>
+<rect x="350" y="221.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="227" font-family="Arial" font-size="16" fill="#000000">react-router.config.ts</text>
+<rect x="350" y="246.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="252" font-family="Arial" font-size="16" fill="#000000">vite.config.ts</text>
+<rect x="350" y="271.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="277" font-family="Arial" font-size="16" fill="#000000">tsconfig.json</text>
+<rect x="350" y="296.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="302" font-family="Arial" font-size="16" fill="#000000">.env.example</text>
+<text x="744" y="302" font-family="Arial" font-size="15" fill="#555555">SHOPIFY_API_KEY, SHOPIFY_API_SECRET, XANO_BASE_URL …</text>
+<text x="744" y="327" font-family="Arial" font-size="15" fill="#555555">Offline tokens are duplexed: Cloudflare and Xano</text>
+</g>
+<g id="prisma">
+<rect x="0" y="355" width="300" height="93" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<rect x="330" y="355" width="1110" height="93" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="396" font-family="Arial" font-size="16" fill="#000000">Xano, Retool, Airtable,</text>
+<text x="14" y="418" font-family="Arial" font-size="16" fill="#000000">Google Sheets</text>
+<rect x="300" y="400.5" width="30" height="2" fill="#f22468"/>
+<rect x="350" y="389" width="1" height="37.5" fill="#999999"/>
+<text x="344" y="382" font-family="Arial" font-size="17" fill="#000000">prisma/</text>
+<rect x="350" y="401.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="407" font-family="Arial" font-size="16" fill="#000000">schema.prisma</text>
+<text x="744" y="407" font-family="Arial" font-size="15" fill="#555555">Session (Shopify login sessions) + ImportJobCache (optional)</text>
+<rect x="350" y="426.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="432" font-family="Arial" font-size="16" fill="#000000">migrations/</text>
+</g>
+<g id="app">
+<rect x="0" y="460" width="300" height="168" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<rect x="330" y="460" width="1110" height="168" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="539" font-family="Arial" font-size="16" fill="#000000">Static export, Nunjucks collection,</text>
+<text x="14" y="560" font-family="Arial" font-size="16" fill="#000000">Beautiful Soup conversion</text>
+<rect x="300" y="543.0" width="30" height="2" fill="#f22468"/>
+<rect x="350" y="494" width="1" height="112.5" fill="#999999"/>
+<text x="344" y="487" font-family="Arial" font-size="17" fill="#000000">app/</text>
+<rect x="350" y="506.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="512" font-family="Arial" font-size="16" fill="#000000">root.tsx</text>
+<rect x="350" y="531.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="537" font-family="Arial" font-size="16" fill="#000000">entry.server.tsx</text>
+<rect x="350" y="556.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="562" font-family="Arial" font-size="16" fill="#000000">routes.ts</text>
+<text x="744" y="562" font-family="Arial" font-size="15" fill="#555555">File-based routes (flatRoutes)</text>
+<rect x="350" y="581.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="587" font-family="Arial" font-size="16" fill="#000000">shopify.server.ts</text>
+<text x="744" y="587" font-family="Arial" font-size="15" fill="#555555">shopifyApp() setup, Prisma session storage, webhook list</text>
+<rect x="350" y="606.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="612" font-family="Arial" font-size="16" fill="#000000">db.server.ts</text>
+<text x="744" y="612" font-family="Arial" font-size="15" fill="#555555">One shared PrismaClient</text>
+</g>
+<g id="routes">
+<rect x="0" y="640" width="300" height="393" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<rect x="330" y="640" width="1110" height="393" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="842" font-family="Arial" font-size="16" fill="#000000">Webflow pages</text>
+<rect x="300" y="835.5" width="30" height="2" fill="#f22468"/>
+<rect x="350" y="674" width="1" height="337.5" fill="#999999"/>
+<text x="344" y="667" font-family="Arial" font-size="17" fill="#000000">app/routes/</text>
+<rect x="350" y="686.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="692" font-family="Arial" font-size="16" fill="#000000">_index/route.tsx</text>
+<text x="744" y="692" font-family="Arial" font-size="15" fill="#555555">Page shown outside Shopify admin</text>
+<rect x="350" y="711.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="717" font-family="Arial" font-size="16" fill="#000000">auth.$.tsx</text>
+<text x="744" y="717" font-family="Arial" font-size="15" fill="#555555">OAuth callback</text>
+<rect x="350" y="736.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="742" font-family="Arial" font-size="16" fill="#000000">auth.login/route.tsx</text>
+<rect x="350" y="761.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="767" font-family="Arial" font-size="16" fill="#000000">app.tsx</text>
+<text x="744" y="767" font-family="Arial" font-size="15" fill="#555555">Layout inside the admin: AppProvider + nav</text>
+<rect x="350" y="786.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="792" font-family="Arial" font-size="16" fill="#000000">app._index.tsx</text>
+<text x="744" y="792" font-family="Arial" font-size="15" fill="#555555">Dashboard: recent import jobs</text>
+<rect x="350" y="811.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="817" font-family="Arial" font-size="16" fill="#000000">app.import.tsx</text>
+<text x="744" y="817" font-family="Arial" font-size="15" fill="#555555">CSV upload form (Polaris) → signed R2 upload URL</text>
+<rect x="350" y="836.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="842" font-family="Arial" font-size="16" fill="#000000">app.jobs.$id.tsx</text>
+<text x="744" y="842" font-family="Arial" font-size="15" fill="#555555">One job: row counts, errors per row, approve button</text>
+<rect x="350" y="861.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="867" font-family="Arial" font-size="16" fill="#000000">app.jobs.$id.errors.tsx</text>
+<text x="744" y="867" font-family="Arial" font-size="15" fill="#555555">Resource route: download the error report CSV</text>
+<rect x="350" y="886.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="892" font-family="Arial" font-size="16" fill="#000000">api.upload-url.ts</text>
+<text x="744" y="892" font-family="Arial" font-size="15" fill="#555555">Action: asks the ingest Worker for a signed R2 PUT URL</text>
+<rect x="350" y="911.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="917" font-family="Arial" font-size="16" fill="#000000">api.jobs.$id.approve.ts</text>
+<text x="744" y="917" font-family="Arial" font-size="15" fill="#555555">Action: the review gate → Xano → sync Worker</text>
+<rect x="350" y="936.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="942" font-family="Arial" font-size="16" fill="#000000">webhooks.app.uninstalled.tsx</text>
+<rect x="350" y="961.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="967" font-family="Arial" font-size="16" fill="#000000">webhooks.app.scopes_update.tsx</text>
+<rect x="350" y="986.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="992" font-family="Arial" font-size="16" fill="#000000">webhooks.bulk_operations.finish.tsx</text>
+<rect x="350" y="1011.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1017" font-family="Arial" font-size="16" fill="#000000">webhooks.products.update.tsx</text>
+<text x="744" y="1017" font-family="Arial" font-size="15" fill="#555555">Skips echoes whose sync hash already matches</text>
+</g>
+<g id="lib">
+<rect x="0" y="1045" width="300" height="143" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<rect x="330" y="1045" width="1110" height="143" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="1112" font-family="Arial" font-size="16" fill="#000000">TypeScript localhost, Collection</text>
+<text x="14" y="1132" font-family="Arial" font-size="16" fill="#000000">rich text, Metaobject, GitHub MD</text>
+<rect x="300" y="1115.5" width="30" height="2" fill="#f22468"/>
+<rect x="350" y="1079" width="1" height="87.5" fill="#999999"/>
+<text x="344" y="1072" font-family="Arial" font-size="17" fill="#000000">app/lib/</text>
+<rect x="350" y="1091.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1097" font-family="Arial" font-size="16" fill="#000000">xano.server.ts</text>
+<text x="744" y="1097" font-family="Arial" font-size="15" fill="#555555">Xano client: import_jobs, staging_rows, products</text>
+<rect x="350" y="1116.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1122" font-family="Arial" font-size="16" fill="#000000">workers.server.ts</text>
+<text x="744" y="1122" font-family="Arial" font-size="15" fill="#555555">Signed calls to the ingest and sync Workers</text>
+<rect x="350" y="1141.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1147" font-family="Arial" font-size="16" fill="#000000">csv-schema.ts</text>
+<text x="744" y="1147" font-family="Arial" font-size="15" fill="#555555">Expected headers + row checks (shared with the Worker)</text>
+<rect x="350" y="1166.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1172" font-family="Arial" font-size="16" fill="#000000">sync-hash.ts</text>
+<text x="744" y="1172" font-family="Arial" font-size="15" fill="#555555">Row hash + sync hash helpers</text>
+</g>
+<g id="components">
+<rect x="0" y="1200" width="300" height="118" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<rect x="330" y="1200" width="1110" height="118" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="1264" font-family="Arial" font-size="16" fill="#000000">Webflow components</text>
+<rect x="300" y="1258.0" width="30" height="2" fill="#f22468"/>
+<rect x="350" y="1234" width="1" height="62.5" fill="#999999"/>
+<text x="344" y="1227" font-family="Arial" font-size="17" fill="#000000">app/components/</text>
+<rect x="350" y="1246.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1252" font-family="Arial" font-size="16" fill="#000000">JobStatusBadge.tsx</text>
+<rect x="350" y="1271.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1277" font-family="Arial" font-size="16" fill="#000000">RowErrorTable.tsx</text>
+<rect x="350" y="1296.5" width="12" height="1" fill="#999999"/>
+<text x="370" y="1302" font-family="Arial" font-size="16" fill="#000000">UploadDropZone.tsx</text>
+</g>
+</svg>

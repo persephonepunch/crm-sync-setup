@@ -1,0 +1,224 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 1450 1565" width="1450" height="1565" role="img" aria-label="Map of where Shopify Functions, Xano functions and GraphQL calls run">
+<rect id="background" x="-5" y="-5" width="1450" height="1565" fill="#ffffff"/>
+<g id="title">
+<text x="0" y="38" font-family="Times New Roman, Times, serif" font-size="40" fill="#000000">Where does a function run?</text>
+<text x="0" y="70" font-family="Arial" font-size="18" fill="#555555">Shopify Functions, Xano functions and GraphQL are split across four places. Only two of them can hold a secret.</text>
+</g>
+<g id="h1">
+<rect x="0" y="96" width="1440" height="1" fill="#000000"/>
+<text x="0" y="126" font-family="Arial" font-size="22" fill="#000000">1  Definitions: four places code can run</text>
+</g>
+<g id="liquid-theme">
+<rect x="0" y="146" width="342" height="423" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="0" y="146" width="342" height="42" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="14" y="173" font-family="Arial" font-size="18" fill="#000000">Liquid theme + browser JS</text>
+<text x="14" y="212" font-family="Arial" font-size="13" fill="#555555">What it is</text>
+<text x="14" y="231" font-family="Arial" font-size="15" fill="#000000">Page templates, plus scripts anyone can read</text>
+<text x="14" y="263" font-family="Arial" font-size="13" fill="#555555">Runs on</text>
+<text x="14" y="282" font-family="Arial" font-size="15" fill="#000000">Shopify, then the shopper’s browser</text>
+<text x="14" y="314" font-family="Arial" font-size="13" fill="#555555">Written in</text>
+<text x="14" y="333" font-family="Arial" font-size="15" fill="#000000">Liquid, HTML, CSS, JavaScript</text>
+<text x="14" y="365" font-family="Arial" font-size="13" fill="#555555">Can call other systems</text>
+<text x="14" y="384" font-family="Arial" font-size="15" fill="#000000">Browser JS only, and in public view</text>
+<text x="14" y="416" font-family="Arial" font-size="13" fill="#555555">Can hold a secret</text>
+<text x="14" y="435" font-family="Arial" font-size="15" fill="#000000">No</text>
+<text x="14" y="467" font-family="Arial" font-size="13" fill="#555555">Use it for</text>
+<text x="14" y="486" font-family="Arial" font-size="15" fill="#000000">Showing things</text>
+<text x="14" y="518" font-family="Arial" font-size="13" fill="#555555">Shopify plan needed</text>
+<text x="14" y="537" font-family="Arial" font-size="15" fill="#000000">Any</text>
+</g>
+<g id="shopify-function">
+<rect x="366" y="146" width="342" height="423" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="366" y="146" width="342" height="42" fill="#f4f4f4" stroke="#000000" stroke-width="1"/>
+<text x="380" y="173" font-family="Arial" font-size="18" fill="#000000">Shopify Function</text>
+<text x="380" y="212" font-family="Arial" font-size="13" fill="#555555">What it is</text>
+<text x="380" y="231" font-family="Arial" font-size="15" fill="#000000">A small rule Shopify runs during checkout</text>
+<text x="380" y="263" font-family="Arial" font-size="13" fill="#555555">Runs on</text>
+<text x="380" y="282" font-family="Arial" font-size="15" fill="#000000">Shopify, when Shopify decides to run it</text>
+<text x="380" y="314" font-family="Arial" font-size="13" fill="#555555">Written in</text>
+<text x="380" y="333" font-family="Arial" font-size="15" fill="#000000">Rust preferred, compiled to WebAssembly</text>
+<text x="380" y="365" font-family="Arial" font-size="13" fill="#555555">Can call other systems</text>
+<text x="380" y="384" font-family="Arial" font-size="15" fill="#000000">No, except custom apps on Enterprise stores</text>
+<text x="380" y="416" font-family="Arial" font-size="13" fill="#555555">Can hold a secret</text>
+<text x="380" y="435" font-family="Arial" font-size="15" fill="#000000">No</text>
+<text x="380" y="467" font-family="Arial" font-size="13" fill="#555555">Use it for</text>
+<text x="380" y="486" font-family="Arial" font-size="15" fill="#000000">Yes or no at checkout, and discounts</text>
+<text x="380" y="518" font-family="Arial" font-size="13" fill="#555555">Shopify plan needed</text>
+<text x="380" y="537" font-family="Arial" font-size="15" fill="#000000">Custom app: Plus only. App Store app: any</text>
+</g>
+<g id="worker">
+<rect x="732" y="146" width="342" height="423" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="732" y="146" width="342" height="42" fill="#f22468" stroke="#000000" stroke-width="1"/>
+<text x="746" y="173" font-family="Arial" font-size="18" fill="#000000">Your server (Cloudflare Worker)</text>
+<text x="746" y="212" font-family="Arial" font-size="13" fill="#555555">What it is</text>
+<text x="746" y="231" font-family="Arial" font-size="15" fill="#000000">The gate between Shopify and your data</text>
+<text x="746" y="263" font-family="Arial" font-size="13" fill="#555555">Runs on</text>
+<text x="746" y="282" font-family="Arial" font-size="15" fill="#000000">Cloudflare, on each request or event</text>
+<text x="746" y="314" font-family="Arial" font-size="13" fill="#555555">Written in</text>
+<text x="746" y="333" font-family="Arial" font-size="15" fill="#000000">TypeScript, Python or Rust</text>
+<text x="746" y="365" font-family="Arial" font-size="13" fill="#555555">Can call other systems</text>
+<text x="746" y="384" font-family="Arial" font-size="15" fill="#000000">Yes</text>
+<text x="746" y="416" font-family="Arial" font-size="13" fill="#555555">Can hold a secret</text>
+<text x="746" y="435" font-family="Arial" font-size="15" fill="#000000">Yes</text>
+<text x="746" y="467" font-family="Arial" font-size="13" fill="#555555">Use it for</text>
+<text x="746" y="486" font-family="Arial" font-size="15" fill="#000000">Signatures, tokens, queues, GraphQL</text>
+<text x="746" y="518" font-family="Arial" font-size="13" fill="#555555">Shopify plan needed</text>
+<text x="746" y="537" font-family="Arial" font-size="15" fill="#000000">Any</text>
+</g>
+<g id="xano-function">
+<rect x="1098" y="146" width="342" height="423" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<rect x="1098" y="146" width="342" height="42" fill="#f22468" stroke="#000000" stroke-width="1"/>
+<text x="1112" y="173" font-family="Arial" font-size="18" fill="#000000">Xano function</text>
+<text x="1112" y="212" font-family="Arial" font-size="13" fill="#555555">What it is</text>
+<text x="1112" y="231" font-family="Arial" font-size="15" fill="#000000">A list of steps next to your database</text>
+<text x="1112" y="263" font-family="Arial" font-size="13" fill="#555555">Runs on</text>
+<text x="1112" y="282" font-family="Arial" font-size="15" fill="#000000">Xano’s server</text>
+<text x="1112" y="314" font-family="Arial" font-size="13" fill="#555555">Written in</text>
+<text x="1112" y="333" font-family="Arial" font-size="15" fill="#000000">Visual steps or XanoScript</text>
+<text x="1112" y="365" font-family="Arial" font-size="13" fill="#555555">Can call other systems</text>
+<text x="1112" y="384" font-family="Arial" font-size="15" fill="#000000">Yes</text>
+<text x="1112" y="416" font-family="Arial" font-size="13" fill="#555555">Can hold a secret</text>
+<text x="1112" y="435" font-family="Arial" font-size="15" fill="#000000">Yes</text>
+<text x="1112" y="467" font-family="Arial" font-size="13" fill="#555555">Use it for</text>
+<text x="1112" y="486" font-family="Arial" font-size="15" fill="#000000">Consent, state and record rules</text>
+<text x="1112" y="518" font-family="Arial" font-size="13" fill="#555555">Shopify plan needed</text>
+<text x="1112" y="537" font-family="Arial" font-size="15" fill="#000000">Any</text>
+</g>
+<g id="enterprise-hypothetical">
+<rect x="0" y="589" width="1440" height="108" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="14" y="619" font-family="Arial" font-size="18" fill="#000000">Hypothetical: the same split at enterprise scale</text>
+<text x="14" y="645" font-family="Arial" font-size="15" fill="#000000">Global ERP, POS registers, and warehouse or factory scanners all pass through your server before they reach Shopify or Xano.</text>
+<text x="14" y="677" font-family="Arial" font-size="15" fill="#000000">In Rust: Tower layers run the checks in order.</text>
+<rect x="732" y="661" width="140" height="22" fill="#ffffff" stroke="#f22468" stroke-width="1"/>
+<text x="759.8" y="677" font-family="Arial" font-size="13" fill="#000000">Device identity</text>
+<path d="M875 670.5H896V666L905 672L896 678V673.5H875Z" fill="#f22468"/>
+<rect x="908" y="661" width="140" height="22" fill="#ffffff" stroke="#f22468" stroke-width="1"/>
+<text x="951.0" y="677" font-family="Arial" font-size="13" fill="#000000">Rate limit</text>
+<path d="M1051 670.5H1072V666L1081 672L1072 678V673.5H1051Z" fill="#f22468"/>
+<rect x="1084" y="661" width="140" height="22" fill="#ffffff" stroke="#f22468" stroke-width="1"/>
+<text x="1121.9" y="677" font-family="Arial" font-size="13" fill="#000000">Permission</text>
+<path d="M1227 670.5H1248V666L1257 672L1248 678V673.5H1227Z" fill="#f22468"/>
+<rect x="1260" y="661" width="140" height="22" fill="#ffffff" stroke="#f22468" stroke-width="1"/>
+<text x="1300.5" y="677" font-family="Arial" font-size="13" fill="#000000">Your code</text>
+</g>
+<g id="h2">
+<rect x="0" y="727" width="1440" height="1" fill="#000000"/>
+<text x="0" y="757" font-family="Arial" font-size="22" fill="#000000">2  The event path: save the work, reply 200 OK, then process</text>
+</g>
+<g id="step-1">
+<rect x="0" y="777" width="342" height="112" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="807" font-family="Arial" font-size="18" fill="#000000">1  Shopify sends an event</text>
+<text x="14" y="835" font-family="Arial" font-size="15" fill="#000000">For example, an order is paid. Shopify waits 5</text>
+<text x="14" y="855" font-family="Arial" font-size="15" fill="#000000">seconds at most.</text>
+</g>
+<g id="step-2">
+<rect x="366" y="777" width="342" height="112" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="380" y="807" font-family="Arial" font-size="18" fill="#000000">2  Worker checks the signature</text>
+<text x="380" y="835" font-family="Arial" font-size="15" fill="#000000">A wrong signature is refused. Nothing is saved.</text>
+</g>
+<g id="step-3">
+<rect x="732" y="777" width="342" height="112" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="746" y="807" font-family="Arial" font-size="18" fill="#000000">3  Event bus saves the work</text>
+<text x="746" y="835" font-family="Arial" font-size="15" fill="#000000">A queue holds the event, so a slow step can’t</text>
+<text x="746" y="855" font-family="Arial" font-size="15" fill="#000000">lose it.</text>
+</g>
+<g id="step-4">
+<rect x="1098" y="777" width="342" height="112" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="1112" y="807" font-family="Arial" font-size="18" fill="#000000">4  Worker replies 200 OK</text>
+<text x="1112" y="835" font-family="Arial" font-size="15" fill="#000000">It means “received”. It doesn’t mean “finished”.</text>
+</g>
+<g id="step-5">
+<rect x="0" y="933" width="342" height="112" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="14" y="963" font-family="Arial" font-size="18" fill="#000000">5  Xano function checks</text>
+<text x="14" y="991" font-family="Arial" font-size="15" fill="#000000">Is there consent? Is the state active? If not,</text>
+<text x="14" y="1011" font-family="Arial" font-size="15" fill="#000000">stop here.</text>
+</g>
+<g id="step-6">
+<rect x="366" y="933" width="342" height="112" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="380" y="963" font-family="Arial" font-size="18" fill="#000000">6  Worker calls GraphQL</text>
+<text x="380" y="991" font-family="Arial" font-size="15" fill="#000000">It holds the Admin token and slows down</text>
+<text x="380" y="1011" font-family="Arial" font-size="15" fill="#000000">before the limit.</text>
+</g>
+<g id="step-7">
+<rect x="732" y="933" width="342" height="112" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="746" y="963" font-family="Arial" font-size="18" fill="#000000">7  Shopify saves the result</text>
+<text x="746" y="991" font-family="Arial" font-size="15" fill="#000000">The answer is stored in a metafield on</text>
+<text x="746" y="1011" font-family="Arial" font-size="15" fill="#000000">the customer.</text>
+</g>
+<g id="step-8">
+<rect x="1098" y="933" width="342" height="112" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="1112" y="963" font-family="Arial" font-size="18" fill="#000000">8  Shopify Function reads it</text>
+<text x="1112" y="991" font-family="Arial" font-size="15" fill="#000000">At checkout it allows or refuses, without</text>
+<text x="1112" y="1011" font-family="Arial" font-size="15" fill="#000000">calling out.</text>
+</g>
+<g id="arrows">
+<path d="M343 831.5H356V827.0L365 833.0L356 839.0V834.5H343Z" fill="#f22468"/>
+<path d="M709 831.5H722V827.0L731 833.0L722 839.0V834.5H709Z" fill="#f22468"/>
+<path d="M1075 831.5H1088V827.0L1097 833.0L1088 839.0V834.5H1075Z" fill="#f22468"/>
+<path d="M343 987.5H356V983.0L365 989.0L356 995.0V990.5H343Z" fill="#f22468"/>
+<path d="M709 987.5H722V983.0L731 989.0L722 995.0V990.5H709Z" fill="#f22468"/>
+<path d="M1075 987.5H1088V983.0L1097 989.0L1088 995.0V990.5H1075Z" fill="#f22468"/>
+<path d="M901.5 890H904.5V906.5H172.5V923H177.0L171.0 932L165.0 923H169.5V903.5H901.5Z" fill="#f22468"/>
+</g>
+<g id="path-key">
+<rect x="1040" y="745" width="14" height="14" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="1062" y="757" font-family="Arial" font-size="14" fill="#000000">Your server side</text>
+<rect x="1210" y="745" width="14" height="14" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="1232" y="757" font-family="Arial" font-size="14" fill="#000000">Shopify</text>
+</g>
+<g id="h3">
+<rect x="0" y="1075" width="1440" height="1" fill="#000000"/>
+<text x="0" y="1105" font-family="Arial" font-size="22" fill="#000000">3  GraphQL is split too</text>
+</g>
+<g id="storefront-api">
+<rect x="0" y="1123" width="464" height="122" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="14" y="1153" font-family="Arial" font-size="18" fill="#000000">Storefront API</text>
+<text x="14" y="1179" font-family="Arial" font-size="15" fill="#000000">Products, prices and carts. A public token is made for</text>
+<text x="14" y="1199" font-family="Arial" font-size="15" fill="#000000">the browser.</text>
+<text x="14" y="1229" font-family="Arial" font-size="14" fill="#555555">Called from: browser JS or your server</text>
+</g>
+<g id="admin-api">
+<rect x="488" y="1123" width="464" height="122" fill="#fdeaf0" stroke="#f22468" stroke-width="1"/>
+<text x="502" y="1153" font-family="Arial" font-size="18" fill="#000000">Admin API</text>
+<text x="502" y="1179" font-family="Arial" font-size="15" fill="#000000">Orders, customers and changes. Its token can never reach</text>
+<text x="502" y="1199" font-family="Arial" font-size="15" fill="#000000">the browser.</text>
+<text x="502" y="1229" font-family="Arial" font-size="14" fill="#555555">Called from: your server only</text>
+</g>
+<g id="function-input">
+<rect x="976" y="1123" width="464" height="122" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<text x="990" y="1153" font-family="Arial" font-size="18" fill="#000000">Function input query</text>
+<text x="990" y="1179" font-family="Arial" font-size="15" fill="#000000">You write the query, and Shopify runs it. 3,000 bytes at most.</text>
+<text x="990" y="1229" font-family="Arial" font-size="14" fill="#555555">Called from: Shopify, inside checkout</text>
+</g>
+<g id="h4">
+<rect x="0" y="1275" width="1440" height="1" fill="#000000"/>
+<text x="0" y="1305" font-family="Arial" font-size="22" fill="#000000">4  Where Liquid developers get stuck</text>
+</g>
+<g id="mistakes">
+<text x="0" y="1329" font-family="Arial" font-size="14" fill="#555555">The mistake</text>
+<text x="732" y="1329" font-family="Arial" font-size="14" fill="#555555">What to do instead</text>
+<rect x="0" y="1341" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1365" font-family="Arial" font-size="17" fill="#000000">Putting an Admin token in theme code</text>
+<path d="M660 1357.5H697V1353L706 1359L697 1365V1360.5H660Z" fill="#f22468"/>
+<text x="732" y="1365" font-family="Arial" font-size="17" fill="#000000">Anyone can read it. Keep it on the server.</text>
+<rect x="0" y="1377" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1401" font-family="Arial" font-size="17" fill="#000000">Calling an API from a Shopify Function</text>
+<path d="M660 1393.5H697V1389L706 1395L697 1401V1396.5H660Z" fill="#f22468"/>
+<text x="732" y="1401" font-family="Arial" font-size="17" fill="#000000">Store the answer in a metafield beforehand.</text>
+<rect x="0" y="1413" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1437" font-family="Arial" font-size="17" fill="#000000">Doing all the work before replying 200</text>
+<path d="M660 1429.5H697V1425L706 1431L697 1437V1432.5H660Z" fill="#f22468"/>
+<text x="732" y="1437" font-family="Arial" font-size="17" fill="#000000">Save it to a queue, then reply within 5 seconds.</text>
+<rect x="0" y="1449" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1473" font-family="Arial" font-size="17" fill="#000000">Treating 200 OK as “it worked”</text>
+<path d="M660 1465.5H697V1461L706 1467L697 1473V1468.5H660Z" fill="#f22468"/>
+<text x="732" y="1473" font-family="Arial" font-size="17" fill="#000000">Check the result, and record each step.</text>
+<rect x="0" y="1485" width="1440" height="1" fill="#cccccc"/>
+<text x="0" y="1509" font-family="Arial" font-size="17" fill="#000000">Hiding a button to enforce a rule</text>
+<path d="M660 1501.5H697V1497L706 1503L697 1509V1504.5H660Z" fill="#f22468"/>
+<text x="732" y="1509" font-family="Arial" font-size="17" fill="#000000">Hiding isn’t blocking. Check it on the server.</text>
+</g>
+<g id="sources">
+<text x="0" y="1549" font-family="Arial" font-size="13" fill="#555555">Sources: shopify.dev (Functions, webhooks) and docs.xano.com (functions), read 22 December 2026. Pink marks code that runs on a server you control.</text>
+</g>
+</svg>
