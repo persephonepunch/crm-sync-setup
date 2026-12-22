@@ -168,6 +168,23 @@ The record can start in a CSV file or a Webflow Collection. Beautiful Soup turns
 - **Fields you depend on get a strict type.** A bad ZIP code, price or barcode is refused, with a reason.
 - **New details go in a flexible part.** "Finish: Walnut" is kept without breaking the import. Review new names before you use them.
 
+### Rust words, and words that only sound like Rust
+
+| Word | Where it comes from | In plain terms |
+|---|---|---|
+| **Struct** | Rust | The form: a named set of fields, such as `Product` |
+| **Field** | Rust | One box on the form, such as `title` or `zip` |
+| **Slice** | Rust | A few items from a list, viewed without copying them, like one page of results |
+| **Trait** | Rust | What a type can do, such as "can be validated". It holds no data |
+| **Ownership** | Rust | Which part of the code is responsible for a value in memory. It isn't about who owns an order |
+| **`Deserialize`, `flatten`** | Serde, a Rust library | Reading JSON into a struct, and keeping fields the struct doesn't name |
+| **`extra`** | A field name chosen for this example | Leftover product details, such as "Finish: Walnut". Not related to `extras` below |
+| **Claims** | Sign-in tokens (JWT and OIDC) | Who someone is, and who says so |
+| **`extras`** | Xano | Facts added to a sign-in token, such as a store number. Never proof of permission |
+| **Entitlement** | Access control | What this person may do right now, checked in a live record |
+
+**Can or may?** A trait says what a type *can* do, and Rust checks it once, when the code is compiled. An entitlement says what a person *may* do, and it has to be checked each time.
+
 ## 4. Shopify Functions and Xano functions
 
 They share a name, but they do different jobs.
