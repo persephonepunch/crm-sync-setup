@@ -42,12 +42,21 @@ const rules = folders.flatMap((d) => [
 writeFileSync(path.join(dist, "_redirects"), rules.join("\n") + "\n");
 
 // GitHub Pages sends Access-Control-Allow-Origin: *, and other sites read these files.
+// no-transform on HTML stops Cloudflare adding its Web Analytics script, which would run
+// before a visitor has given consent.
+const html = "  Cache-Control: public, max-age=0, must-revalidate, no-transform";
 writeFileSync(
   path.join(dist, "_headers"),
   `/*
   Access-Control-Allow-Origin: *
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+/
+${html}
+/*.html
+${html}
+/book/*
+${html}
 `,
 );
 console.log(`dist: ${files.length} repo files, ${folders.length} folder pages`);
