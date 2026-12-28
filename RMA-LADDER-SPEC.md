@@ -20,9 +20,9 @@ tags:
 
 **Status: hypothetical.** This is a design for discussion, using the HyperX support knowledge base and its chatbot as the worked example. It does not describe a live system. Statements about the current HyperX estate are marked **Observed 2026-10-04** and were checked on that date; everything else is proposed.
 
-The companion diagram shows the same model visually: the four type structures, the mapping onto Xano and the Cloudflare Worker, the functions, and the ladder.
+The companion diagram shows the same model visually: the four type structures, the mapping onto Xano and the Cloudflare Worker, the functions, and the ladder. It shows what the chatbot does today and marks what is still planned; this spec describes the full design.
 
-![One knowledge base, four type structures, one backend: a support article as a Webflow Collection item, a Shopify metaobject, a Rust struct and a Jekyll page, mapped onto Xano and the Cloudflare Worker, with the Worker functions and the decision ladder](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg)
+![One knowledge base, four type structures, one backend: a support article as a Webflow Collection item, a Shopify metaobject, a Rust struct and a Markdown page served by a Worker, mapped onto Xano and the Cloudflare Worker, with the Worker functions and the decision ladder](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg)
 
 *[Open the diagram full size](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg).*
 
