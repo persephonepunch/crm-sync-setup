@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1600 2260">
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 1600 2886">
   <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
   <defs>
     <style>
@@ -589,9 +589,103 @@
     </g>
   </g>
   <text class="st16" transform="translate(40 2178)"><tspan x="0" y="0">Planned, not built: warranty window, serial match, repeat returns and a refund limit. The escalation record keeps the contact the customer gives, so it holds personal data.</tspan></text>
-  <rect x="40" y="2212" width="3" height="32"/>
-  <text class="st25" transform="translate(52 2225)"><tspan x="0" y="0">In bold: is_private. It is planned: no Worker query checks it yet. The flag is public on the search page, so the filter has to run before publishing</tspan></text>
-  <text class="st25" transform="translate(52 2243)"><tspan x="0" y="0">and in every Worker query, never in the browser. Tiers from &quot;The AI ladder&quot; (book 3.32). Checked against the Worker code on 2026-12-28.</tspan></text>
+  <g id="data-loading">
+    <text class="st33" transform="translate(40 2232)"><tspan x="0" y="0">Data loading: every event carries its consent state</tspan></text>
+    <text class="st23" transform="translate(40 2256)"><tspan x="0" y="0">An event is stamped with its state and time, checked against the key signals, then loaded with only the fields that are allowed.</tspan></text>
+    <g id="data-loading-steps">
+      <rect class="st44" x="40" y="2282" width="290" height="118"/>
+      <rect x="40" y="2282" width="290" height="3"/>
+    <text class="st35" transform="translate(56 2312)"><tspan x="0" y="0">1 · Event fires</tspan></text>
+    <text class="st39" transform="translate(56 2338)"><tspan x="0" y="0">A page view, sign-in, order</tspan></text>
+    <text class="st39" transform="translate(56 2356)"><tspan x="0" y="0">or consent choice</tspan></text>
+    <text class="st34" transform="translate(56 2384)"><tspan x="0" y="0">LIVE</tspan></text>
+      <path d="M333,2335l11,6-11,6Z"/>
+      <rect class="st44" x="347" y="2282" width="290" height="118"/>
+      <rect x="347" y="2282" width="290" height="3"/>
+    <text class="st35" transform="translate(363 2312)"><tspan x="0" y="0">2 · State is stamped</tspan></text>
+    <text class="st39" transform="translate(363 2338)"><tspan x="0" y="0">Granted, denied or unknown,</tspan></text>
+    <text class="st39" transform="translate(363 2356)"><tspan x="0" y="0">with an ISO 8601 time</tspan></text>
+    <text class="st34" transform="translate(363 2384)"><tspan x="0" y="0">LIVE</tspan></text>
+      <path d="M640,2335l11,6-11,6Z"/>
+      <rect class="st44" x="654" y="2282" width="290" height="118"/>
+      <rect x="654" y="2282" width="290" height="3"/>
+    <text class="st35" transform="translate(670 2312)"><tspan x="0" y="0">3 · Key signals</tspan></text>
+    <text class="st39" transform="translate(670 2338)"><tspan x="0" y="0">Google tags wait up to 0.5 seconds</tspan></text>
+    <text class="st39" transform="translate(670 2356)"><tspan x="0" y="0">for the choice, else denied stands</tspan></text>
+    <text class="st34" transform="translate(670 2384)"><tspan x="0" y="0">LIVE</tspan></text>
+      <path d="M947,2335l11,6-11,6Z"/>
+      <rect class="st44" x="961" y="2282" width="290" height="118"/>
+      <rect x="961" y="2282" width="290" height="3"/>
+    <text class="st35" transform="translate(977 2312)"><tspan x="0" y="0">4 · Typed message</tspan></text>
+    <text class="st39" transform="translate(977 2338)"><tspan x="0" y="0">Named fields only, each with a type.</tspan></text>
+    <text class="st39" transform="translate(977 2356)"><tspan x="0" y="0">JSON today</tspan></text>
+    <text class="st34" transform="translate(977 2384)"><tspan x="0" y="0">PLANNED  Protobuf</tspan></text>
+      <path d="M1254,2335l11,6-11,6Z"/>
+      <rect class="st44" x="1268" y="2282" width="292" height="118"/>
+      <rect x="1268" y="2282" width="292" height="3"/>
+    <text class="st35" transform="translate(1284 2312)"><tspan x="0" y="0">5 · Load and log</tspan></text>
+    <text class="st39" transform="translate(1284 2338)"><tspan x="0" y="0">Ads and analytics each need</tspan></text>
+    <text class="st39" transform="translate(1284 2356)"><tspan x="0" y="0">their own grant to load</tspan></text>
+    <text class="st34" transform="translate(1284 2384)"><tspan x="0" y="0">LIVE</tspan></text>
+    </g>
+    <g id="event-record">
+      <rect class="st53" x="40" y="2420" width="597" height="186"/>
+      <rect x="40" y="2420" width="3" height="186"/>
+    <text class="st19" transform="translate(56 2444)"><tspan x="0" y="0">EXAMPLE EVENT · ANALYTICS DENIED</tspan></text>
+    <text class="st30" transform="translate(56 2472)"><tspan x="0" y="0">event_type:</tspan></text>
+    <text class="st30" transform="translate(200 2472)"><tspan x="0" y="0">page_viewed</tspan></text>
+    <text class="st30" transform="translate(56 2494)"><tspan x="0" y="0">occurred_at:</tspan></text>
+    <text class="st30" transform="translate(200 2494)"><tspan x="0" y="0">2026-12-28T20:14:05Z</tspan></text>
+    <text class="st30" transform="translate(56 2516)"><tspan x="0" y="0">consent_state:</tspan></text>
+    <text class="st30" transform="translate(200 2516)"><tspan x="0" y="0">denied</tspan></text>
+    <text class="st30" transform="translate(56 2538)"><tspan x="0" y="0">browser ID:</tspan></text>
+    <text class="st30" transform="translate(200 2538)"><tspan x="0" y="0">not kept</tspan></text>
+    <text class="st30" transform="translate(56 2560)"><tspan x="0" y="0">session_id:</tspan></text>
+    <text class="st30" transform="translate(200 2560)"><tspan x="0" y="0">not kept</tspan></text>
+    <text class="st30" transform="translate(56 2582)"><tspan x="0" y="0">user_id:</tspan></text>
+    <text class="st30" transform="translate(200 2582)"><tspan x="0" y="0">not kept</tspan></text>
+    </g>
+    <g id="how-it-helps">
+    <text class="st21" transform="translate(670 2437)"><tspan x="0" y="0">Privacy</tspan></text>
+    <text class="st39" transform="translate(670 2456)"><tspan x="0" y="0">Without a grant, no browser, session or user ID is kept. A consent choice keeps the account it belongs to.</tspan></text>
+    <text class="st21" transform="translate(670 2484)"><tspan x="0" y="0">AI security</tspan></text>
+    <text class="st39" transform="translate(670 2503)"><tspan x="0" y="0">Card and bank numbers, emails and phone numbers are removed before the text reaches the AI or a log.</tspan></text>
+    <text class="st21" transform="translate(670 2531)"><tspan x="0" y="0">Key signals</tspan></text>
+    <text class="st39" transform="translate(670 2550)"><tspan x="0" y="0">analytics_storage, ad_storage, ad_user_data, ad_personalization. All four start as denied.</tspan></text>
+    <text class="st21" transform="translate(670 2578)"><tspan x="0" y="0">Protobuf, planned</tspan></text>
+    <text class="st39" transform="translate(670 2597)"><tspan x="0" y="0">The Worker would refuse any field the schema does not name. Protobuf alone does not encrypt or check consent.</tspan></text>
+    </g>
+    <g id="reinforcement-layer">
+      <text class="st35" transform="translate(40 2648)"><tspan x="0" y="0">The reinforcement layer: Xano Claims and Extras, read through /auth/me</tspan></text>
+      <rect class="st44" x="40" y="2666" width="366" height="116"/>
+      <rect x="40" y="2666" width="3" height="116"/>
+      <text class="st31" transform="translate(56 2692)"><tspan x="0" y="0">GET /auth/me</tspan></text>
+      <text class="st39" transform="translate(56 2716)"><tspan x="0" y="0">Returns the signed-in person’s own Claims,</tspan></text>
+      <text class="st39" transform="translate(56 2734)"><tspan x="0" y="0">Extras and permissions, and no one else’s.</tspan></text>
+      <text class="st39" transform="translate(56 2752)"><tspan x="0" y="0">A closed account is refused.</tspan></text>
+      <rect class="st44" x="422" y="2666" width="366" height="116"/>
+      <rect x="422" y="2666" width="3" height="116"/>
+      <text class="st31" transform="translate(438 2692)"><tspan x="0" y="0">Claims · who they are</tspan></text>
+      <text class="st39" transform="translate(438 2716)"><tspan x="0" y="0">Confirmed email and linked accounts.</tspan></text>
+      <text class="st39" transform="translate(438 2734)"><tspan x="0" y="0">Order lookups and returns need the</tspan></text>
+      <text class="st39" transform="translate(438 2752)"><tspan x="0" y="0">confirmed email.</tspan></text>
+      <rect class="st44" x="804" y="2666" width="366" height="116"/>
+      <rect x="804" y="2666" width="3" height="116"/>
+      <text class="st31" transform="translate(820 2692)"><tspan x="0" y="0">Extras · what is known</tspan></text>
+      <text class="st39" transform="translate(820 2716)"><tspan x="0" y="0">Segments, region and linked IDs.</tspan></text>
+      <text class="st39" transform="translate(820 2734)"><tspan x="0" y="0">They shape an answer. They never grant</tspan></text>
+      <text class="st39" transform="translate(820 2752)"><tspan x="0" y="0">access or stand in for consent.</tspan></text>
+      <rect class="st44" x="1186" y="2666" width="374" height="116"/>
+      <rect x="1186" y="2666" width="3" height="116"/>
+      <text class="st31" transform="translate(1202 2692)"><tspan x="0" y="0">The Worker still decides</tspan></text>
+      <text class="st39" transform="translate(1202 2716)"><tspan x="0" y="0">The page uses this only to hide buttons.</tspan></text>
+      <text class="st39" transform="translate(1202 2734)"><tspan x="0" y="0">Each request is checked again, and ads</tspan></text>
+      <text class="st39" transform="translate(1202 2752)"><tspan x="0" y="0">need the signed consent record.</tspan></text>
+    </g>
+  </g>
+  <rect x="40" y="2838" width="3" height="32"/>
+  <text class="st25" transform="translate(52 2851)"><tspan x="0" y="0">In bold: is_private. It is planned: no Worker query checks it yet. The flag is public on the search page, so the filter has to run before publishing</tspan></text>
+  <text class="st25" transform="translate(52 2869)"><tspan x="0" y="0">and in every Worker query, never in the browser. Tiers from &quot;The AI ladder&quot; (book 3.32). Checked against the Worker code on 2026-12-28.</tspan></text>
   <line class="st45" x1="40.1" y1="925.7" x2="1466.5" y2="925.7"/>
   <circle class="st46" cx="1360" cy="926" r="9"/>
 </svg>

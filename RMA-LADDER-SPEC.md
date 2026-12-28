@@ -20,7 +20,7 @@ tags:
 
 **Status: hypothetical.** This is a design for discussion, using the HyperX support knowledge base and its chatbot as the worked example. It does not describe a live system. Statements about the current HyperX estate are marked **Observed 2026-10-04** and were checked on that date; everything else is proposed.
 
-The companion diagram shows the same model visually: the four type structures, the mapping onto Xano and the Cloudflare Worker, the functions, and the ladder. It shows what the chatbot does today and marks what is still planned; this spec describes the full design.
+The companion diagram shows the same model visually: the four type structures, the mapping onto Xano and the Cloudflare Worker, the functions, the ladder, and how consent state travels with every event. It shows what the chatbot does today and marks what is still planned; this spec describes the full design.
 
 ![One knowledge base, four type structures, one backend: a support article as a Webflow Collection item, a Shopify metaobject, a Rust struct and a Markdown page served by a Worker, mapped onto Xano and the Cloudflare Worker, with the Worker functions and the decision ladder](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg)
 
@@ -110,6 +110,57 @@ ledger_entry:
   evidence_sha256: hex?     # build, firmware image or script hash, when there is one
   at: timestamp
 ```
+
+### 3.1 Data loading: consent state on every event
+
+Unlike the rest of this spec, this section describes CRM Sync as it runs today, except where it says **planned**.
+
+| Step | What happens | Status |
+|---|---|---|
+| 1. Event fires | A page view, sign-in, order or consent choice | Live |
+| 2. State is stamped | `granted`, `denied` or `unknown`, with an ISO 8601 time | Live |
+| 3. Key signals | Google tags wait up to 0.5 seconds for the choice; after that, denied stands | Live |
+| 4. Typed message | Named fields only, each with a type. JSON today | Protobuf is planned |
+| 5. Load and log | Ads and analytics each need their own grant to load | Live |
+
+The key signals are `analytics_storage`, `ad_storage`, `ad_user_data` and `ad_personalization`. All four start as denied. An event without a grant is not held and sent later: the log keeps it without a browser, session or user ID. A consent choice is the exception. It keeps the signed-in account, because a withdrawal has to be filed against the person who made it.
+
+**AI security.** Card and bank numbers, emails and phone numbers are removed before the text reaches the AI or a log.
+
+**What Protobuf would add (planned).** One shared schema gives every field a name, a number and a type. That helps privacy only if the Worker also refuses fields the schema does not name, because Protobuf can keep unknown fields. Protobuf does not encrypt data or check consent.
+
+```proto
+syntax = "proto3";
+import "google/protobuf/timestamp.proto";
+
+enum ConsentState {
+  CONSENT_STATE_UNSPECIFIED = 0;   // treated as denied
+  CONSENT_STATE_GRANTED = 1;
+  CONSENT_STATE_DENIED = 2;
+}
+
+message ConsentEvent {
+  string event_type = 1;
+  google.protobuf.Timestamp occurred_at = 2;   // ISO 8601 when written as JSON
+  ConsentState analytics_storage = 3;
+  ConsentState ad_storage = 4;
+  ConsentState ad_user_data = 5;
+  ConsentState ad_personalization = 6;
+  optional string session_id = 7;              // set only with an analytics grant
+}
+```
+
+### 3.2 The reinforcement layer: Claims, Extras and /auth/me
+
+Xano Claims and Extras back up the consent check. They do not replace it.
+
+| Part | Holds | What it is used for |
+|---|---|---|
+| Claims | Confirmed email, linked accounts | Order lookups and returns need the confirmed email |
+| Extras | Segments, region, linked IDs | Shapes an answer. Never grants access or stands in for consent |
+| `GET /auth/me` | The signed-in person's own Claims, Extras and permissions | Lets the page hide buttons. A closed account is refused |
+
+The Worker checks each request again, whatever the page shows. Ads need the signed consent record, not the consent flag in Claims.
 
 ## 4. Rules as data
 
