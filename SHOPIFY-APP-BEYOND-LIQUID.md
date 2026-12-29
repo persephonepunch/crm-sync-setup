@@ -221,6 +221,20 @@ Start with TypeScript. Move a check to Rust when getting it wrong costs more tha
 
 **Rust doesn't make a rule correct.** It catches wrong types and unsafe use of memory. A wrong limit written in Rust is still a wrong limit, so both need the same tests.
 
+### Docker and Kubernetes: gate the build
+
+Rust and TypeScript are languages. Docker and Kubernetes are infrastructure tools: Docker packs your code into an image, and Kubernetes runs it. By default, neither one asks whether the contents are safe or who approved them, so add a gate between them:
+
+1. **Bring in** packages from your own copy, pinned by digest (the exact fingerprint of a file).
+2. **Build** with no production secrets, and with access only to the addresses the build needs.
+3. **Check** the image with a scan, and compare its parts list with the last approved one.
+4. **Approve and sign** that exact image. The approver is a named person who didn't build it.
+5. **Run** only signed images. Kubernetes doesn't check signatures by default, so this has to be added.
+
+**Where Xano helps.** Xano records which packages each build used, holds the release until a person approves it, and keeps the proof. If a package turns out to be bad, it finds every release that used it. It doesn't scan images or run the cluster's checks.
+
+**Why it matters now.** In December 2026, researchers reported that packages uploaded to Ansible Galaxy, a public library, ran code on its servers while they were being imported. The steps to take are in [Docker and Kubernetes: gate the build](https://files.ysl150.com/runbooks/vuln-scan-red-team/#docker-and-kubernetes-gate-the-build).
+
 ## 5. The same path for devices
 
 A register, a scanner, a thermostat or a game sends events too. The path is the same: check who sent it, save it, check permission, then record it.
