@@ -205,6 +205,22 @@ They share a name, but they do different jobs.
 
 **Reply first, then work.** Shopify allows five seconds for the whole webhook request. Save the event to a queue, reply `200 OK`, then process it. A 200 means "received", not "finished".
 
+### When Rust, when TypeScript
+
+Start with TypeScript. Move a check to Rust when getting it wrong costs more than building it.
+
+| Use | When | Examples |
+|---|---|---|
+| **TypeScript** | It connects things, changes often, or the whole team needs to read it | Routes, webhooks, calls to Shopify and Xano, page features |
+| **Rust** | A wrong value costs money or exposes data, the input can't be trusted, or the work is heavy | Order limits, signature checks, reading uploaded files, large product feeds |
+| **Neither** | It's a rule or a record that people approve | Consent, permissions and prices, kept in Xano |
+
+**They work together.** TypeScript receives the request, Rust checks it, and Xano keeps the record. Leave one way in: if TypeScript can write to Xano without passing the Rust check, the check is optional.
+
+**What TypeScript doesn't check.** Its types are gone once the code runs, so data arriving from outside needs its own check. Rust can check that data as it reads it.
+
+**Rust doesn't make a rule correct.** It catches wrong types and unsafe use of memory. A wrong limit written in Rust is still a wrong limit, so both need the same tests.
+
 ## 5. The same path for devices
 
 A register, a scanner, a thermostat or a game sends events too. The path is the same: check who sent it, save it, check permission, then record it.
