@@ -119,6 +119,42 @@ the shopper's language.
 **What it costs:** a strict gate says "I don't know" more often. That is the correct trade in
 commerce, and it is also the input the next section depends on.
 
+### How the grader's threshold is set
+
+The threshold is the lowest score a passage can have and still be used. A person sets it by
+testing, and the grader only applies it.
+
+1. Write about 20 test questions. Make half answerable from the content and half not, and include near misses.
+2. Run only the search, and record the best score for each question.
+3. Set the threshold in the gap between the two groups. Go higher if a wrong answer is costly.
+4. Check it with new questions that weren't used to choose the number.
+
+If the two groups overlap, use two numbers: answer above the upper one, reword and search once
+more between them, and pass the question to a person below the lower one.
+
+A good score isn't proof. In a test on 2026-12-30, "What is the weather in Paris today?" scored
+0.43 against a threshold of 0.45, so it only just stopped. That is why the `NOT_IN_DOCS` check
+runs as well. Don't copy 0.45: each search model scores differently. Test again after a new
+model, a new language or a lot of new content.
+
+### Who approves the criteria and the threshold
+
+The content owner approves the acceptance criteria before any agent starts, and approves the
+threshold from the test results. The reviewer agent checks each draft against the criteria, and a
+named person approves the release. **Agents can't change the criteria or the threshold.** Otherwise
+an agent could pass its own work by lowering the bar.
+
+### Is there a web lookup?
+
+Ask-the-Docs has none. It answers from the articles and FAQs, or links the closest pages. The
+commerce chat can search one blog that the store chooses, as its last step before a person.
+Neither one searches the open web.
+
+The runbook [One Agent per Job](https://files.ysl150.com/runbooks/agent-roles/) has the full
+steps, the Xano fields, the Kubernetes YAML and a setup prompt. For the Rust side, see
+[Rust or TypeScript](https://files.ysl150.com/runbooks/rust-or-typescript/) and
+[Hyper, Tower and Tokio](https://files.ysl150.com/runbooks/keys-tls-gtin/hyper-tower-tokio/).
+
 ---
 
 ## 4. Human-in-the-loop escalation
