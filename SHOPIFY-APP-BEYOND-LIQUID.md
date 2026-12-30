@@ -29,6 +29,11 @@ keywords:
   - Beautiful Soup
   - Rust structs
   - Webflow Collection
+  - Shopify metaobject
+  - Jekyll
+  - Model View Controller
+  - YAML front matter
+  - Kubernetes manifest
   - GraphQL Admin API
   - OIDC
   - app entitlement
@@ -168,6 +173,47 @@ The record can start in a CSV file or a Webflow Collection. Beautiful Soup turns
 - **Fields you depend on get a strict type.** A bad ZIP code, price or barcode is refused, with a reason.
 - **New details go in a flexible part.** "Finish: Walnut" is kept without breaking the import. Review new names before you use them.
 
+### One article, four shapes: Webflow, Shopify, GitHub and Rust
+
+The same help article has a different shape in each system. One way to compare them is **Model, View, Controller (MVC)**: the model is the fields, the view is what people see, and the controller decides which one goes where.
+
+| System | Model: the fields | View: the template | Controller: who decides |
+|---|---|---|---|
+| **Webflow Collection** | Fields set in the Designer | The Collection page, designed on the canvas | Webflow. For anything more, a Worker |
+| **Shopify metaobject** | A definition, with a type for each field | A metaobject template, with sections in Liquid | Shopify, from the page address |
+| **GitHub Markdown** | YAML at the top of the `.md` file, called front matter | A Jekyll layout, also in Liquid | Jekyll, when the site is built |
+| **Rust struct** | The struct | None of its own. The Worker returns HTML or JSON | The Worker's routes |
+
+**Jekyll and Shopify themes share a template language.** Shopify wrote Liquid in Ruby, and Jekyll is a Ruby site builder that uses it too. Both are front-end templates: they shape what people see. Neither runs in the browser. Jekyll fills in the template when the site is built, and Shopify does it on its own servers. So the limits in [What Liquid can't do](#what-liquid-cant-do) apply to both.
+
+**Where a bad value is caught:** Shopify checks each field when it's saved, and Rust checks as it reads the data. Webflow checks when an editor saves or publishes. Markdown isn't checked unless your build does it.
+
+[Open the full diagram](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg) to see the same article in all four, field by field.
+
+### YAML: one format, three readers
+
+YAML is a plain way to write names and values. It only declares something. What happens next depends on who reads it.
+
+| Who reads it | Where it's written | What it declares | What it can't do |
+|---|---|---|---|
+| **A site builder**, such as Jekyll | At the top of a `.md` file | The title, category and tags of a page | Keep a page private once the file is in a public repo |
+| **Kubernetes** | A manifest, usually a `.yaml` file | How things should be, such as "run three copies". Kubernetes keeps working to match it | Tell you the image is safe. That needs the [build gate](#docker-and-kubernetes-gate-the-build) |
+| **An AI model** | At the top of a `.md` file, such as an agent's `SKILL.md` | What the file is about, and when to use it | Give permission, or enforce a rule |
+
+**For AI, front matter is context.** It works like an index card for a machine. In the Agent Skills format, the agent loads only the name and description at first, then opens the full file when a task matches.
+
+```yaml
+---
+name: returns-help
+description: Explains how to return an order. Use for questions about returns.
+---
+```
+
+- **A clear description helps the right file get found.** A vague one gets skipped, or used for the wrong question.
+- **Context isn't permission.** "Don't share private orders" in a file is a request to the model. The Worker still has to refuse.
+- **Review it like code.** Kubernetes acts on a manifest, and a model follows what it reads, so a person should approve changes to either one.
+- **Put quotes around codes.** Many YAML readers, including Ruby's, turn `NO` (Norway) into "false" and the ZIP code `01234` into `668`. Write `"NO"` and `"01234"`.
+
 ### Rust words, and words that only sound like Rust
 
 | Word | Where it comes from | In plain terms |
@@ -290,4 +336,6 @@ Installing an app isn't the same as giving it permission for everything. Three q
 - Shopify Shell: [Introducing Shell](https://www.shopify.com/news/introducing-shell) · [shell.app](https://shell.app/)
 - Shopify: [About Shopify Functions](https://shopify.dev/docs/apps/build/functions) · [Function limits](https://shopify.dev/docs/api/functions/latest) · [Webhook deliveries](https://shopify.dev/docs/apps/build/webhooks/verify-deliveries) · [Rate limits](https://shopify.dev/docs/apps/build/apis/graphql-admin/rate-limits)
 - Data types: [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/bs4/doc/) · [Serde](https://serde.rs/)
+- Templates: [Liquid](https://github.com/Shopify/liquid) · [Liquid in Jekyll](https://jekyllrb.com/docs/liquid/) · [Metaobject templates](https://shopify.dev/docs/storefronts/themes/architecture/templates/metaobject)
+- YAML: [Jekyll front matter](https://jekyllrb.com/docs/front-matter/) · [Kubernetes objects](https://kubernetes.io/docs/concepts/overview/working-with-objects/) · [Agent Skills format](https://agentskills.io/specification)
 - Xano: [Functions](https://docs.xano.com/the-function-stack/functions)
