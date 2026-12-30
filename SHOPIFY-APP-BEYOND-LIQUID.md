@@ -196,11 +196,17 @@ The same help article has a different shape in each system. One way to compare t
 
 YAML is a plain way to write names and values. It only declares something. What happens next depends on who reads it.
 
+[![Three YAML files side by side. Page details in a Markdown file go to Jekyll, which builds the web page. A Kubernetes manifest asking for three copies goes to Kubernetes, which keeps three running. An AI skill's name and description go to an AI model, which uses them to find the right file. None of the three can enforce privacy, image safety or permission](https://persephonepunch.github.io/crm-sync-setup/assets/yaml-three-readers.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/yaml-three-readers.svg)
+
+*Select the image for full size.*
+
 | Who reads it | Where it's written | What it declares | What it can't do |
 |---|---|---|---|
 | **A site builder**, such as Jekyll | At the top of a `.md` file | The title, category and tags of a page | Keep a page private once the file is in a public repo |
 | **Kubernetes** | A manifest, usually a `.yaml` file | How things should be, such as "run three copies". Kubernetes keeps working to match it | Tell you the image is safe. That needs the [build gate](#docker-and-kubernetes-gate-the-build) |
 | **An AI model** | At the top of a `.md` file, such as an agent's `SKILL.md` | What the file is about, and when to use it | Give permission, or enforce a rule |
+
+**Where Kubernetes YAML comes in:** at deployment, after the image is built, checked and approved. The manifest names the exact image to run and how many copies. You need it only if you run containers on Kubernetes. Cloudflare Workers use a Wrangler settings file instead.
 
 **For AI, front matter is context.** It works like an index card for a machine. In the Agent Skills format, the agent loads only the name and description at first, then opens the full file when a task matches.
 

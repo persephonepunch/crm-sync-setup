@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1210" height="674" viewBox="-5 -5 1210 674" role="img"><title>YAML: one format, three readers</title>
+<rect id="background" x="-5" y="-5" width="1210" height="674" fill="#ffffff"/>
+<text x="0" y="34" font-family="'Times New Roman', Times, serif" font-size="36" fill="#000000" text-anchor="start" xml:space="preserve">YAML: one format, three readers</text>
+<text x="0" y="66" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#4d4d4d" text-anchor="start" xml:space="preserve">The YAML only declares something. What happens next depends on who reads it.</text>
+<g id="page">
+<text x="0" y="112" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#000000" text-anchor="start" xml:space="preserve">A page</text>
+<text x="376" y="112" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4d4d4d" text-anchor="end" xml:space="preserve">returns.md</text>
+<rect x="0" y="126" width="376" height="170" fill="#f4f4f4" stroke="#000000" stroke-width="1.5"/>
+<text x="18" y="158" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">---</text>
+<text x="18" y="185" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">title: How to return an order</text>
+<text x="18" y="212" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">category: support</text>
+<text x="18" y="239" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">tags: [returns, orders]</text>
+<text x="18" y="266" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">---</text>
+<path d="M187.1 300H188.9V329H194.0L188.0 340L182.0 329H187.1Z" fill="#000000"/>
+<rect x="0" y="344" width="376" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="188.0" y="381" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#000000" text-anchor="middle" xml:space="preserve">Jekyll</text>
+<text x="188.0" y="408" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4d4d4d" text-anchor="middle" xml:space="preserve">A site builder</text>
+<path d="M187.1 432H188.9V461H194.0L188.0 472L182.0 461H187.1Z" fill="#000000"/>
+<rect x="0" y="476" width="376" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="188.0" y="512" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="middle" xml:space="preserve">Fills in the page template</text>
+<text x="188.0" y="538" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="middle" xml:space="preserve">when the site is built</text>
+<text x="188.0" y="592" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#f22468" text-anchor="middle" xml:space="preserve">Can&#x27;t keep a public file private</text>
+</g>
+<g id="manifest">
+<text x="412" y="112" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#000000" text-anchor="start" xml:space="preserve">A Kubernetes manifest</text>
+<text x="788" y="112" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4d4d4d" text-anchor="end" xml:space="preserve">deployment.yaml</text>
+<rect x="412" y="126" width="376" height="170" fill="#f4f4f4" stroke="#000000" stroke-width="1.5"/>
+<text x="430" y="158" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">kind: Deployment</text>
+<text x="430" y="185" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">spec:</text>
+<text x="430" y="212" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">  replicas: 3</text>
+<text x="430" y="239" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">  # and the approved image</text>
+<path d="M599.1 300H600.9V329H606.0L600.0 340L594.0 329H599.1Z" fill="#000000"/>
+<rect x="412" y="344" width="376" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="600.0" y="381" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#000000" text-anchor="middle" xml:space="preserve">Kubernetes</text>
+<text x="600.0" y="408" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4d4d4d" text-anchor="middle" xml:space="preserve">Runs the containers</text>
+<path d="M599.1 432H600.9V461H606.0L600.0 472L594.0 461H599.1Z" fill="#000000"/>
+<rect x="412" y="476" width="376" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="600.0" y="512" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="middle" xml:space="preserve">Keeps three copies running,</text>
+<text x="600.0" y="538" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="middle" xml:space="preserve">and replaces one that fails</text>
+<text x="600.0" y="592" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#f22468" text-anchor="middle" xml:space="preserve">Can&#x27;t tell if the image is safe</text>
+</g>
+<g id="skill">
+<text x="824" y="112" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#000000" text-anchor="start" xml:space="preserve">An AI skill</text>
+<text x="1200" y="112" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4d4d4d" text-anchor="end" xml:space="preserve">SKILL.md</text>
+<rect x="824" y="126" width="376" height="170" fill="#f4f4f4" stroke="#000000" stroke-width="1.5"/>
+<text x="842" y="158" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">---</text>
+<text x="842" y="185" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">name: returns-help</text>
+<text x="842" y="212" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">description: Explains returns.</text>
+<text x="842" y="239" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">  Use for return questions.</text>
+<text x="842" y="266" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000000" text-anchor="start" xml:space="preserve">---</text>
+<path d="M1011.1 300H1012.9V329H1018.0L1012.0 340L1006.0 329H1011.1Z" fill="#000000"/>
+<rect x="824" y="344" width="376" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1012.0" y="381" font-family="Arial, Helvetica, sans-serif" font-size="22" fill="#000000" text-anchor="middle" xml:space="preserve">AI model</text>
+<text x="1012.0" y="408" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#4d4d4d" text-anchor="middle" xml:space="preserve">Reads it as context</text>
+<path d="M1011.1 432H1012.9V461H1018.0L1012.0 472L1006.0 461H1011.1Z" fill="#000000"/>
+<rect x="824" y="476" width="376" height="84" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
+<text x="1012.0" y="512" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="middle" xml:space="preserve">Finds the right file, then</text>
+<text x="1012.0" y="538" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="middle" xml:space="preserve">opens it when a task matches</text>
+<text x="1012.0" y="592" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#f22468" text-anchor="middle" xml:space="preserve">Can&#x27;t give permission</text>
+</g>
+<text x="0" y="644" font-family="Arial, Helvetica, sans-serif" font-size="18" fill="#000000" text-anchor="start" xml:space="preserve">So the check comes from something else: a private repo, a build gate, and a Worker that refuses.</text>
+</svg>
