@@ -212,6 +212,21 @@ openssl s_client -connect www.example.com:443 -servername www.example.com -tls1_
 
 More: [What is post-quantum?](https://persephonepunch.github.io/crm-sync-setup/what-is-post-quantum.html)
 
+### What TLS covers when you work in a shell
+
+The test above checks one connection to one website. It doesn't mean your shell or your computer is protected. Each program you run makes its own connections.
+
+| What you do in the shell | What protects it |
+|---|---|
+| Open an `https://` address with `curl` | TLS, with the version agreed each time |
+| `git push` to an `https://` address | TLS |
+| `git push` to a `git@github.com` address, or `ssh` | SSH, which is separate encryption and not TLS |
+| Open an `http://` address | Nothing. It can be read along the way |
+| Files, saved keys and command history | Not TLS. Disk encryption protects them when the computer is off, and your login when it's locked |
+| Run a bad script or package | Not TLS. It can deliver harmful code safely to your door |
+
+**The last row matters most.** In November 2026 a fake job interview got a 1Password developer to run malicious code on a personal computer. The attacker went on to steal a GitHub token. TLS doesn't stop that. Don't run code from strangers, keep keys out of plain files, and use tokens that expire quickly and can do very little.
+
 ### Apps without a browser: games, chatbots and registers
 
 TLS protects the connection, not the web page, so any app can use it. The difference is that a browser checks the certificate and warns the user. In an app, the developer has to get that right.
@@ -268,4 +283,5 @@ AI has no path to the systems that run your business, directly or through the ga
 - IETF, [RFC 9147](https://www.rfc-editor.org/rfc/rfc9147) (DTLS 1.3) and [RFC 9001](https://www.rfc-editor.org/rfc/rfc9001) (TLS in QUIC): encryption for UDP traffic
 - OWASP, [Mobile app network security](https://mas.owasp.org/MASVS/08-MASVS-NETWORK/): how apps switch off safe defaults by accident
 - PCI Security Standards Council, [Goodbye to SSL and early TLS](https://blog.pcisecuritystandards.org/are-you-ready-for-30-june-2018-sayin-goodbye-to-ssl-early-tls): why card systems had to leave old TLS
+- 1Password, [root cause report](https://1password.com/blog/security-incident-root-cause-remediation-nov-2026): how a fake interview led to a stolen GitHub token
 - OWASP, [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): how text an AI reads can change what it does, and why to limit its access
