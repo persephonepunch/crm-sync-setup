@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 1210 610" role="img" aria-labelledby="gt gd"><title id="gt">Xano as a gate in front of an on-prem VM</title><desc id="gd">Requests reach Cloudflare and then Xano, which checks them and lists approved jobs. The on-prem VM calls out to collect them. AI has no path in.</desc><rect x="-5" y="-5" width="1210" height="610" fill="#fff"/><g id="title">
+<text x="20" y="42" font-family="Times New Roman, Times, serif" font-size="32" fill="#000" text-anchor="start">Xano as a gate in front of an on-prem VM</text>
+<text x="20" y="70" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="start">Callers stop at the gate. The VM calls out to collect approved jobs, so nothing connects in.</text>
+</g>
+<g id="zones">
+<rect x="20" y="100" width="330" height="380" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="34" y="126" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000" text-anchor="start">Outside</text>
+<rect x="400" y="100" width="400" height="380" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="414" y="126" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000" text-anchor="start">The gate: Xano on Kubernetes</text>
+<rect x="850" y="100" width="330" height="380" fill="none" stroke="#000" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="864" y="126" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000" text-anchor="start">Inside: on-prem</text>
+</g>
+<g id="outside">
+<rect x="40" y="150" width="290" height="56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="185.0" y="183.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">Apps, partners and staff</text>
+<rect x="40" y="270" width="290" height="56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="185.0" y="303.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">Cloudflare</text>
+<path d="M184 206V258H179L185 270L191 258H186V206Z" fill="#000"/>
+<rect x="40" y="400" width="290" height="56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="185.0" y="433.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">AI: data model and made-up data</text>
+</g>
+<g id="gate">
+<rect x="420" y="150" width="360" height="176" fill="#fff" stroke="#f22468" stroke-width="1.5"/>
+<text x="600.0" y="199.0" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000" text-anchor="middle">Xano checks every request</text>
+<text x="600.0" y="221.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">1. Who is asking?</text>
+<text x="600.0" y="243.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">2. What may they do?</text>
+<text x="600.0" y="265.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">3. Is the data the right shape?</text>
+<text x="600.0" y="287.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">Then it records the decision</text>
+<rect x="420" y="400" width="360" height="56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="600.0" y="433.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">List of approved jobs</text>
+<path d="M599 326V388H594L600 400L606 388H601V326Z" fill="#f22468"/>
+<text x="616" y="368" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">Approved</text>
+</g>
+<g id="inside">
+<rect x="870" y="400" width="290" height="56" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1015.0" y="433.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">On-prem VM</text>
+<rect x="870" y="150" width="290" height="100" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="1015.0" y="183.0" font-family="Arial, Helvetica, sans-serif" font-size="17" fill="#000" text-anchor="middle">Firewall</text>
+<text x="1015.0" y="205.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">Refuses every connection</text>
+<text x="1015.0" y="227.0" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="middle">from outside and the gate</text>
+</g>
+<g id="arrows">
+<path d="M330 297H408V292L420 298L408 304V299H330Z" fill="#000"/>
+<text x="375" y="284" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Tunnel</text>
+<path d="M870 427H792V422L780 428L792 434V429H870Z" fill="#000"/>
+</g>
+<g id="labels">
+<text x="870" y="350" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">The VM calls out, collects a job</text>
+<text x="870" y="372" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">and sends back the result</text>
+</g>
+<g id="no-ai-path">
+<path d="M330 427H372" stroke="#f22468" stroke-width="2"/><path d="M372 415V439" stroke="#f22468" stroke-width="3"/>
+</g>
+<g id="key">
+<path d="M20 519H48V514L60 520L48 526V521H20Z" fill="#000"/>
+<text x="72" y="525" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="start">Who calls whom</text>
+<path d="M230 519H258V514L270 520L258 526V521H230Z" fill="#f22468"/>
+<text x="282" y="525" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="start">Passed the checks</text>
+<path d="M470 520H502" stroke="#f22468" stroke-width="2"/><path d="M502 509V531" stroke="#f22468" stroke-width="3"/>
+<text x="516" y="525" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="start">No path: AI never reaches the gate’s jobs or the VM</text>
+<text x="20" y="570" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="start">Separate logins, keys, administrators and physical hosts on each side.</text>
+</g></svg>
