@@ -25,6 +25,8 @@ keywords:
   - AI agent penetration testing
   - mutual TLS
   - security tools as attack surface
+  - defensive AI
+  - predictable security
   - business infrastructure security
   - Xano on-premises
   - Xano Kubernetes
@@ -92,6 +94,22 @@ Security tools hold the widest access in the company, so attackers go after them
 | **The gate itself** | Whoever changes its rules owns everything behind it | Two people approve each rule change, and the log is kept somewhere the gate can't edit |
 
 For each tool, ask: **if this were stolen today, what could it open, and how fast could we switch it off?** If nobody knows, start there.
+
+## Layer predictable security with defensive AI
+
+**Predictable security** gives the same answer to the same request every time. You can test it and prove it, but an attacker can also learn it and stay just inside the limits. **Defensive AI** notices what fixed rules miss, but it can be wrong or tricked. Use both, and let the fixed rules decide.
+
+| | Predictable security | Defensive AI |
+|---|---|---|
+| **Job** | Allows or refuses each request | Watches for unusual patterns and explains them |
+| **Example** | "This login may read orders, 60 times a minute" | "This login read orders at 59 a minute all night, which it has never done" |
+| **Good at** | Being tested, audited and explained | Slow, spread-out or new kinds of attack |
+| **Weak at** | Anything nobody wrote a rule for | Certainty. It raises false alarms and can be misled |
+| **May do** | Make the decision | Alert a person, slow a request down or pause an agent. Never allow, unlock or change a rule |
+
+**The AI can only make things tighter, never looser.** If it's tricked or stops working, the fixed rules still stand. Limit how much it can pause at once, so a false alarm can't stop the business.
+
+Defensive AI runs in its own sandbox under the same permission layers. It reads a copy of the gate's records with secrets and personal data removed. If the gate runs on site, its records stay on site, and fixed alerts and people do the watching.
 
 ## Where to start
 
