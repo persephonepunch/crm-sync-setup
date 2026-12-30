@@ -27,6 +27,10 @@ keywords:
   - security tools as attack surface
   - defensive AI
   - predictable security
+  - DMARC SPF DKIM
+  - WAF and DDoS rules
+  - IIS RBAC
+  - read-only data mirror
   - business infrastructure security
   - Xano on-premises
   - Xano Kubernetes
@@ -111,13 +115,59 @@ For each tool, ask: **if this were stolen today, what could it open, and how fas
 
 Defensive AI runs in its own sandbox under the same permission layers. It reads a copy of the gate's records with secrets and personal data removed. If the gate runs on site, its records stay on site, and fixed alerts and people do the watching.
 
+## Add secure layers above and below business as usual
+
+Attackers study predictable security until they know its limits, so one wall in the middle isn't enough. Leave the daily work where it is, and put layers on both sides of it.
+
+[![Three bands. Above, checked before it gets in: DNS with DDoS and WAF rules, email with SPF, DKIM and DMARC, the gate, and the agent sandbox. Business as usual, not treated as a security layer: people, the store and website, the ERP and warehouse on the VM, and IIS logins. Below, protected even if the middle fails: a read-only data mirror, encrypted and signed rules, records kept elsewhere, and tested backups. Defensive AI watches copies of the records from above and below, and has no path to the middle.](assets/secure-layers-above-below.svg)](assets/secure-layers-above-below.svg)
+
+### Above: check what comes in
+
+| Layer | What to do | Test |
+|---|---|---|
+| **DNS, DDoS and WAF** | Send every web address through Cloudflare's proxy, then turn on the firewall (WAF) and flood (DDoS) rules. A record set to "DNS only" skips both and shows the server's real address | Look up each web address. None should return your own server's address |
+| **Email** | Add three DNS records next to the mail (MX) records. **SPF** lists who may send for you, **DKIM** signs each message, and **DMARC** tells other mail servers to reject fakes. MX records only say where mail is delivered | Send a fake message from an outside server. It must be rejected or go to spam |
+
+**What the terms mean**
+
+- **DDoS** (distributed denial of service) is an attack that floods a site with traffic from many machines at once, so real customers can't get in. [DDoS protection](https://www.cloudflare.com/products/ddos/) absorbs the flood on Cloudflare's network, before it reaches your server.
+- **WAF** (web application firewall) reads each web request and blocks the ones that match a known attack or break your rules, such as code typed into a search box. See [Cloudflare's WAF](https://developers.cloudflare.com/waf/).
+
+DDoS protection is about how much traffic arrives. A WAF is about what each request contains. You need both.
+
+Move DMARC to "reject" in steps: watch the reports first, then quarantine, then reject. That way your own newsletters and invoices don't get blocked. For a domain that never sends email, reject everything from the start.
+
+Mail records can't go through the proxy, so don't run email on the same server as the systems you're protecting.
+
+### Below: protect what it stands on
+
+| Layer | What to do | Test |
+|---|---|---|
+| **Data mirror** | Keep a read-only copy of the VM's data layer in Kubernetes. The VM sends changes out, one way, with only approved fields. Apps read the copy, and each screen shows how old it is | Try to write to the mirror. It must be refused, and the VM must not change |
+| **Rules** | Send rules and permissions only over TLS, and encrypt them where they're stored. Sign each approved version, so the gate refuses one that was altered | Change one character in a stored rule. The gate must refuse to load it |
+
+TLS protects a rule only while it travels. Encryption in storage and the signature protect it the rest of the time.
+
+A mirror isn't a backup. If a record is deleted by mistake, the mirror deletes it too. Keep separate backups, and practise restoring one.
+
+### In the middle: an IIS login is not a security layer
+
+IIS is the web server on many Windows VMs. Its role-based access (RBAC) allows or refuses a user account or group. Often that's just **a password linked to a person**.
+
+- It can't tell whether the person, a thief or an agent is using the account.
+- It gives the same answer all day, even if the account suddenly downloads everything.
+- Anyone who leaves the company, or shares a password, can leave the door open.
+
+Keep the roles, because they still limit what staff see. Just don't count them as protection. The gate checks each request again, whatever IIS says.
+
 ## Where to start
 
 1. **List what matters.** Write down the systems that would stop the business: ERP, orders, payments, customer records.
 2. **List every way in.** Include logins, open ports, plugins, partner access, AI tools and the security tools themselves.
-3. **Put a gate in front, then close the rest.** Follow the four rules below.
-4. **Put AI in a sandbox.** Give it the data model, made-up data and the permission layers above.
-5. **Test it.** A rule you haven't tested is a guess.
+3. **Fix DNS and email first.** They usually need no change to daily work.
+4. **Put a gate in front, then close the rest.** Follow the four rules below.
+5. **Put AI in a sandbox.** Give it the data model, made-up data and the permission layers above.
+6. **Test it.** A rule you haven't tested is a guess.
 
 ## Worked example: Xano in front of an on-prem VM
 
@@ -225,5 +275,7 @@ If data must stay on site, check the outside path too. Anything a caller sends o
 
 - Xano, [Xano for Enterprise](https://docs.xano.com/enterprise/xano-for-enterprise): on-premise and own-cloud options
 - Kubernetes, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): default behaviour and the network plugin requirement
+- Cloudflare, [Proxy status](https://developers.cloudflare.com/dns/proxy-status/) and [email records](https://developers.cloudflare.com/dns/manage-dns-records/how-to/email-records/): what the proxy protects, and how SPF, DKIM and DMARC stop spoofing
+- Microsoft, [IIS authorization](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authorization/): allow and deny rules for accounts and groups
 - OWASP, [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): how text an AI reads can change what it does, and why to limit its access
 - Cloudflare, [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/): outbound-only connections
