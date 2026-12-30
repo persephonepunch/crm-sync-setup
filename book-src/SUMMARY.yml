@@ -64,6 +64,7 @@ chapters:
       - WHAT-IS-POST-QUANTUM.md   # 2026-12-14 · What Is Post-Quantum? Layered TLS and Key Rotation in PIM Sync and CRM Sync
       - VANILLA-JS-CSP-SECURITY.md   # 2026-12-19 · CSP Security with a Vanilla JS Stack: Web, Games, Unity, TV, DeX and Native Apps
       - AI-GRADE-SECURITY-BUSINESS-INFRASTRUCTURE.md   # 2026-12-30 · How Do I Add AI-Grade Security to My Business Infrastructure?
+      - XANO-GATE-ON-PREM-VM.md   # 2026-12-30 · Xano as a Gate in Front of an On-Prem VM
   - category: Specs
     docs:
       - ARCHITECTURE.md   # 2026-05-26 · CRM Sync — Why This Architecture Is Safer
