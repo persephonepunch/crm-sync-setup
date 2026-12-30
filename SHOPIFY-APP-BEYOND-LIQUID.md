@@ -33,6 +33,8 @@ keywords:
   - Jekyll
   - Model View Controller
   - YAML front matter
+  - Progressive disclosure
+  - SKILL.md
   - Kubernetes manifest
   - GraphQL Admin API
   - OIDC
@@ -208,7 +210,7 @@ YAML is a plain way to write names and values. It only declares something. What 
 
 **Where Kubernetes YAML comes in:** at deployment, after the image is built, checked and approved. The manifest names the exact image to run and how many copies. You need it only if you run containers on Kubernetes. Cloudflare Workers use a Wrangler settings file instead.
 
-**For AI, front matter is context.** It works like an index card for a machine. In the Agent Skills format, the agent loads only the name and description at first, then opens the full file when a task matches.
+**For AI, front matter is context.** It works like an index card for a machine: the agent reads the card first, and opens the file only when it needs to.
 
 ```yaml
 ---
@@ -216,6 +218,23 @@ name: returns-help
 description: Explains how to return an order. Use for questions about returns.
 ---
 ```
+
+**This is progressive disclosure.** An agent has limited room for context, so a skill is loaded in three stages:
+
+| Stage | What loads | When | Keep it |
+|---|---|---|---|
+| **1. The card** | `name` and `description` | At the start, for every skill | About 100 tokens |
+| **2. The instructions** | The rest of `SKILL.md` | When a task matches the description | Under 5,000 tokens |
+| **3. The details** | Scripts, reference files and templates | Only when a step needs them | One topic in each file |
+
+```text
+returns-help/
+  SKILL.md                    # stages 1 and 2
+  references/refund-rules.md  # stage 3
+  scripts/check-order.py      # stage 3
+```
+
+**Not loaded doesn't mean private.** The agent can open any file in the folder, so never keep a key or customer data there.
 
 - **A clear description helps the right file get found.** A vague one gets skipped, or used for the wrong question.
 - **Context isn't permission.** "Don't share private orders" in a file is a request to the model. The Worker still has to refuse.
