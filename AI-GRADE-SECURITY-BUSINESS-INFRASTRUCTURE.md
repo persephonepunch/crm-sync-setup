@@ -30,6 +30,8 @@ keywords:
   - DMARC SPF DKIM
   - WAF and DDoS rules
   - IIS RBAC
+  - Entra ID tenant restrictions
+  - email authentication
   - read-only data mirror
   - business infrastructure security
   - Xano on-premises
@@ -160,6 +162,22 @@ IIS is the web server on many Windows VMs. Its role-based access (RBAC) allows o
 
 Keep the roles, because they still limit what staff see. Just don't count them as protection. The gate checks each request again, whatever IIS says.
 
+### Email protection compared with Entra ID and IIS
+
+Email protection is called **email authentication**, or anti-spoofing. Microsoft's sign-in tools ask the same questions under different names.
+
+| Question | Email | Entra ID | IIS |
+|---|---|---|---|
+| Who owns this name? | DNS records on your domain | **Verified custom domain**, proved with a DNS record | None of its own. It relies on Windows or Entra accounts |
+| Is it really from who it claims? | **DMARC alignment:** the "From" name must match a domain that passed SPF or DKIM | **Issuer and tenant validation** of the sign-in token | **Extended Protection**, which helps stop a Windows login being relayed |
+| Who is let in? | DMARC policy: none, quarantine or reject | **Conditional Access** for sign-ins. **Tenant restrictions** for outside accounts used on your network or devices | **IP Address and Domain Restrictions** |
+
+One doesn't cover for another:
+
+- **A verified domain in Entra ID doesn't stop fake email.** DMARC does that.
+- **DMARC doesn't protect sign-in.** It never sees a login.
+- **An email address in a sign-in token isn't proof of who someone is.** Match on the tenant ID and user ID, which don't change.
+
 ## Where to start
 
 1. **List what matters.** Write down the systems that would stop the business: ERP, orders, payments, customer records.
@@ -277,5 +295,7 @@ If data must stay on site, check the outside path too. Anything a caller sends o
 - Kubernetes, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): default behaviour and the network plugin requirement
 - Cloudflare, [Proxy status](https://developers.cloudflare.com/dns/proxy-status/) and [email records](https://developers.cloudflare.com/dns/manage-dns-records/how-to/email-records/): what the proxy protects, and how SPF, DKIM and DMARC stop spoofing
 - Microsoft, [IIS authorization](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authorization/): allow and deny rules for accounts and groups
+- Microsoft, [verify a custom domain](https://learn.microsoft.com/en-us/entra/fundamentals/add-custom-domain), [validate token claims](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation), [tenant restrictions](https://learn.microsoft.com/en-us/entra/external-id/tenant-restrictions-v2) and [Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview)
+- Microsoft, [Extended Protection](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authentication/windowsauthentication/extendedprotection/), [IP and domain restrictions](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/ipsecurity/) and [DMARC](https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure)
 - OWASP, [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): how text an AI reads can change what it does, and why to limit its access
 - Cloudflare, [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/): outbound-only connections
