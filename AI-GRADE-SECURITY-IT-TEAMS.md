@@ -25,6 +25,9 @@ keywords:
   - TLS 1.2 vs TLS 1.3
   - post-quantum planning
   - ML-KEM
+  - TLS for games
+  - chatbot TLS
+  - point of sale security
   - security tools as attack surface
   - defensive AI
   - predictable security
@@ -209,6 +212,27 @@ openssl s_client -connect www.example.com:443 -servername www.example.com -tls1_
 
 More: [What is post-quantum?](https://persephonepunch.github.io/crm-sync-setup/what-is-post-quantum.html)
 
+### Apps without a browser: games, chatbots and registers
+
+TLS protects the connection, not the web page, so any app can use it. The difference is that a browser checks the certificate and warns the user. In an app, the developer has to get that right.
+
+| | Game | Chatbot | Point of sale register |
+|---|---|---|---|
+| **Usual connections** | `https` for logins and purchases, `wss` for live play | `https` or `wss` from the customer to your server | `https` from the register to the store system and the payment company |
+| **Often missed** | Fast play often uses UDP, which ordinary TLS doesn't cover. Use DTLS or QUIC | The next trips: your server to the AI company, and to your database | Printers, cash drawers and older devices on the store network, which may send data unencrypted |
+| **What TLS doesn't protect** | A player changing a score or price before it's sent. Check it on the server | The text itself. The AI company reads it, and a hidden instruction can still trick the bot | Card data inside the register. The card reader should encrypt it first, so the register never sees the card number |
+| **Post-quantum** | Depends on the game engine's network library | Check each trip separately | Older register systems may not support TLS 1.3. Ask the vendor for a date |
+
+**For all three:**
+
+- **Never turn off certificate checks,** even for testing. The data would still be encrypted, but possibly to an attacker.
+- **Keep secret keys on the server.** Anyone can open an app and look inside.
+- **Check every price, score and refund at the gate,** not in the app.
+
+**For registers:** put them on their own network, away from guest Wi-Fi. If they take sales offline, encrypt the stored sales until they're sent. Card payments also fall under the card industry's rules (PCI DSS), so confirm your setup with your payment provider. Keep AI off the register, and give it made-up sales to work with.
+
+**Test it.** Point a test copy of the app at a server with a bad certificate. It must refuse to connect.
+
 ## Example: Xano in front of an on-prem VM
 
 Say an ERP or warehouse system runs on a virtual machine (VM) in your building. Xano can sit in front of it as the gate, under four rules:
@@ -241,4 +265,7 @@ AI has no path to the systems that run your business, directly or through the ga
 - NIST, [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final): the ML-KEM standard
 - Cloudflare, [post-quantum cryptography](https://developers.cloudflare.com/ssl/post-quantum-cryptography/): needs TLS 1.3 and support at both ends
 - Microsoft, [TLS versions in Windows](https://learn.microsoft.com/en-us/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-): TLS 1.3 starts with Windows Server 2022
+- IETF, [RFC 9147](https://www.rfc-editor.org/rfc/rfc9147) (DTLS 1.3) and [RFC 9001](https://www.rfc-editor.org/rfc/rfc9001) (TLS in QUIC): encryption for UDP traffic
+- OWASP, [Mobile app network security](https://mas.owasp.org/MASVS/08-MASVS-NETWORK/): how apps switch off safe defaults by accident
+- PCI Security Standards Council, [Goodbye to SSL and early TLS](https://blog.pcisecuritystandards.org/are-you-ready-for-30-june-2018-sayin-goodbye-to-ssl-early-tls): why card systems had to leave old TLS
 - OWASP, [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): how text an AI reads can change what it does, and why to limit its access
