@@ -20,6 +20,11 @@ tags:
 keywords:
   - AI-grade security
   - AI security for business
+  - AI agent sandbox
+  - agent permission layers
+  - AI agent penetration testing
+  - mutual TLS
+  - security tools as attack surface
   - business infrastructure security
   - Xano on-premises
   - Xano Kubernetes
@@ -39,12 +44,61 @@ keywords:
 
 "AI-grade" isn't an official standard or a certificate. Here it means security that still holds when the caller is software that can try thousands of requests and sound convincing while it does.
 
+## The challenge: security built for people
+
+A lot of business security was designed for one server, one database and a human attacker. The data stayed inside one build, and a tester checked it at human speed. AI agents change each of those.
+
+| Built for | What changes with agents | Add |
+|---|---|---|
+| **One VM.** The wall around the server is the protection | Work crosses many services, so there is no single wall | A check at every step, not only at the edge |
+| **One database.** The data never leaves the build | Data travels between Shopify, Webflow, Cloudflare, Xano and AI services | TLS on every connection, with a certificate on both sides (mutual TLS) between your own systems |
+| **People signing in.** One login, one session | An agent acts on its own, many times a minute, and can be tricked by text it reads | Its own identity, a sandbox and permission layers |
+| **Penetration tests by people, on a schedule** | Agents try many small steps, day and night, and their tools change between tests | Agent tests that run on every release, plus the human test |
+
+TLS is needed, but it isn't enough. It keeps data private while it travels and proves which system you reached. It doesn't decide what an agent may do. The permission layers do that.
+
+### Permission layers for an autonomous agent
+
+An agent has to pass every layer. If one fails, the next still holds.
+
+| Layer | What it allows |
+|---|---|
+| **1. Sandbox** | A closed workspace with made-up data. No internet access except a short approved list |
+| **2. Identity** | The agent's own login, tied to a named person. Never a shared or administrator login |
+| **3. Scope** | Only the tasks on its list, for minutes rather than months |
+| **4. Limits** | A cap on requests, time and cost |
+| **5. Approval** | The agent proposes. A person approves anything that changes a real system |
+| **6. Record and stop** | Every action is logged outside the sandbox, and one switch ends its access |
+
+### Test it like an agent would
+
+- Hide an instruction in a document the agent reads. It must not act on it.
+- Ask for a task that isn't on its list. It must be refused.
+- Send requests faster than its limit. They must be blocked.
+- Try to reach a website that isn't approved, from inside the sandbox. It must fail.
+- Use the stop switch. Its next request must be refused.
+
+## Your security will be used against you
+
+Security tools hold the widest access in the company, so attackers go after them. Treat each one as another way in.
+
+| What you added to stay safe | How it's used against you | Guard |
+|---|---|---|
+| **Single sign-on** | One stolen session opens every app | Phishing-resistant sign-in, short sessions, and a new check before sensitive actions |
+| **Vault or password manager** | One place holds every key | Short-lived keys, each limited to one system |
+| **Scanners and update tools** | They run with high access, and a poisoned update arrives looking trusted | Pin versions, check signatures and test the update away from live systems |
+| **Logs and alerts** | Logs can hold passwords. An AI that reads them can follow an instruction an attacker planted | Remove secrets before saving. Treat log text as data, never as instructions |
+| **Lockouts and blocking rules** | An attacker triggers them on purpose, to lock out your staff or customers | Slow requests down first, and keep a tested emergency login |
+| **The gate itself** | Whoever changes its rules owns everything behind it | Two people approve each rule change, and the log is kept somewhere the gate can't edit |
+
+For each tool, ask: **if this were stolen today, what could it open, and how fast could we switch it off?** If nobody knows, start there.
+
 ## Where to start
 
 1. **List what matters.** Write down the systems that would stop the business: ERP, orders, payments, customer records.
-2. **List every way in.** Include logins, open ports, plugins, partner access and AI tools.
+2. **List every way in.** Include logins, open ports, plugins, partner access, AI tools and the security tools themselves.
 3. **Put a gate in front, then close the rest.** Follow the four rules below.
-4. **Decide what AI may see.** Start with the data model and made-up data.
+4. **Put AI in a sandbox.** Give it the data model, made-up data and the permission layers above.
 5. **Test it.** A rule you haven't tested is a guess.
 
 ## Worked example: Xano in front of an on-prem VM
@@ -119,13 +173,13 @@ Run them again after any change to the firewall, the cluster or Xano's rules.
 
 AI has no path to the VM, directly or through the gate. It can help with the data model and with made-up test data. It never gets on-prem logins, logs or exports.
 
-In practice, no AI tool or agent gets a credential that can create a job. A named person approves any change to the gate's rules.
+In practice, no AI tool or agent gets a credential that can create a job. Two named people approve any change to the gate's rules.
 
 ## What the gate doesn't fix
 
 - **An unpatched VM.** It still needs updates and backups.
 - **A stolen administrator login inside the company.** Someone already inside doesn't pass through the gate.
-- **A mistake in Xano's rules.** The gate enforces what you wrote, even if it's wrong. Have a second person review changes.
+- **A mistake in Xano's rules.** The gate enforces what you wrote, even if it's wrong. That's why two people approve each change.
 - **Downtime.** If the gate stops, new requests stop too. The VM keeps running, but the work waits.
 
 The gate is also one more system to patch and watch.
@@ -153,4 +207,5 @@ If data must stay on site, check the outside path too. Anything a caller sends o
 
 - Xano, [Xano for Enterprise](https://docs.xano.com/enterprise/xano-for-enterprise): on-premise and own-cloud options
 - Kubernetes, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): default behaviour and the network plugin requirement
+- OWASP, [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): how text an AI reads can change what it does, and why to limit its access
 - Cloudflare, [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/): outbound-only connections
