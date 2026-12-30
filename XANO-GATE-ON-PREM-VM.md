@@ -34,7 +34,7 @@ keywords:
 
 A **VM** (virtual machine) is a server that runs as software on a shared physical machine. Many companies keep an ERP, a warehouse system or a database on one.
 
-[![Three zones, left to right. Outside: apps, partners and staff send a request to Cloudflare. The gate: Xano on Kubernetes checks who is asking, what they may do and the shape of the request, then writes an approved job to a list. Inside: the on-prem VM calls out, collects the approved job and returns the result. A direct request from outside to the VM is refused by the firewall, and AI has no path to the VM.](assets/xano-gate-on-prem-vm.svg)](assets/xano-gate-on-prem-vm.svg)
+[![Three zones, left to right. Outside: apps, partners and staff send a request to Cloudflare. The gate: Xano on Kubernetes checks who is asking, what they may do and the shape of the request, then writes an approved job to a list. Inside: the on-prem VM calls out, collects the approved job and returns the result. A direct request from outside to the VM is refused by the firewall, and AI has no path to the VM.](https://persephonepunch.github.io/crm-sync-setup/assets/xano-gate-on-prem-vm.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/xano-gate-on-prem-vm.svg)
 
 ## How a request travels
 

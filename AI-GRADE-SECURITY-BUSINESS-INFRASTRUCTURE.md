@@ -23,6 +23,9 @@ keywords:
   - agent permission layers
   - AI agent penetration testing
   - mutual TLS
+  - TLS 1.2 vs TLS 1.3
+  - post-quantum planning
+  - ML-KEM
   - security tools as attack surface
   - defensive AI
   - predictable security
@@ -113,7 +116,7 @@ Defensive AI runs in its own sandbox under the same permission layers. It reads 
 
 Attackers study predictable security until they know its limits, so one wall in the middle isn't enough. Leave the daily work where it is, and put layers on both sides of it.
 
-[![Three bands. Above, checked before it gets in: DNS with DDoS and WAF rules, email with SPF, DKIM and DMARC, the gate, and the agent sandbox. Business as usual, not treated as a security layer: people, the store and website, the ERP and warehouse on the VM, and IIS logins. Below, protected even if the middle fails: a read-only data mirror, encrypted and signed rules, records kept elsewhere, and tested backups. Defensive AI watches copies of the records from above and below, and has no path to the middle.](assets/secure-layers-above-below.svg)](assets/secure-layers-above-below.svg)
+[![Three bands. Above, checked before it gets in: DNS with DDoS and WAF rules, email with SPF, DKIM and DMARC, the gate, and the agent sandbox. Business as usual, not treated as a security layer: people, the store and website, the ERP and warehouse on the VM, and IIS logins. Below, protected even if the middle fails: a read-only data mirror, encrypted and signed rules, records kept elsewhere, and tested backups. Defensive AI watches copies of the records from above and below, and has no path to the middle.](https://persephonepunch.github.io/crm-sync-setup/assets/secure-layers-above-below.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/secure-layers-above-below.svg)
 
 ### Above: check what comes in
 
@@ -170,6 +173,44 @@ One doesn't cover for another:
 - **DMARC doesn't protect sign-in.** It never sees a login.
 - **An email address in a sign-in token isn't proof of who someone is.** Match on the tenant ID and user ID, which don't change.
 
+## What TLS is, and why the version matters
+
+**TLS** (Transport Layer Security) is the encryption behind the "https" in a web address. It does three things while data travels between two systems: it keeps the data private, shows if anyone changed it, and proves which system you reached. It doesn't protect data once it's stored, and it doesn't decide who may do what.
+
+| | TLS 1.2 (2008) | TLS 1.3 (2018) |
+|---|---|---|
+| **Old, weak options** | Still allowed, so each server must turn them off | Removed |
+| **If a server's key is stolen later** | Recorded traffic can be opened if the server used the older RSA key exchange | Full connections use fresh keys, so the stolen key doesn't open them |
+| **Setting up a connection** | Two round trips, and the server's certificate is visible to anyone watching | One round trip, and the certificate is encrypted |
+| **Post-quantum encryption** | **Never.** The standards body has said it won't be added | **Yes,** with the newer key exchange turned on |
+
+### Why it matters for post-quantum planning
+
+A large enough quantum computer could break the way most connections agree their keys today. Nobody has one yet. But someone can **record your traffic now and decrypt it later**, so data that must stay private for years is already at risk.
+
+The fix is a new key exchange called **ML-KEM**, normally run together with today's method. It works only in TLS 1.3. Every system still on TLS 1.2 has to move to 1.3 before it can be protected.
+
+**TLS 1.3 alone isn't post-quantum.** Both ends must also support the new key exchange. Look for the name `X25519MLKEM768`.
+
+### Plan it in this order
+
+1. **List every connection and its TLS version.** Include the links between your own systems, not only the public website.
+2. **Start with data that must stay secret longest,** such as customer records, contracts and health or payment data.
+3. **Move to TLS 1.3, then turn off TLS 1.2.** Check older partners and devices first, because some may stop connecting.
+4. **Turn on the post-quantum key exchange,** and ask each vendor when theirs will be ready.
+
+On Windows, TLS 1.3 needs **Windows Server 2022 or later**. An IIS site on an older server can't get there by changing a setting. Put it behind the gate now, and plan the server upgrade.
+
+**Test it.** With OpenSSL 3.5 or later, run this against your own site:
+
+```bash
+openssl s_client -connect www.example.com:443 -servername www.example.com -tls1_3 </dev/null 2>/dev/null | grep -E "Protocol|group"
+```
+
+`TLSv1.3` and `X25519MLKEM768` mean that connection is protected. This checks only the public side. The link from Cloudflare to your own server is a separate connection, so test that too.
+
+More: [What is post-quantum?](https://persephonepunch.github.io/crm-sync-setup/what-is-post-quantum.html)
+
 ## Where to start
 
 1. **List what matters.** Write down the systems that would stop the business: ERP, orders, payments, customer records.
@@ -206,4 +247,8 @@ AI has no path to the systems that run your business, directly or through the ga
 - Microsoft, [IIS authorization](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authorization/): allow and deny rules for accounts and groups
 - Microsoft, [verify a custom domain](https://learn.microsoft.com/en-us/entra/fundamentals/add-custom-domain), [validate token claims](https://learn.microsoft.com/en-us/entra/identity-platform/claims-validation), [tenant restrictions](https://learn.microsoft.com/en-us/entra/external-id/tenant-restrictions-v2) and [Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview)
 - Microsoft, [Extended Protection](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/authentication/windowsauthentication/extendedprotection/), [IP and domain restrictions](https://learn.microsoft.com/en-us/iis/configuration/system.webserver/security/ipsecurity/) and [DMARC](https://learn.microsoft.com/en-us/defender-office-365/email-authentication-dmarc-configure)
+- IETF, [RFC 9851](https://www.rfc-editor.org/rfc/rfc9851): TLS 1.2 is frozen, and post-quantum encryption will not be added to it. [RFC 8446](https://www.rfc-editor.org/rfc/rfc8446): what TLS 1.3 changed
+- NIST, [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final): the ML-KEM standard
+- Cloudflare, [post-quantum cryptography](https://developers.cloudflare.com/ssl/post-quantum-cryptography/): needs TLS 1.3 and support at both ends
+- Microsoft, [TLS versions in Windows](https://learn.microsoft.com/en-us/windows/win32/secauthn/protocols-in-tls-ssl--schannel-ssp-): TLS 1.3 starts with Windows Server 2022
 - OWASP, [Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/): how text an AI reads can change what it does, and why to limit its access
