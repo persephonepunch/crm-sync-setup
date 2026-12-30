@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:i="http://ns.adobe.com/AdobeIllustrator/10.0/" version="1.1" width="1610" height="1010" viewBox="-5 -5 1610 1010">
+  <!-- Generator: Adobe Illustrator 31.0.0, SVG Export Plug-In . SVG Version: 2.1.5 Build 84)  -->
+  <defs>
+    <style>
+      .st0, .st1, .st2 {
+        fill: none;
+      }
+
+      .st3 {
+        font-size: 36px;
+      }
+
+      .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12, .st13, .st14, .st15, .st16, .st17, .st18, .st19, .st20, .st21, .st22, .st23, .st24, .st25, .st26, .st27, .st28, .st29, .st30, .st31, .st32, .st33, .st34, .st35, .st36, .st37, .st38, .st39, .st40 {
+        isolation: isolate;
+      }
+
+      .st3, .st33 {
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: 300;
+      }
+
+      .st4 {
+        font-size: 15px;
+      }
+
+      .st4, .st7, .st35, .st38 {
+        font-family: Arial, Helvetica, sans-serif;
+        font-weight: 500;
+      }
+
+      .st5, .st6, .st41, .st11, .st16, .st18, .st23, .st25, .st27, .st39 {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .st5, .st8, .st16, .st31 {
+        font-size: 13px;
+      }
+
+      .st6 {
+        font-size: 16px;
+      }
+
+      .st6, .st12, .st14, .st16, .st17, .st19, .st20, .st23, .st25, .st27, .st32, .st36 {
+        fill: #4d4d4d;
+      }
+
+      .st7, .st23 {
+        font-size: 14px;
+      }
+
+      .st8, .st9, .st10, .st21, .st22, .st24, .st26, .st31, .st40 {
+        font-weight: 700;
+      }
+
+      .st8, .st10, .st21, .st26 {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .st9, .st13, .st19, .st34 {
+        font-size: 11px;
+      }
+
+      .st9, .st22, .st24, .st31, .st40 {
+        font-family: 'Roboto Mono', Menlo, Consolas, 'Courier New', monospace;
+      }
+
+      .st42 {
+        fill-opacity: .1;
+      }
+
+      .st43 {
+        fill-opacity: 0;
+      }
+
+      .st1 {
+        stroke-width: 1.5px;
+      }
+
+      .st1, .st44, .st45, .st46 {
+        stroke: #000;
+      }
+
+      .st10, .st35 {
+        font-size: 18px;
+      }
+
+      .st11, .st13 {
+        fill: #6b6b6b;
+      }
+
+      .st11, .st18, .st20, .st21, .st24, .st27, .st28, .st30, .st36 {
+        font-size: 12px;
+      }
+
+      .st12, .st13, .st47, .st48, .st17, .st49, .st19, .st20, .st29, .st30, .st32, .st34, .st36 {
+        font-family: 'Roboto Mono', Menlo, Consolas, 'Courier New', monospace;
+      }
+
+      .st12, .st48, .st50 {
+        letter-spacing: .1em;
+      }
+
+      .st12, .st32, .st37, .st40 {
+        font-size: 10.5px;
+      }
+
+      .st14, .st17, .st22, .st25, .st26, .st29, .st39 {
+        font-size: 12.5px;
+      }
+
+      .st47 {
+        letter-spacing: .1em;
+      }
+
+      .st50, .st51 {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .st44, .st45, .st52, .st46 {
+        fill: #fff;
+      }
+
+      .st19 {
+        letter-spacing: .1em;
+      }
+
+      .st45 {
+        stroke-miterlimit: 10;
+      }
+
+      .st2 {
+        stroke: #d9d9d9;
+      }
+
+      .st53 {
+        fill: #f2f2f2;
+      }
+
+      .st46 {
+        stroke-width: 2px;
+      }
+
+      .st32, .st40 {
+        letter-spacing: .1em;
+      }
+
+      .st33 {
+        font-size: 24px;
+      }
+
+      .st36 {
+        letter-spacing: .3em;
+      }
+
+      .st38 {
+        font-size: 20px;
+      }
+    </style>
+  </defs>
+  <rect x="-5" y="-5" width="1610" height="1010" fill="#ffffff"/>
+  <rect class="st52" width="1600" height="2260"/>
+  <text class="st36" transform="translate(40 58)"><tspan x="0" y="0">TYPE STRUCTURES · PERMISSIONS · CRM SYNC KNOWLEDGE BASE</tspan></text>
+  <text class="st3" transform="translate(40 100)"><tspan x="0" y="0">One article, four type structures</tspan></text>
+  <text class="st6" transform="translate(40 130)"><tspan x="0" y="0">A support article (FAQ, category, tags and PDF) as each system types it, served to the search page and the chatbot. Values are examples.</tspan></text>
+  <g>
+    <rect class="st44" x="40" y="160" width="350" height="640"/>
+    <rect class="st53" x="40" y="160" width="350" height="64"/>
+    <rect x="40" y="160" width="350" height="3"/>
+    <text class="st38" transform="translate(60 192)"><tspan x="0" y="0">Webflow Collection</tspan></text>
+    <text class="st19" transform="translate(60 212)"><tspan x="0" y="0">SCHEMA IN THE DESIGNER</tspan></text>
+    <rect class="st53" x="56" y="238" width="318" height="300"/>
+    <rect x="56" y="238" width="3" height="300"/>
+    <g>
+      <text class="st17" transform="translate(72 262)"><tspan x="0" y="0">Collection · KB Articles</tspan></text>
+      <text class="st29" transform="translate(72 288)"><tspan x="0" y="0">Question      Plain text *</tspan></text>
+      <text class="st29" transform="translate(72 310)"><tspan x="0" y="0">Slug          Plain text *</tspan></text>
+      <text class="st29" transform="translate(72 332)"><tspan x="0" y="0">Answer        Rich text</tspan></text>
+      <text class="st29" transform="translate(72 354)"><tspan x="0" y="0">Category      Reference</tspan></text>
+      <text class="st14" transform="translate(72 372)"><tspan class="st49" x="0" y="0">              </tspan><tspan class="st51">→</tspan><tspan class="st49" xml:space="preserve"> Categories</tspan></text>
+      <text class="st29" transform="translate(72 394)"><tspan x="0" y="0">Tags          Multi-reference</tspan></text>
+      <text class="st14" transform="translate(72 412)"><tspan class="st49" x="0" y="0">              </tspan><tspan class="st51">→</tspan><tspan class="st49" xml:space="preserve"> Tags</tspan></text>
+      <text class="st29" transform="translate(72 434)"><tspan x="0" y="0">PDF           File</tspan></text>
+      <text class="st29" transform="translate(72 456)"><tspan x="0" y="0">Escalation    Option</tspan></text>
+      <text class="st17" transform="translate(72 474)"><tspan x="0" y="0">              none · tier 1–3</tspan></text>
+      <text class="st22" transform="translate(72 496)"><tspan x="0" y="0">Private       Switch</tspan></text>
+      <text class="st13" transform="translate(72 524)"><tspan x="0" y="0">* required</tspan></text>
+    </g>
+    <g>
+      <text class="st12" transform="translate(60 570)"><tspan x="0" y="0">SHAPE CHECKED</tspan></text>
+      <text class="st5" transform="translate(60 590)"><tspan x="0" y="0">When an editor saves or publishes</tspan></text>
+      <line class="st2" x1="60" y1="608" x2="370" y2="608"/>
+      <text class="st12" transform="translate(60 630)"><tspan x="0" y="0">MISSING VALUE</tspan></text>
+      <text class="st5" transform="translate(60 650)"><tspan x="0" y="0">Required fields block publish;</tspan></text>
+      <text class="st5" transform="translate(60 668)"><tspan x="0" y="0">the rest render empty</tspan></text>
+      <line class="st2" x1="60" y1="686" x2="370" y2="686"/>
+      <text class="st12" transform="translate(60 708)"><tspan x="0" y="0">REFERENCES</tspan></text>
+      <text class="st5" transform="translate(60 728)"><tspan x="0" y="0">Picked from existing items</tspan></text>
+      <line class="st2" x1="60" y1="746" x2="370" y2="746"/>
+      <text class="st12" transform="translate(60 768)"><tspan x="0" y="0">PRIVATE ARTICLE</tspan></text>
+      <text class="st8" transform="translate(60 788)"><tspan x="0" y="0">Published unless every list filters it</tspan></text>
+    </g>
+  </g>
+  <g>
+    <rect class="st44" x="430" y="160" width="350" height="640"/>
+    <rect class="st53" x="430" y="160" width="350" height="64"/>
+    <rect x="430" y="160" width="350" height="3"/>
+    <text class="st38" transform="translate(450 192)"><tspan x="0" y="0">Shopify metaobject</tspan></text>
+    <text class="st19" transform="translate(450 212)"><tspan x="0" y="0">SCHEMA IN A DEFINITION</tspan></text>
+    <rect class="st53" x="446" y="238" width="318" height="300"/>
+    <rect x="446" y="238" width="3" height="300"/>
+    <g>
+      <text class="st29" transform="translate(462 262)"><tspan x="0" y="0">type: kb_article</tspan></text>
+      <text class="st29" transform="translate(462 282)"><tspan x="0" y="0">access.storefront: PUBLIC_READ</tspan></text>
+      <text class="st29" transform="translate(462 302)"><tspan x="0" y="0">fields:</tspan></text>
+      <text class="st29" transform="translate(462 322)"><tspan x="0" y="0">  question: single_line_text…*</tspan></text>
+      <text class="st29" transform="translate(462 342)"><tspan x="0" y="0">  answer: rich_text_field</tspan></text>
+      <text class="st29" transform="translate(462 362)"><tspan x="0" y="0">  category: metaobject_reference</tspan></text>
+      <text class="st29" transform="translate(462 382)"><tspan x="0" y="0">  tags:</tspan></text>
+      <text class="st17" transform="translate(462 400)"><tspan x="0" y="0">    list.metaobject_reference</tspan></text>
+      <text class="st29" transform="translate(462 420)"><tspan x="0" y="0">  pdf: file_reference</tspan></text>
+      <text class="st29" transform="translate(462 440)"><tspan x="0" y="0">  escalation: single_line_text…</tspan></text>
+      <text class="st17" transform="translate(462 458)"><tspan x="0" y="0">    choices: [none, tier1, tier2, tier3]</tspan></text>
+      <text class="st22" transform="translate(462 478)"><tspan x="0" y="0">  is_private: boolean</tspan></text>
+      <text class="st13" transform="translate(462 524)"><tspan x="0" y="0">* required: true   … _field</tspan></text>
+    </g>
+    <g>
+      <text class="st12" transform="translate(450 570)"><tspan x="0" y="0">SHAPE CHECKED</tspan></text>
+      <text class="st5" transform="translate(450 590)"><tspan x="0" y="0">On every Admin API or admin write</tspan></text>
+      <line class="st2" x1="450" y1="608" x2="760" y2="608"/>
+      <text class="st12" transform="translate(450 630)"><tspan x="0" y="0">MISSING VALUE</tspan></text>
+      <text class="st5" transform="translate(450 650)"><tspan x="0" y="0">Required fields and validations</tspan></text>
+      <text class="st5" transform="translate(450 668)"><tspan x="0" y="0">reject the write</tspan></text>
+      <line class="st2" x1="450" y1="686" x2="760" y2="686"/>
+      <text class="st12" transform="translate(450 708)"><tspan x="0" y="0">REFERENCES</tspan></text>
+      <text class="st5" transform="translate(450 728)"><tspan x="0" y="0">Typed to one definition</tspan></text>
+      <line class="st2" x1="450" y1="746" x2="760" y2="746"/>
+      <text class="st12" transform="translate(450 768)"><tspan x="0" y="0">PRIVATE ARTICLE</tspan></text>
+      <text class="st8" transform="translate(450 788)"><tspan x="0" y="0">Drafts can stay hidden; or filter queries</tspan></text>
+    </g>
+  </g>
+  <g>
+    <rect class="st44" x="820" y="160" width="350" height="640"/>
+    <rect class="st53" x="820" y="160" width="350" height="64"/>
+    <rect x="820" y="160" width="350" height="3"/>
+    <text class="st38" transform="translate(840 192)"><tspan x="0" y="0">Rust struct</tspan></text>
+    <text class="st19" transform="translate(840 212)"><tspan x="0" y="0">SCHEMA IN THE TYPE</tspan></text>
+    <rect class="st53" x="836" y="238" width="318" height="300"/>
+    <rect x="836" y="238" width="3" height="300"/>
+    <g>
+      <text class="st17" transform="translate(852 262)"><tspan x="0" y="0">#[derive(Serialize, Deserialize)]</tspan></text>
+      <text class="st29" transform="translate(852 282)"><tspan x="0" y="0">struct KbArticle {</tspan></text>
+      <text class="st29" transform="translate(852 302)"><tspan x="0" y="0">    question: String,</tspan></text>
+      <text class="st29" transform="translate(852 322)"><tspan x="0" y="0">    slug: String,</tspan></text>
+      <g class="st15">
+        <text class="st29" transform="translate(852 342)"><tspan x="0" y="0">    answer: String, </tspan></text>
+        <text class="st17" transform="translate(1002.0244 342)"><tspan x="0" y="0">// HTML</tspan></text>
+      </g>
+      <text class="st29" transform="translate(852 362)"><tspan x="0" y="0">    category: CategoryId,</tspan></text>
+      <text class="st29" transform="translate(852 382)"><tspan x="0" y="0">    tags: Vec&lt;TagId&gt;,</tspan></text>
+      <text class="st29" transform="translate(852 402)"><tspan x="0" y="0">    pdf: Option&lt;Url&gt;,</tspan></text>
+      <g class="st15">
+        <text class="st29" transform="translate(852 422)"><tspan x="0" y="0">    escalation: Escalation, </tspan></text>
+        <text class="st17" transform="translate(1062.0342 422)"><tspan x="0" y="0">// enum</tspan></text>
+      </g>
+      <text class="st29" transform="translate(852 442)"><tspan x="0" y="0">}</tspan></text>
+      <text class="st17" transform="translate(852 470)"><tspan x="0" y="0">// only Public&lt;KbArticle&gt; is searchable</tspan></text>
+      <text class="st22" transform="translate(852 490)"><tspan x="0" y="0">struct Public&lt;T&gt;(T);</tspan></text>
+    </g>
+    <g>
+      <text class="st12" transform="translate(840 570)"><tspan x="0" y="0">SHAPE CHECKED</tspan></text>
+      <text class="st5" transform="translate(840 590)"><tspan x="0" y="0">Code at compile time; data when</tspan></text>
+      <text class="st5" transform="translate(840 608)"><tspan x="0" y="0">serde parses it</tspan></text>
+      <line class="st2" x1="840" y1="622" x2="1150" y2="622"/>
+      <text class="st12" transform="translate(840 642)"><tspan x="0" y="0">MISSING VALUE</tspan></text>
+      <text class="st5" transform="translate(840 662)"><tspan x="0" y="0">Must be Option&lt;T&gt;, or parsing fails</tspan></text>
+      <line class="st2" x1="840" y1="686" x2="1150" y2="686"/>
+      <text class="st12" transform="translate(840 708)"><tspan x="0" y="0">REFERENCES</tspan></text>
+      <text class="st5" transform="translate(840 728)"><tspan x="0" y="0">Typed IDs; existence checked at run</tspan></text>
+      <line class="st2" x1="840" y1="746" x2="1150" y2="746"/>
+      <text class="st12" transform="translate(840 768)"><tspan x="0" y="0">PRIVATE ARTICLE</tspan></text>
+      <text class="st5" transform="translate(840 788)"><tspan x="0" y="0">A type: private never reaches search</tspan></text>
+    </g>
+  </g>
+  <g>
+    <rect class="st44" x="1210" y="160" width="350" height="640"/>
+    <rect class="st53" x="1210" y="160" width="350" height="64"/>
+    <rect x="1210" y="160" width="350" height="3"/>
+    <text class="st38" transform="translate(1230 192)"><tspan x="0" y="0">GitHub Markdown · Jekyll</tspan></text>
+    <text class="st19" transform="translate(1230 212)"><tspan x="0" y="0">NO SCHEMA · FREE-FORM KEYS</tspan></text>
+    <rect class="st53" x="1226" y="238" width="318" height="300"/>
+    <rect x="1226" y="238" width="3" height="300"/>
+    <g>
+      <text class="st17" transform="translate(1242 262)"><tspan x="0" y="0">_kb/cloud-ii-core-firmware.md</tspan></text>
+      <text class="st29" transform="translate(1242 286)"><tspan x="0" y="0">---</tspan></text>
+      <text class="st29" transform="translate(1242 306)"><tspan x="0" y="0">title: How do I update the</tspan></text>
+      <text class="st29" transform="translate(1242 324)"><tspan x="0" y="0">  firmware?</tspan></text>
+      <text class="st29" transform="translate(1242 344)"><tspan x="0" y="0">category: support</tspan></text>
+      <text class="st29" transform="translate(1242 364)"><tspan x="0" y="0">tags: [cloud-family,</tspan></text>
+      <text class="st29" transform="translate(1242 382)"><tspan x="0" y="0">       cloud-ii-core-wireless]</tspan></text>
+      <text class="st29" transform="translate(1242 402)"><tspan x="0" y="0">pdf: /pdf/cloud-ii-core-qsg.pdf</tspan></text>
+      <text class="st29" transform="translate(1242 422)"><tspan x="0" y="0">escalation: none</tspan></text>
+      <text class="st22" transform="translate(1242 442)"><tspan x="0" y="0">published: true</tspan></text>
+      <text class="st29" transform="translate(1242 462)"><tspan x="0" y="0">---</tspan></text>
+      <text class="st17" transform="translate(1242 486)"><tspan x="0" y="0">Open NGENUITY and …</tspan></text>
+    </g>
+    <g>
+      <text class="st12" transform="translate(1230 570)"><tspan x="0" y="0">SHAPE CHECKED</tspan></text>
+      <text class="st5" transform="translate(1230 590)"><tspan x="0" y="0">Never, unless your build adds a check</tspan></text>
+      <line class="st2" x1="1230" y1="608" x2="1540" y2="608"/>
+      <text class="st12" transform="translate(1230 630)"><tspan x="0" y="0">MISSING VALUE</tspan></text>
+      <text class="st5" transform="translate(1230 650)"><tspan x="0" y="0">Renders empty, silently</tspan></text>
+      <line class="st2" x1="1230" y1="686" x2="1540" y2="686"/>
+      <text class="st12" transform="translate(1230 708)"><tspan x="0" y="0">REFERENCES</tspan></text>
+      <text class="st8" transform="translate(1230 728)"><tspan x="0" y="0">Plain slugs; a typo is a broken link</tspan></text>
+      <line class="st2" x1="1230" y1="746" x2="1540" y2="746"/>
+      <text class="st12" transform="translate(1230 768)"><tspan x="0" y="0">PRIVATE ARTICLE</tspan></text>
+      <text class="st5" transform="translate(1230 788)"><tspan x="0" y="0">published: false keeps it out of the build</tspan></text>
+    </g>
+  </g>
+  <text class="st35" transform="translate(40 858)"><tspan x="0" y="0">When does the shape get checked?</tspan></text>
+  <text class="st16" transform="translate(40 880)"><tspan x="0" y="0">The earlier a model refuses a bad record, the fewer bad pages ship and the less the chatbot can quote.</tspan></text>
+  
+  <path d="M1465.6,918l16,8-16,8V918Z"/>
+  <text class="st19" transform="translate(120 910)"><tspan x="0" y="0">EARLIER</tspan></text>
+  <text class="st19" transform="translate(1358.4839 910)"><tspan x="0" y="0">LATER, OR NEVER</tspan></text>
+  <line x1="40" y1="926" x2="1468" y2="926" stroke="#000000" stroke-width="1"/>
+  <circle cx="250" cy="926" r="9"/>
+  <text class="st7" transform="translate(207.2 958)"><tspan x="0" y="0">Rust: compile</tspan></text>
+  <text class="st27" transform="translate(191.8 976)"><tspan x="0" y="0">bad code never builds</tspan></text>
+  <circle cx="620" cy="926" r="9"/>
+  <text class="st7" transform="translate(577.2 958)"><tspan x="0" y="0">Shopify: write</tspan></text>
+  <text class="st27" transform="translate(563.6 976)"><tspan x="0" y="0">bad data never saves</tspan></text>
+  <circle cx="990" cy="926" r="9"/>
+  <text class="st7" transform="translate(915.4 958)"><tspan x="0" y="0">Webflow: save / publish</tspan></text>
+  <text class="st27" transform="translate(939.4 976)"><tspan x="0" y="0">required fields only</tspan></text>
+  <text class="st7" transform="translate(1322.7646 958)"><tspan x="0" y="0">Jekyll: build</tspan></text>
+  <text class="st27" transform="translate(1294.1582 976)"><tspan x="0" y="0">only if you add the check</tspan></text>
+  <circle cx="1360" cy="926" r="9" fill="#ffffff" stroke="#000000" stroke-width="2"/>
+</svg>

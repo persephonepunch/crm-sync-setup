@@ -184,11 +184,13 @@ The same help article has a different shape in each system. One way to compare t
 | **GitHub Markdown** | YAML at the top of the `.md` file, called front matter | A Jekyll layout, also in Liquid | Jekyll, when the site is built |
 | **Rust struct** | The struct | None of its own. The Worker returns HTML or JSON | The Worker's routes |
 
+[![One help article in four systems: a Webflow Collection, a Shopify metaobject, a Rust struct and a GitHub Markdown file built by Jekyll. Each column lists the fields, when they are checked, what happens to a missing value, and how a private article is handled. A timeline runs from Rust, checked earliest, to Jekyll, checked last or never](https://persephonepunch.github.io/crm-sync-setup/assets/kb-four-type-structures.svg)](https://persephonepunch.github.io/crm-sync-setup/assets/kb-four-type-structures.svg)
+
+*The same article in all four, field by field. Select the image for full size, or [open the longer diagram](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg) with the Xano and Cloudflare side.*
+
 **Jekyll and Shopify themes share a template language.** Shopify wrote Liquid in Ruby, and Jekyll is a Ruby site builder that uses it too. Both are front-end templates: they shape what people see. Neither runs in the browser. Jekyll fills in the template when the site is built, and Shopify does it on its own servers. So the limits in [What Liquid can't do](#what-liquid-cant-do) apply to both.
 
 **Where a bad value is caught:** Shopify checks each field when it's saved, and Rust checks as it reads the data. Webflow checks when an editor saves or publishes. Markdown isn't checked unless your build does it.
-
-[Open the full diagram](https://crm-sync.dev/kb/media/docs/kb-type-structures-rma-ladder.svg) to see the same article in all four, field by field.
 
 ### YAML: one format, three readers
 
