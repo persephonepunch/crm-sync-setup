@@ -203,6 +203,8 @@ On Windows, TLS 1.3 needs **Windows Server 2022 or later**. An IIS site on an ol
 openssl s_client -connect www.example.com:443 -servername www.example.com -tls1_3 </dev/null 2>/dev/null | grep -E "Protocol|group"
 ```
 
+**Replace `www.example.com` in both places.** If you change only the first one, you may get the result for a different site.
+
 `TLSv1.3` and `X25519MLKEM768` mean that connection is protected. This checks only the public side. The link from Cloudflare to your own server is a separate connection, so test that too.
 
 More: [What is post-quantum?](https://persephonepunch.github.io/crm-sync-setup/what-is-post-quantum.html)
