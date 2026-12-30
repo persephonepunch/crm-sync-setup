@@ -221,6 +221,16 @@ Start with TypeScript. Move a check to Rust when getting it wrong costs more tha
 
 **Rust doesn't make a rule correct.** It catches wrong types and unsafe use of memory. A wrong limit written in Rust is still a wrong limit, so both need the same tests.
 
+**How you load and publish it depends on where you work:**
+
+| | Teams: Webflow and Xano | Individual developer: files and Git |
+|---|---|---|
+| **TypeScript loads from** | A Lambda step in Xano, or custom code in Webflow | Your files, deployed to a Cloudflare Worker |
+| **Rust loads from** | A Worker that a developer builds, and the page calls | Your files, built to WebAssembly for a Worker or the page |
+| **Who can publish** | People whose role allows it | You, or anyone who holds your key |
+| **What stops a mistake** | A second person | A build that says no |
+| **Steps and checklist** | [Team path](https://files.ysl150.com/runbooks/rust-or-typescript/#teams-webflow-and-xano) | [Individual path](https://files.ysl150.com/runbooks/rust-or-typescript/#individual-developer-files-and-git) |
+
 ### Docker and Kubernetes: gate the build
 
 Rust and TypeScript are languages. Docker and Kubernetes are infrastructure tools: Docker packs your code into an image, and Kubernetes runs it. By default, neither one asks whether the contents are safe or who approved them, so add a gate between them:
