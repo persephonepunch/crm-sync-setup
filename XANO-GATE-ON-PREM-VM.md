@@ -125,7 +125,8 @@ If data must stay on site, check the outside path too. Anything a caller sends o
 
 ## Related
 
-- [How do I add AI-grade security to my business infrastructure?](https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html): the full set of layers around this gate
+- [How do I add AI-grade security to my business infrastructure?](https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html): the plain-language guide
+- [AI-grade security: the checklist for IT teams](https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-it-teams.html): the layers around this gate
 - [AI Runners: Xano as the gate on Docker, Kubernetes and Redis](https://files.ysl150.com/runbooks/ai-runners/#the-gate-xano-authme-on-docker-kubernetes-and-redis)
 - [Kubernetes to Kubernetes: opposite sides of the wall](https://files.ysl150.com/runbooks/keys-tls-gtin/one-edge/#kubernetes-to-kubernetes-same-shape-opposite-sides-of-the-wall)
 - [Contractor access](https://files.ysl150.com/runbooks/passwords-and-ai/#contractor-access)

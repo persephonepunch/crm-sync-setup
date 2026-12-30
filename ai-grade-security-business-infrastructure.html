@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How Do I Add AI-Grade Security to My Business Infrastructure? — CRM Sync</title>
-<meta name="description" content="Security built for one server and human testers doesn't hold for AI agents. The layers to add above and below daily work, the permission layers an agent needs, how security tools become a way in, and where to start.">
+<meta name="description" content="A plain-language guide. AI can try thousands of requests an hour, so security built for people needs extra layers. What to add, how security tools get used against you, and six steps to start.">
 <link rel="canonical" href="https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="CRM Sync">
 <meta property="og:title" content="How Do I Add AI-Grade Security to My Business Infrastructure?">
-<meta property="og:description" content="Security built for one server and human testers doesn't hold for AI agents. The layers to add above and below daily work, the permission layers an agent needs, how security tools become a way in, and where to start.">
-<meta property="og:image" content="https://persephonepunch.github.io/crm-sync-setup/assets/secure-layers-above-below.png">
+<meta property="og:description" content="A plain-language guide. AI can try thousands of requests an hour, so security built for people needs extra layers. What to add, how security tools get used against you, and six steps to start.">
+<meta property="og:image" content="https://persephonepunch.github.io/crm-sync-setup/assets/secure-layers-plain.png">
 <meta property="og:url" content="https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","@id":"https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html#article","headline":"How Do I Add AI-Grade Security to My Business Infrastructure?","description":"Security built for one server and human testers doesn't hold for AI agents. The layers to add above and below daily work, the permission layers an agent needs, how security tools become a way in, and where to start.","datePublished":"2026-12-30","dateModified":"2026-12-30","author":{"@type":"Organization","name":"CRM Sync","url":"https://crm-sync.dev"},"publisher":{"@type":"Organization","name":"CRM Sync","url":"https://crm-sync.dev"},"mainEntityOfPage":"https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html","inLanguage":"en","isBasedOn":"https://github.com/persephonepunch/crm-sync-setup/blob/master/AI-GRADE-SECURITY-BUSINESS-INFRASTRUCTURE.md","articleSection":"Security","license":"https://creativecommons.org/licenses/by/4.0/","image":"https://persephonepunch.github.io/crm-sync-setup/assets/secure-layers-above-below.png","keywords":["AI-grade security","AI security for business","AI agent sandbox","agent permission layers","AI agent penetration testing","mutual TLS","TLS 1.2 vs TLS 1.3","post-quantum planning","ML-KEM","security tools as attack surface","defensive AI","predictable security","DMARC SPF DKIM","WAF and DDoS rules","IIS RBAC","Entra ID tenant restrictions","email authentication","read-only data mirror","business infrastructure security","security gate","least privilege"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","@id":"https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html#article","headline":"How Do I Add AI-Grade Security to My Business Infrastructure?","description":"A plain-language guide. AI can try thousands of requests an hour, so security built for people needs extra layers. What to add, how security tools get used against you, and six steps to start.","datePublished":"2026-12-30","dateModified":"2026-12-30","author":{"@type":"Organization","name":"CRM Sync","url":"https://crm-sync.dev"},"publisher":{"@type":"Organization","name":"CRM Sync","url":"https://crm-sync.dev"},"mainEntityOfPage":"https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html","inLanguage":"en","isBasedOn":"https://github.com/persephonepunch/crm-sync-setup/blob/master/AI-GRADE-SECURITY-BUSINESS-INFRASTRUCTURE.md","articleSection":"Security","license":"https://creativecommons.org/licenses/by/4.0/","image":"https://persephonepunch.github.io/crm-sync-setup/assets/secure-layers-plain.png","keywords":["AI-grade security","AI security for business","business infrastructure security","defensive AI","predictable security","security tools as attack surface","AI agent sandbox","fake email protection"]}</script>
 <link rel="stylesheet" href="./doc.css?v=5f1bad5ad3">
 </head>
 <body
   data-md="./AI-GRADE-SECURITY-BUSINESS-INFRASTRUCTURE.md"
   data-title="How do I add AI-grade security to my business infrastructure?"
-  data-kicker="Security · AI agents · DNS · Email · Entra ID · IIS"
-  data-sub="Security built for one server and human testers doesn't hold for AI agents. **Here are the layers to add, and where to start.**"
+  data-kicker="Security · AI · Business guide"
+  data-sub="AI can try thousands of requests an hour. Security built for people needs extra layers. **Here is what to add, in plain language.**"
   data-source="https://github.com/persephonepunch/crm-sync-setup/blob/master/AI-GRADE-SECURITY-BUSINESS-INFRASTRUCTURE.md">
   <div class="wrap">
     <nav class="sitenav">

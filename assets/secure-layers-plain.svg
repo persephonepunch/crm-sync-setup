@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-5 -5 1210 700" role="img" aria-labelledby="lt ld"><title id="lt">Secure layers above and below your daily work</title><desc id="ld">Above: website, email, the gate and the AI workspace. Middle: your team, store, orders and older servers. Below: a copy of your data, locked rules, records and backups. Defensive AI watches copies of the records from above and below, with no path to the middle.</desc><rect x="-5" y="-5" width="1210" height="700" fill="#fff"/><g id="title">
+<text x="20" y="42" font-family="Times New Roman, Times, serif" font-size="32" fill="#000" text-anchor="start">Secure layers above and below your daily work</text>
+<text x="20" y="70" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#000" text-anchor="start">People keep working the way they do now. The layers around them do the checking.</text>
+</g>
+<g id="above:"><rect x="20" y="95" width="900" height="160" fill="none" stroke="#f22468" stroke-width="2"/>
+<text x="36" y="123" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#000" text-anchor="start">Above: what comes in</text>
+<text x="36" y="145" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">Checked before it gets in</text>
+<rect x="36.0" y="161" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="140.0" y="196.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Your website</text>
+<text x="140.0" y="217.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Floods and attacks filtered</text>
+<rect x="256.0" y="161" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="360.0" y="196.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Your email</text>
+<text x="360.0" y="217.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Fake senders refused</text>
+<rect x="476.0" y="161" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="580.0" y="196.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">The gate</text>
+<text x="580.0" y="217.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Checks every request</text>
+<rect x="696.0" y="161" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="800.0" y="196.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">AI workspace</text>
+<text x="800.0" y="217.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Closed, made-up data</text>
+</g>
+<g id="your"><rect x="20" y="275" width="900" height="160" fill="none" stroke="#000" stroke-width="2"/>
+<text x="36" y="303" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#000" text-anchor="start">Your daily work</text>
+<text x="36" y="325" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">Carries on as it does now</text>
+<rect x="36.0" y="341" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="140.0" y="376.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Your team</text>
+<text x="140.0" y="397.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Their usual logins</text>
+<rect x="256.0" y="341" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="360.0" y="376.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Store and website</text>
+<text x="360.0" y="397.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Selling and content</text>
+<rect x="476.0" y="341" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="580.0" y="376.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Orders and stock</text>
+<text x="580.0" y="397.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">The main business system</text>
+<rect x="696.0" y="341" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="800.0" y="376.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Older servers</text>
+<text x="800.0" y="397.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Protected, not exposed</text>
+</g>
+<g id="below:"><rect x="20" y="455" width="900" height="160" fill="none" stroke="#f22468" stroke-width="2"/>
+<text x="36" y="483" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#000" text-anchor="start">Below: what the business stands on</text>
+<text x="36" y="505" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">Protected even if the middle fails</text>
+<rect x="36.0" y="521" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="140.0" y="556.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Copy of your data</text>
+<text x="140.0" y="577.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Read-only</text>
+<rect x="256.0" y="521" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="360.0" y="556.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Rules</text>
+<text x="360.0" y="577.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Locked and approved</text>
+<rect x="476.0" y="521" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="580.0" y="556.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Records</text>
+<text x="580.0" y="577.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Kept elsewhere</text>
+<rect x="696.0" y="521" width="208.0" height="78" fill="#fff" stroke="#000" stroke-width="1"/>
+<text x="800.0" y="556.0" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Backups</text>
+<text x="800.0" y="577.0" font-family="Arial, Helvetica, sans-serif" font-size="13" fill="#000" text-anchor="middle">Restoring is practised</text>
+</g>
+<g id="defensive-ai">
+<rect x="980" y="95" width="200" height="520" fill="#fff" stroke="#f22468" stroke-width="2"/>
+<text x="1080" y="250" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#000" text-anchor="middle">Defensive AI</text>
+<text x="1080" y="274" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Watches copies of the</text>
+<text x="1080" y="298" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">records from above</text>
+<text x="1080" y="322" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">and below</text>
+<text x="1080" y="370" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Alerts, slows down</text>
+<text x="1080" y="394" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">or pauses</text>
+<text x="1080" y="442" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">Never lets anyone in</text>
+<text x="1080" y="466" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="middle">or changes a rule</text>
+<path d="M920 174H968V169L980 175L968 181V176H920Z" fill="#f22468"/>
+<path d="M920 534H968V529L980 535L968 541V536H920Z" fill="#f22468"/>
+<path d="M980 355H950" stroke="#f22468" stroke-width="2"/><path d="M950 343V367" stroke="#f22468" stroke-width="3"/>
+</g><g id="key">
+<path d="M20 649H48V644L60 650L48 656V651H20Z" fill="#f22468"/>
+<text x="72" y="655" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">A copy with secrets and personal data removed</text>
+<path d="M450 650H480" stroke="#f22468" stroke-width="2"/><path d="M480 639V661" stroke="#f22468" stroke-width="3"/>
+<text x="494" y="655" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#000" text-anchor="start">No path from AI to the systems in the middle</text>
+</g></svg>
