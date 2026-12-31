@@ -157,19 +157,19 @@ You don't need Protobuf or tonic to do this. A locked record can travel over the
 
 **What it doesn't stop:** someone using a stolen login that is allowed to unlock the record. That is why the next layer matters.
 
-### Shape, permission and record are three jobs
+### Message shape, permission and ledger are three jobs
 
 Protobuf, TypeScript, access rules and a ledger often get mixed together. Each one answers a different question.
 
 | Job | Question it answers | In CRM Sync | In a tonic service |
 | --- | --- | --- | --- |
-| **Shape** | Is this message built correctly? | TypeScript types, plus checks while running | Protobuf |
+| **Message shape** | Is this message built correctly? | TypeScript types, plus checks while running | Protobuf |
 | **Permission** | May this person or agent do this? | Checks in the Cloudflare Worker, using access records in Xano | A check you add, often a tonic interceptor or a Tower layer |
 | **Ledger** | What happened, and has the record been changed? | Hash-linked ledger in Cloudflare D1 | Not included. You add it |
 
 Take an agent that asks to approve a $500 order:
 
-1. **Shape:** is $500 a valid amount in a valid message?
+1. **Message shape:** is $500 a valid amount in a valid message?
 2. **Permission:** may this agent approve $500 today?
 3. **Ledger:** record the decision, so a later change can be detected.
 
