@@ -78,6 +78,7 @@ The two risks have different clocks.
 
 - **2024:** NIST's standards are final. Browsers and Cloudflare make hybrid X25519 + ML-KEM the default key exchange.
 - **2 December 2026:** the US government (NSA, ONCD and CISA) called for an expeditious move to post-quantum cryptography, citing weaknesses in classical cryptography that can be exploited *without* a quantum computer. The details aren't public. See [What changed on 2 December](https://files.ysl150.com/runbooks/pq-layers/#what-changed-on-2-december-2026).
+- **23 February and 15 March 2027:** Windows, then Chrome, Apple and Edge, stop accepting certificates issued by an authority that uses a **P-256** elliptic-curve key. The replacement, P-384, isn't post-quantum. It adds a safety margin until post-quantum certificates arrive. Cloudflare is replacing the ones it manages by 15 January 2027. If you upload your own, check them now ([Cloudflare](https://blog.cloudflare.com/pq-your-domain/), 11 December 2026).
 - **After 2030, and after 2035:** NIST marks RSA, ECDSA and Ed25519 signatures, and classical key exchange, as deprecated after 2030 and disallowed after 2035 ([IR 8547](https://csrc.nist.gov/pubs/ir/8547/final), October 2026).
 - **2033:** the NSA's CNSA 2.0 asks web and cloud services to be quantum-safe by then. That's a last date, not a planning date.
 
@@ -140,7 +141,7 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 | Worker to Xano key exchange | Xano doesn't offer ML-KEM yet | Re-test when it does; layer 2 carries it until then |
 | Ed25519 signatures on 15-minute mandates | They expire long before they could be forged | Long-lived certificates and consent records already carry both signatures; mandates can follow |
 | Sign-in tokens (OIDC Login, Google, Shopify) | The sign-in standards and platforms still use classical signatures | Keep them short-lived; move when the platforms do |
-| TLS certificates | Post-quantum certificates aren't in browsers yet | Issued through Cloudflare when browsers ship them; nothing to build |
+| TLS certificates | Post-quantum certificates aren't in browsers yet | Cloudflare moves the ones it manages to P-384 by 15 January 2027, then to post-quantum when browsers support it; nothing to build |
 
 ## Products
 
