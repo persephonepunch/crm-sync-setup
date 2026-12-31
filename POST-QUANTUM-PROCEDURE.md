@@ -40,15 +40,18 @@ about:
 
 **Start with the records and secrets that must still be safe in ten years.** Protect the connection with ML-KEM, sign long-lived records with ML-DSA, and keep the keys that do both away from the place your code is stored.
 
-## Three terms to know
+## Six terms to know
 
 | Term | What it means for a business |
 |---|---|
 | **Post-quantum** | Security designed to hold up against future quantum computers. It runs on the computers you have today |
 | **ML-KEM** (NIST FIPS 203) | Protects **the connection**, so traffic recorded today can't be opened later |
 | **ML-DSA** (NIST FIPS 204) | Protects **the signature** on a record, so nobody can forge it or change it unnoticed. ML-DSA-65 is one strength of it |
+| **Lattice method** | A way to protect keys using a puzzle in a huge grid of points: find a hidden point when small errors have been added. No known computer, including a quantum one, can solve it efficiently at the sizes used. ML-KEM and ML-DSA are both lattice methods |
+| **Handshake** | The start of a secure connection, when two sides agree on a secret key without sending it. CRM Sync uses X25519 together with ML-KEM when the visitor's browser supports it |
+| **Digital signature** | Proof of which key signed a record, and that nobody has changed it since. It doesn't hide the record or prove that what it says is true. CRM Sync uses Ed25519, and adds ML-DSA-65 to new agent mandates and long-lived records |
 
-They do different jobs, and one doesn't replace the other.
+ML-KEM and ML-DSA do different jobs, and one doesn't replace the other.
 
 ## Business challenge, recommendation and NIST reference
 
@@ -173,6 +176,7 @@ Moving the release step lowers the risk but doesn't remove it. The code store st
 | New agent mandates (a customer's signed purchase approval for an AI agent) | Signed twice, since 31 December 2026. They last 24 hours by default, or 30 days for a team's agent |
 | Logins | **Not** ML-DSA signed. Sign-in sessions use HMAC-SHA256, which quantum computers aren't known to break |
 | Entitlement tokens | **Not** ML-DSA signed. They use Ed25519 only and are protected by their short life |
+| Website certificates and agentic checkout (UCP) request signing | **Not** ML-DSA signed yet. They use elliptic-curve signatures |
 | The connection from the Worker to the Xano database | **Not** ML-KEM. Personal fields are encrypted before they're sent |
 
 ![Firmware Security product text: AES-256-GCM per-image encryption, and upload certificates signed twice, with Ed25519 and ML-DSA-65, the NIST standard FIPS 204, that anyone can verify against the published public keys.](https://persephonepunch.github.io/crm-sync-setup/assets/pq-firmware-under-the-hood.png)
