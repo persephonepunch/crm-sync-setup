@@ -1,6 +1,6 @@
 ---
 title: "How to Use Signed Certificates Against AI-Era Security Risks"
-description: "What the December 2026 Google breach teaches about broad access, and seven steps to limit who can reach your data and prove which records are genuine, with a working certificate example."
+description: "What the December 2026 Google breach teaches about broad access, and seven steps to limit who can reach your data and prove which records are genuine, with payload encryption, row-level permissions in Xano and a working certificate example."
 canonical: https://persephonepunch.github.io/crm-sync-setup/signed-certificates-ai-risk.html
 category: "Security"
 date: 2026-12-31
@@ -9,6 +9,7 @@ licence: CC-BY-4.0
 links:
   - "https://www.crm-sync.dev/products/verified-transactions|Verified Transaction Layer"
   - "https://persephonepunch.github.io/crm-sync-setup/post-quantum-procedure.html|Post-Quantum Procedure"
+  - "https://docs.xano.com/the-function-stack/functions|Xano functions reference"
 tags:
   - security
   - certificates
@@ -26,6 +27,10 @@ keywords:
   - sharing data between organizations
   - GitHub pull request approval
   - synthetic test data
+  - payload encryption
+  - row-level permissions
+  - Xano custom function
+  - Protobuf and tonic
 about:
   - Digital signatures
   - Access control
@@ -129,6 +134,101 @@ GitHub controls who can change the mirror. A certificate gives both organization
 
 The certificate records what the issuer stated. It doesn't check GitHub or remove access itself. Anyone with the link can read it, so leave out confidential project names.
 
+## Add a layer: encrypt the record itself
+
+HTTPS protects data while it travels, but it ends at each stop. A proxy, log, queue or database along the way can then see the contents. **Payload encryption** locks the private fields inside the message, so those stops hold only unreadable text.
+
+| Piece | What it does | Does it protect the data? |
+|---|---|---|
+| **HTTPS (TLS)** | Protects data on the way | Yes, until the next stop |
+| **Protobuf** | Packs data into a small, fixed format | No. Anyone can unpack it |
+| **tonic** | Sends Protobuf messages between Rust services | Only with TLS turned on |
+| **Payload encryption** | Locks the private fields themselves | Yes, until an allowed service unlocks them |
+
+You don't need Protobuf or tonic to do this. A locked record can travel over the HTTPS connection you already have.
+
+### How to lock a record
+
+1. **Split the record.** Keep the ID and company readable, so it can be found. Treat the rest as private.
+2. **Lock the private part** with a new key for that record, using AES-256-GCM.
+3. **Lock that key** with a master key held in a separate key service, not in the database.
+4. **Tie the lock to the record's ID and company.** A record copied to another company then won't open.
+5. **Check permission first,** then ask the key service to unlock.
+
+**What it doesn't stop:** someone using a stolen login that is allowed to unlock the record. That is why the next layer matters.
+
+## Decide who sees each row, in Xano
+
+A login shows who is asking. It doesn't show which records they may open. In Xano, put that decision in one [custom function](https://docs.xano.com/the-function-stack/functions/custom-functions) and call it from every API endpoint that touches the records.
+
+**First, add a table of permissions.** Call it `record_access`, with one line for each person and record:
+
+| Field | Example |
+|---|---|
+| Person | User 42 |
+| Company | Company A |
+| Record | Order 1001 |
+| Action | Read |
+| Fields allowed | Status, delivery date |
+| Ends on | 31 March 2027 |
+| Granted by | User 7 |
+
+**Then build the function.** Call it `check_record_access`:
+
+| Step | Xano function | What it does |
+|---|---|---|
+| **1. Who** | Endpoint authentication | Requires a sign-in. Take the person from the login, never from a value the caller typed |
+| **2. Permission** | Query All Records on `record_access` | Looks for a line matching the person, record and action that hasn't ended |
+| **3. Stop** | Precondition | No line means no access. Give the same reply for "not allowed" and "doesn't exist" |
+| **4. Fetch** | Query All Records on the data table | Filters by record **and** company, so a wrong ID finds nothing |
+| **5. Trim** | Build the response from the allowed fields | Returns only the fields on the list |
+| **6. Log** | Add Record | Saves who asked, for which record, when, and the result. Never the private values |
+
+For lists, put the permission in the query filter. Don't fetch every row and hide some afterwards.
+
+### Four mistakes to avoid
+
+- **Relying on Xano's team roles.** [Xano's role feature](https://docs.xano.com/enterprise/enterprise-features/rbac-role-based-access-control) controls what your own team can do inside Xano. It doesn't decide which rows your customers see.
+- **Missing one endpoint.** The function protects only the endpoints that call it. Check exports, search and AI tools too.
+- **Keeping permission in the login token.** A token can outlive a change. Read the table each time, so removed access stops at the next request.
+- **Reusing the encryption IV.** Xano's Encrypt function asks for an IV, a value that must be new for every record with GCM. Don't keep one fixed IV in a setting. An IV isn't secret, so store it beside the record.
+
+### Test it before real data
+
+Use two made-up companies and check that:
+
+1. Company A can open its own record and sees only the allowed fields.
+2. Company A gets the same reply for Company B's record as for one that doesn't exist.
+3. Access stops after the end date.
+4. The database shows only unreadable text in the private fields.
+
+**How the layers work together:** the function decides who may ask, encryption protects the stored copy, and the certificate shows whether an agreed record has changed. Anyone who can edit the function or use the master key can still get around them, so keep that group small.
+
+## Add AI to your rules and event plan
+
+Many access plans were written for people signing in to servers. Roles on a virtual machine or a Kubernetes cluster control who can manage the system. They don't decide which customer record an AI tool may read through an API.
+
+That request usually arrives as JSON, a small text message, whatever database sits behind it. So the check has to look at the message as well as the server.
+
+| Layer | Rule to add for AI tools | What it can't do |
+|---|---|---|
+| **Identity** | Give each AI tool its own login, owner and end date. Never let it share a person's | Tell you whether a request is sensible |
+| **TLS** | Encrypt every connection. Use certificates on both sides between your own systems | Decide which records may be read |
+| **Web firewall (WAF)** | Accept only the JSON fields and sizes you expect | Read fields that are already encrypted |
+| **DDoS protection and rate limits** | Set a limit for each login, as well as each address | Spot slow, careful copying |
+| **Row permission** | Call `check_record_access` on every request | Help if an endpoint skips it |
+
+**Then write down what happens next.** A rule without a procedure is only an alert.
+
+| Event | First action | Who decides what's next |
+|---|---|---|
+| An AI tool asks for records it isn't allowed to see | Refuse and log it. Pause the tool if it repeats | The tool's owner |
+| One login reads far more records than usual | Slow or pause that login | Security lead |
+| A request has unexpected fields | Refuse it | The API's owner |
+| Someone changes a permission or a firewall rule | Record who, when and why | A second person approves |
+
+Check too that no single server, cluster or administrator login can take everything down or open everything. Test that once a year by turning one off in a safe environment.
+
 ## Example: issue a certificate
 
 This is the form in the [Verified Transaction Layer](https://www.crm-sync.dev/products/verified-transactions), a $90 add-on for CRM Sync. Sign in with the account you bought it on, then open **Verify it yourself** on the product page.
@@ -167,5 +267,6 @@ It is signed twice: Ed25519 for today, and ML-DSA-65, the NIST post-quantum stan
 
 - Google: [December 2026 statement](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/)
 - GitHub: [May 2026 incident report](https://github.blog/security/update-on-the-may-2026-github-security-incident/) · [Enterprise Server, the self-hosted version](https://docs.github.com/en/enterprise-server@latest/admin/overview/about-github-enterprise-server) · [Protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) · [Code owners](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners) · [Secret push protection](https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection)
-- NIST: [FIPS 204, ML-DSA](https://csrc.nist.gov/pubs/fips/204/final)
+- Xano: [Functions](https://docs.xano.com/the-function-stack/functions) · [Security functions](https://docs.xano.com/the-function-stack/functions/security) · [Preconditions](https://docs.xano.com/the-function-stack/functions/utility-functions#precondition) · [Sign-in on endpoints](https://docs.xano.com/building-backend-features/user-authentication-and-user-data)
+- NIST: [FIPS 204, ML-DSA](https://csrc.nist.gov/pubs/fips/204/final) · [SP 800-38D, AES-GCM](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - [Post-Quantum Procedure](https://www.crm-sync.dev/pages/knowledge-base#post-quantum-procedure): NIST dates, and what can be public or private
