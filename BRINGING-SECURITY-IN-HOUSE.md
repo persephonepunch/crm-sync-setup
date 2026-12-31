@@ -103,7 +103,7 @@ Each technique, and where it runs in the CRM Sync workspace.
 | **A rate-limited rebuild** | `POST /rebuild` refuses a second run within 10 minutes with HTTP 429 |
 | **JWE decryption** | The wallet payments API group: decrypts the wallet's payment credential and never stores or logs the plaintext |
 | **EdDSA signing keys and rotation** | Tables `entitlement_signing_keys` and `entitlement_keys` |
-| **Signed, hash-chained records** | `consent_records`: `record_hash`, `prev_hash`, `kid`, and an EdDSA JWS `signature` on every new row |
+| **Signed, hash-chained records** | `consent_records`: `record_hash`, `prev_hash`, `kid`, and an EdDSA JWS `signature` on every new row. Consent records also carry a second, post-quantum signature (ML-DSA-65, NIST FIPS 204), stored separately and checked at verification |
 | **A secret-gated release check** | The `release_gate` function, using a secret held in an environment variable |
 
 > **The key matters more than the function.** Xano's `encrypt`, `decrypt` and JWE use a key you supply, so generate
@@ -113,6 +113,11 @@ Each technique, and where it runs in the CRM Sync workspace.
 > **Live and verified on 31 October 2026:** the read key returns the CSV (HTTP 200) and the write key is refused on it
 > (403). The read key is refused on a rebuild (403), the first rebuild runs (200), and a second within 10 minutes is
 > refused (429). Consent-record signatures and the wallet JWE path are live.
+>
+> **Added 30 December 2026:** consent records and certificates valid for more than a year are signed twice, with EdDSA
+> (Ed25519) and ML-DSA-65. Older records have been given the second signature too. The public keys for both are in the
+> [JWKS](https://crm-sync.dev/.well-known/jwks.json). See the
+> [Post-Quantum Procedure](https://www.crm-sync.dev/pages/knowledge-base#post-quantum-procedure).
 
 Workspace, function and table identifiers are left out of this edition.
 
@@ -123,7 +128,7 @@ Keys in this stack come from two places, and the difference decides who can rota
 | Kind | Examples | Who owns it | What it proves |
 |---|---|---|---|
 | **Platform-issued** | Shopify app client secret, Webflow app client secret, Webflow site API token, Turnstile secret key | The platform. It issues the key and can rotate or revoke it | That a request came from Shopify, Webflow or Cloudflare, or is allowed into their APIs |
-| **In-house owned: a Consulting Team Purchase / Attestation** | The EdDSA entitlement signing key (`entitlement_signing_keys`), the consent-ledger signature (`consent_records`), the ads export HMAC key, the release gate secret | You. Generated in your own Xano and Worker, never handed to a platform | That **your** system granted something: a capability, a consent, a release |
+| **In-house owned: a Consulting Team Purchase / Attestation** | The EdDSA entitlement signing key (`entitlement_signing_keys`), the ML-DSA-65 key that signs long-lived certificates and consent records a second time, the consent-ledger signature (`consent_records`), the ads export HMAC key, the release gate secret | You. Generated in your own Xano and Worker, never handed to a platform | That **your** system granted something: a capability, a consent, a release |
 
 **The signing key behind a capability is the in-house kind.** When a team, such as a consulting team working for a
 brand, buys a capability, the purchase is the grant. The Worker records it in the team's entitlement and signs it with

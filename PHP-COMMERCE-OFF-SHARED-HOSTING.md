@@ -91,16 +91,17 @@ citation:
 > Shopify and Google have been raising these requirements since 2022. Most of the deadlines have
 > passed; what remains is enforcement — delisting, blocked installs and lost ad eligibility.
 
-> **SBOM Registry: a current parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. The [SBOM Registry](https://www.crm-sync.dev/products/sbom-registry) builds one for you:
+> **Software Components Registry: a dated parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. Your own build makes the list; the [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) keeps it and lets your customers check it:
 >
-> - **Generated on every release**: a CycloneDX SBOM straight from your lockfile, pushed from CI with its own key, so it can't drift out of date.
+> - **One list per release**: your build tool makes a CycloneDX or SPDX file and sends it with each version.
 > - **One address per version**: registry-served and content-addressed (the ETag is the SHA-256), so whoever you share it with can check they hold the exact document.
-> - **Scanned for known vulnerabilities**: checked in place, and ready for Grype or Dependency-Track.
+> - **Signed twice**: with Ed25519 and ML-DSA-65 (the NIST standard FIPS 204), so anyone can check that the list hasn't changed.
+> - **Ready for your scanner**: the file works with Grype and Dependency-Track. The registry doesn't scan for weaknesses itself.
 > - **Private by default**: shown to authorities or customers on request, not posted for attackers.
 >
 > For a PHP store it lists every package your lockfile pins, so a plugin or library advisory becomes a lookup, not an audit.
 
-<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the SBOM Registry: a CycloneDX SBOM for every release →</a>
+<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the Software Components Registry →</a>
 
 
 **Who this is for:** merchants, agencies and app developers running WordPress and WooCommerce,

@@ -3,6 +3,7 @@ title: "What Is Post-Quantum? Layered TLS and Key Rotation in PIM Sync and CRM S
 description: "Post-quantum cryptography is encryption and signing that a large quantum computer can't break. What it replaces, what it leaves alone, why key exchange is fixed first, and how PIM Sync and CRM Sync layer hybrid post-quantum TLS, sealed data, short-lived keys and public verification today."
 category: "Security"
 date: 2026-12-14
+modified: 2026-12-31
 source: https://github.com/persephonepunch/crm-sync-setup/blob/master/WHAT-IS-POST-QUANTUM.md
 licence: CC-BY-4.0
 links:
@@ -60,7 +61,7 @@ about:
 | Job | Examples today | Quantum risk | What to do |
 |---|---|---|---|
 | **Key exchange** | X25519, ECDH | Broken. Traffic recorded today can be read later | Hybrid X25519 + ML-KEM-768, **now** |
-| **Signatures** | RSA, ECDSA, Ed25519 | Broken. A forger could sign as you | Add ML-DSA next to the old signature; keep lifetimes short |
+| **Signatures** | RSA, ECDSA, Ed25519 | Broken. A forger could sign as you, with any date | Add ML-DSA next to the old signature on long-lived records; keep other lifetimes short |
 | **Symmetric encryption** | AES-256-GCM | Not seriously threatened | Keep it; use 256-bit keys |
 | **Hashes and MACs** | SHA-256, HMAC-SHA256 | Not seriously threatened | Keep them; anchor long-lived evidence with a hash |
 
@@ -69,7 +70,7 @@ about:
 The two risks have different clocks.
 
 - **Key exchange: record now, decrypt later.** An attacker can record encrypted traffic today and keep it until a quantum computer can open it. Anything that must stay secret for years is already exposed if it crossed the network with classical key exchange. So key exchange has to be fixed *before* the quantum computer exists.
-- **Signatures: only matter while they're trusted.** A forger needs the quantum computer *at the moment* they want to fake something. A token that lives 15 minutes is worthless to a forger next year. So signatures can move a little later, and **short lifetimes buy the time**.
+- **Signatures: it depends how long they must be trusted.** A token that lives 15 minutes is worthless to a forger next year, so **short lifetimes buy time**. A certificate or consent record that must stand for years is different: breaking the key gives up the private key, and a forger can then sign a false record with any date. Those need a post-quantum signature now. NIST calls the move to post-quantum signatures urgent as well, because it takes longer and involves more parties.
 
 **Hybrid** is the answer everywhere: run a classical algorithm and a post-quantum one together, so an attacker has to break both. That covers you if quantum computers arrive, and also if one of the new algorithms turns out to have a flaw.
 
@@ -77,6 +78,7 @@ The two risks have different clocks.
 
 - **2024:** NIST's standards are final. Browsers and Cloudflare make hybrid X25519 + ML-KEM the default key exchange.
 - **2 December 2026:** the US government (NSA, ONCD and CISA) called for an expeditious move to post-quantum cryptography, citing weaknesses in classical cryptography that can be exploited *without* a quantum computer. The details aren't public. See [What changed on 2 December](https://files.ysl150.com/runbooks/pq-layers/#what-changed-on-2-december-2026).
+- **After 2030, and after 2035:** NIST marks RSA, ECDSA and Ed25519 signatures, and classical key exchange, as deprecated after 2030 and disallowed after 2035 ([IR 8547](https://csrc.nist.gov/pubs/ir/8547/final), October 2026).
 - **2033:** the NSA's CNSA 2.0 asks web and cloud services to be quantum-safe by then. That's a last date, not a planning date.
 
 It's most urgent for organisations with **long-lived classical keys behind logs no one outside can check**: certificates and signing keys nobody rotates. Systems with short lives, layers and public verification have time, and should use it. The full comparison, with Bitcoin and Shopify, is in the runbook [We have time](https://files.ysl150.com/runbooks/pq-layers/).
@@ -120,8 +122,9 @@ Personal fields are sealed with **AES-256-GCM** in the Worker before they travel
 | Signing keys | Rotated | New key published in the JWKS; retired public keys stay published so old evidence still verifies | CRM Sync |
 | Platform keys you hold (Webflow, Xano, Cloudflare) | Your policy | The three-step ceremony in [Rotate a Key in Three Steps](https://www.crm-sync.dev/pages/knowledge-base#key-rotation-123) | CRM Sync app: keys you mint and revoke |
 | Shopify webhooks | Per message | HMAC-SHA256 checked on every delivery; safe against quantum computers | PIM Sync, CRM Sync |
+| Long-lived certificates and consent records | More than a year | Signed twice, with Ed25519 and ML-DSA-65, since 30 December 2026; older ones were given the second signature too | CRM Sync |
 
-Short lifetimes are what make signatures safe to move second: by the time anyone could forge an Ed25519 signature, the mandate it signed has been expired for years.
+Short lifetimes are what make a mandate's signature safe to move second: by the time anyone could forge it, the mandate has been expired for years. Records that must last don't have that protection, so they carry the ML-DSA signature.
 
 ### Layer 4: anyone can check
 
@@ -135,7 +138,8 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 | What | Why | Next step |
 |---|---|---|
 | Worker to Xano key exchange | Xano doesn't offer ML-KEM yet | Re-test when it does; layer 2 carries it until then |
-| Ed25519 mandate signatures | ML-DSA support is newer | Sign with Ed25519 **and** ML-DSA, publish both keys, verify both |
+| Ed25519 signatures on 15-minute mandates | They expire long before they could be forged | Long-lived certificates and consent records already carry both signatures; mandates can follow |
+| Sign-in tokens (OIDC Login, Google, Shopify) | The sign-in standards and platforms still use classical signatures | Keep them short-lived; move when the platforms do |
 | TLS certificates | Post-quantum certificates aren't in browsers yet | Issued through Cloudflare when browsers ship them; nothing to build |
 
 ## Products
@@ -144,8 +148,8 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 |---|---|---|---|
 | **PIM Sync** (Shopify app) | Catalog sync over the hybrid post-quantum edge at `pim.crm-sync.dev`; expiring Shopify tokens with automatic refresh; HMAC-checked webhooks | Free to $525 every 30 days | [Install on Shopify](https://apps.shopify.com/pim-sync) · [PIM Sync page](https://www.crm-sync.dev/pages/pim-sync) |
 | **CRM Sync app** | A configuration panel you own: connect your systems under keys you mint and revoke yourself; access moves under signed, spend-capped, revocable mandates; every action lands in a hash-chained ledger verifiable against a public key | $90, one-time | [Download App](https://www.crm-sync.dev/products/download-app) |
-| **Verified Transaction Layer** | Each consequential event becomes a timestamped, Ed25519-signed, hash-chained certificate anyone can verify against your public key, with the consent snapshot signed in. The hash chain is already quantum-safe | $90 licence | [Verified Transactions](https://www.crm-sync.dev/products/verified-transactions) |
-| **Firmware Security** | Ceremony-signed, grant-gated firmware distribution | $1,900 | [Firmware Security](https://www.crm-sync.dev/products/firmware-security) |
+| **Verified Transaction Layer** | Each consequential event becomes a timestamped, hash-chained certificate, signed twice with Ed25519 and ML-DSA-65, that anyone can verify against the published public keys, with the consent snapshot signed in | $90 licence | [Verified Transactions](https://www.crm-sync.dev/products/verified-transactions) |
+| **Firmware Security** | Grant-gated firmware distribution. Each upload certificate is signed twice, with Ed25519 and ML-DSA-65; it signs the record of the image, not the image itself | $1,900 | [Firmware Security](https://www.crm-sync.dev/products/firmware-security) |
 | **CRA Readiness Assessment** | A fixed-fee working session that leaves your ten EU Cyber Resilience Act documents in order, scoped to your product | $900 | [CRA Readiness](https://www.crm-sync.dev/products/cra-readiness) |
 
 ## Five questions to ask any vendor
@@ -170,6 +174,7 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 
 ## Related in the knowledge base
 
+- [Post-Quantum Procedure](https://www.crm-sync.dev/pages/knowledge-base#post-quantum-procedure) Business challenges, recommendations and NIST dates in plain language
 - [What Is mTLS?](https://www.crm-sync.dev/pages/knowledge-base#what-is-mtls) Mutual TLS for devices, services and agents
 - [Rotate a Key in Three Steps](https://www.crm-sync.dev/pages/knowledge-base#key-rotation-123)
 - [Shopify Expiring Token Management](https://www.crm-sync.dev/pages/knowledge-base#shopify-token-management)

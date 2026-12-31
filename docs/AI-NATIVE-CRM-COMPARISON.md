@@ -86,14 +86,14 @@ This is also why AI-paired system development stays **front-end agnostic** here:
 | [Download App](https://www.crm-sync.dev/products/download-app) — the configurator: use as you wish, on as many Webflow/Shopify instances as you run | $90 |
 | [Verified Transaction Layer — License](https://www.crm-sync.dev/products/verified-transactions) | $90 |
 | [Firmware SBOM — Per-Image Analysis](https://www.crm-sync.dev/products/sbom-firmware-image) | $250 |
-| [Firmware Security — ceremony-signed distribution](https://www.crm-sync.dev/products/firmware-security) | $1,900 |
+| [Firmware Security — grant-gated distribution, ML-DSA signed certificates](https://www.crm-sync.dev/products/firmware-security) | $1,900 |
 | [CRA Readiness Assessment](https://www.crm-sync.dev/products/cra-readiness) — fixed-fee working session, all ten CRA documents in order | $900 |
 
 **CRA compliance line** (what an EU Cyber Resilience Act posture costs here, versus a platform's enterprise-compliance add-on tier):
 
 | CRA product | Price |
 |---|---|
-| [SBOM Registry — App Coverage](https://www.crm-sync.dev/products/sbom-registry) | $49/mo |
+| [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) | $49 one-time |
 | [Firmware SBOM — Per-Image Analysis](https://www.crm-sync.dev/products/sbom-firmware-image) | $250 one-time |
 | [Firmware Security — vault + certificates](https://www.crm-sync.dev/products/firmware-security) | $1,900 one-time |
 | [CRA Readiness Assessment](https://www.crm-sync.dev/products/cra-readiness) | $900 one-time |

@@ -26,16 +26,17 @@ tags:
 
 Every signature answers two questions: *who issued the key*, and *who granted the signer the right to use it*. When a consultancy, a plugin or a platform signs on your behalf with a certificate authority (CA) you never chose, you inherit that CA by proxy: its trust, its revocation service, its jurisdiction, and its failures. October 2026 showed what that costs when the CA is distrusted. This article sets out when you use a CA by proxy, what locks out when its chain breaks, how ECC/SAP signing fits, what each market requires, and how to build a Globalization MVP security first, with a cutover checklist to get there.
 
-> **SBOM Registry: a current parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. The [SBOM Registry](https://www.crm-sync.dev/products/sbom-registry) builds one for you:
+> **Software Components Registry: a dated parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. Your own build makes the list; the [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) keeps it and lets your customers check it:
 >
-> - **Generated on every release**: a CycloneDX SBOM straight from your lockfile, pushed from CI with its own key, so it can't drift out of date.
+> - **One list per release**: your build tool makes a CycloneDX or SPDX file and sends it with each version.
 > - **One address per version**: registry-served and content-addressed (the ETag is the SHA-256), so whoever you share it with can check they hold the exact document.
-> - **Scanned for known vulnerabilities**: checked in place, and ready for Grype or Dependency-Track.
+> - **Signed twice**: with Ed25519 and ML-DSA-65 (the NIST standard FIPS 204), so anyone can check that the list hasn't changed.
+> - **Ready for your scanner**: the file works with Grype and Dependency-Track. The registry doesn't scan for weaknesses itself.
 > - **Private by default**: shown to authorities or customers on request, not posted for attackers.
 >
 > It is the *Find* step of [remediation](#assume-the-next-breach-randomise-then-remediate-fast): when a Zero Wire briefing or a KEV entry lands, you look up which releases carry the component instead of auditing every system.
 
-<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the SBOM Registry: a CycloneDX SBOM for every release →</a>
+<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the Software Components Registry →</a>
 
 
 ## What are signing keys, and where are they used?

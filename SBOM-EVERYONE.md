@@ -21,16 +21,17 @@ What is an SBOM?
 
 A machine-readable ingredient list for software: every component, library, and version in a build, generated in CI from the lockfile — so that anyone can answer "what is inside this, and is any of it known to be vulnerable?"
 
-> **SBOM Registry: a current parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. The [SBOM Registry](https://www.crm-sync.dev/products/sbom-registry) builds one for you:
+> **Software Components Registry: a dated parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. Your own build makes the list; the [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) keeps it and lets your customers check it:
 >
-> - **Generated on every release**: a CycloneDX SBOM straight from your lockfile, pushed from CI with its own key, so it can't drift out of date.
+> - **One list per release**: your build tool makes a CycloneDX or SPDX file and sends it with each version.
 > - **One address per version**: registry-served and content-addressed (the ETag is the SHA-256), so whoever you share it with can check they hold the exact document.
-> - **Scanned for known vulnerabilities**: checked in place, and ready for Grype or Dependency-Track.
+> - **Signed twice**: with Ed25519 and ML-DSA-65 (the NIST standard FIPS 204), so anyone can check that the list hasn't changed.
+> - **Ready for your scanner**: the file works with Grype and Dependency-Track. The registry doesn't scan for weaknesses itself.
 > - **Private by default**: shown to authorities or customers on request, not posted for attackers.
 >
-> Everyone uses one; this is how you keep yours current without writing it by hand.
+> Everyone uses one; this is where you keep yours, one list for each version.
 
-<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the SBOM Registry: a CycloneDX SBOM for every release →</a>
+<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the Software Components Registry →</a>
 
 
 ![Beat 1 — What is an SBOM? The firmware glossary: SBOM, envelope encryption, hash-chained ledger, grant-gated download, key rotation — every term defined, each with its anchor URL.](https://crm-sync.dev/kb/media/docs/firmware-glossary-table.png)

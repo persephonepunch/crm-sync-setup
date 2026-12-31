@@ -21,6 +21,7 @@ keywords:
   - hash-chained ledger
   - grant-gated download
   - Ed25519 certificate
+  - ML-DSA
   - CORS
   - nosniff
 about:
@@ -35,16 +36,17 @@ about:
 **Companion surfaces:** the live [Protected Firmware service](https://www.crm-sync.dev/pages/firmware) and the [Compliance QA checklist + SBOM registry](https://compliance.crm-sync.dev).
 **Companion reading:** the article [Your Firmware Is a URL — the CRA Assumes an Evidence Chain](./cra-evidence-chain.html) and the screen-by-screen deck [Entitlement for Composable AI (PDF)](./entitlement-for-composable-ai.pdf).
 
-> **SBOM Registry: a current parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. The [SBOM Registry](https://www.crm-sync.dev/products/sbom-registry) builds one for you:
+> **Software Components Registry: a dated parts list for every app release.** A Software Bill of Materials (SBOM) lists every component and version in a build. Your own build makes the list; the [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) keeps it and lets your customers check it:
 >
-> - **Generated on every release**: a CycloneDX SBOM straight from your lockfile, pushed from CI with its own key, so it can't drift out of date.
+> - **One list per release**: your build tool makes a CycloneDX or SPDX file and sends it with each version.
 > - **One address per version**: registry-served and content-addressed (the ETag is the SHA-256), so whoever you share it with can check they hold the exact document.
-> - **Scanned for known vulnerabilities**: checked in place, and ready for Grype or Dependency-Track.
+> - **Signed twice**: with Ed25519 and ML-DSA-65 (the NIST standard FIPS 204), so anyone can check that the list hasn't changed.
+> - **Ready for your scanner**: the file works with Grype and Dependency-Track. The registry doesn't scan for weaknesses itself.
 > - **Private by default**: shown to authorities or customers on request, not posted for attackers.
 >
 > The Cyber Resilience Act expects an SBOM that stays current for every product; this is the app half of the evidence chain this document describes.
 
-<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the SBOM Registry: a CycloneDX SBOM for every release →</a>
+<a class="doc-button" href="https://www.crm-sync.dev/products/sbom-registry" style="display:inline-block;background:#0a0a0a;color:#fff;padding:12px 20px;text-decoration:none;font-weight:600;border-radius:0">Get the Software Components Registry →</a>
 
 
 This document answers three questions in plain terms — *what is an SBOM*, *what is firmware vaulting*, and *what does the Cyber Resilience Act actually require* — then defines every term the product uses.
@@ -59,9 +61,9 @@ SBOMs are written in one of two standard formats: **CycloneDX** (ECMA-424) or **
 
 ### What is an SBOM registry?
 
-An **SBOM registry** is where those documents live so they stay current and available. In CRM Sync, every app release and every firmware image gets an SBOM stored in the registry, versioned per build, and vulnerability-scanned in place (with tools like Grype or Dependency-Track). Documents are **private by default** — the Cyber Resilience Act requires SBOMs to be available to authorities and customers *on request*, not published openly, because a public component list is also an attack map. The registry provides a mandatory disclosure path without public exposure.
+An **SBOM registry** is where those documents live so they stay current and available. In CRM Sync, that place is the **Software Components Registry**. Your build tool makes the SBOM for each app release or firmware image and sends it to the registry, which keeps it by version and signs it twice, with Ed25519 and ML-DSA-65. The registry doesn't scan for vulnerabilities; the file works with scanners such as Grype and Dependency-Track. Documents are **private by default** — the Cyber Resilience Act requires SBOMs to be available to authorities and customers *on request*, not published openly, because a public component list is also an attack map. The registry provides a mandatory disclosure path without public exposure.
 
-The SBOM Registry is offered as a **$49 / month** add-on (per store). It generates a CycloneDX SBOM for every app release in CI and serves it from the registry.
+The [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) is a **$49** add-on. It accepts CycloneDX and SPDX files.
 
 ---
 
@@ -72,7 +74,7 @@ Firmware distribution today is usually a signed installer behind a storage link 
 A firmware image enters through an **encrypted vault** and only leaves through a two-step authorization gate. In between, three records outlive the transaction:
 
 1. A **registry row** — product, version, size, full SHA-256 digest, and the linked SBOM.
-2. An **upload certificate** — an Ed25519-signed proof of what was vaulted, by whom, and when.
+2. An **upload certificate** — proof of what was vaulted, by whom, and when, signed twice with Ed25519 and ML-DSA-65. It signs the record of the image, not the image itself.
 3. A **hash-chained access ledger** — every grant, every denial, every served byte-stream, each row sealing the one before it.
 
 Your firmware is never a plain file at a URL: it is vaulted under **per-image encryption**, every upload is **certified**, every download is **granted**, and every event lands in a **tamper-evident ledger**. This is the evidence chain the EU Cyber Resilience Act assumes you already have.
@@ -117,7 +119,7 @@ Most apps fall under the CRA's **default category** — self-assessment, no exte
 
 **CEK / KEK** — Content-Encryption Key (encrypts the image, one per image) and Key-Encryption Key (wraps the CEK, versioned). Separating them means a suspected leak is healed by re-wrapping under a new KEK version; the ciphertext never moves.
 
-**Ed25519 certificate** — a signed attestation binding product, version, digest, uploader, and linked SBOM at vault time. Anyone verifies it against the public JWKS — no account, no trust in the platform required.
+**Upload certificate** — an attestation binding product, version, digest, uploader, and linked SBOM at vault time, signed twice: with Ed25519, and with ML-DSA-65, the post-quantum standard NIST FIPS 204. Anyone verifies it against the public JWKS — no account, no trust in the platform required.
 
 **Hash-chained ledger** — every upload, grant, denial, and served byte-stream is a row whose hash includes the row before it. History cannot be quietly edited, only visibly broken.
 
@@ -139,7 +141,7 @@ Most apps fall under the CRA's **default category** — self-assessment, no exte
 
 **SBOM** — Software Bill of Materials; a machine-readable ingredient list (CycloneDX or SPDX) for an app release or firmware image, generated in CI so it stays current.
 
-**CycloneDX** — an SBOM format (ECMA-424); the default the registry generates and scans.
+**CycloneDX** — an SBOM format (ECMA-424); one of the two formats the registry accepts.
 
 **SPDX** — an SBOM format (ISO/IEC 5962); accepted alongside CycloneDX.
 
