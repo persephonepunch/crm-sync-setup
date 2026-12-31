@@ -218,6 +218,26 @@ That request usually arrives as JSON, a small text message, whatever database si
 | **DDoS protection and rate limits** | Set a limit for each login, as well as each address | Spot slow, careful copying |
 | **Row permission** | Call `check_record_access` on every request | Help if an endpoint skips it |
 
+### Check people and machines separately
+
+A person and a machine fail in different ways, so give each its own rules and its own review. A machine is any AI tool, script or connected app.
+
+| | People | Machines |
+|---|---|---|
+| **Prove who it is** | Sign-in with a second step, such as a passkey | Its own short-lived key or certificate, never a person's password |
+| **What it may do** | Set by job role | Set by one named task |
+| **How long** | Until the job changes | Minutes or hours, then renew |
+| **Normal use** | Working hours, a few records at a time | A known number of requests, from known places |
+| **Approvals** | Can approve someone else's change | Can propose, never approve |
+| **Who answers for it** | The person | A named owner |
+| **Review** | When someone joins, moves or leaves, and every quarter | When the task, code or model changes, and every quarter |
+
+**When an AI tool acts for a person, both checks must pass.** The tool gets only what the person *and* the tool are each allowed to do. Log both names.
+
+In the `record_access` table, add a field that says whether the line is for a person or a machine, so one can't use the other's permission.
+
+### Plan the response
+
 **Then write down what happens next.** A rule without a procedure is only an alert.
 
 | Event | First action | Who decides what's next |
