@@ -66,6 +66,7 @@ chapters:
       - AI-GRADE-SECURITY-BUSINESS-INFRASTRUCTURE.md   # 2026-12-30 · How Do I Add AI-Grade Security to My Business Infrastructure?
       - AI-GRADE-SECURITY-IT-TEAMS.md   # 2026-12-30 · AI-Grade Security: The Checklist for IT Teams
       - POST-QUANTUM-PROCEDURE.md   # 2026-12-31 · Post-Quantum Procedure: Business Challenges, Recommendations and What NIST Says
+      - SIGNED-CERTIFICATES-AI-RISK.md   # 2026-12-31 · How to Use Signed Certificates Against AI-Era Security Risks
       - XANO-GATE-ON-PREM-VM.md   # 2026-12-30 · Xano as a Gate in Front of an On-Prem VM
   - category: Specs
     docs:
