@@ -136,7 +136,7 @@ The certificate records what the issuer stated. It doesn't check GitHub or remov
 
 ## Add a layer: encrypt the record itself
 
-HTTPS protects data while it travels, but it ends at each stop. A proxy, log, queue or database along the way can then see the contents. **Payload encryption** locks the private fields inside the message, so those stops hold only unreadable text.
+HTTPS protects data while it travels, but it ends at each stop. A proxy, log, queue or database along the way can then see the contents. **Payload encryption protects what HTTPS doesn't: the private fields after they arrive.** It locks them inside the message, so those stops hold only unreadable text.
 
 | Piece | What it does | Does it protect the data? |
 |---|---|---|
@@ -178,7 +178,7 @@ A login shows who is asking. It doesn't show which records they may open. In Xan
 | Step | Xano function | What it does |
 |---|---|---|
 | **1. Who** | Endpoint authentication | Requires a sign-in. Take the person from the login, never from a value the caller typed |
-| **2. Permission** | Query All Records on `record_access` | Looks for a line matching the person, record and action that hasn't ended |
+| **2. Permission** | Query All Records on `record_access` | Looks for a line that matches the person, record and action, and whose end date is still in the future |
 | **3. Stop** | Precondition | No line means no access. Give the same reply for "not allowed" and "doesn't exist" |
 | **4. Fetch** | Query All Records on the data table | Filters by record **and** company, so a wrong ID finds nothing |
 | **5. Trim** | Build the response from the allowed fields | Returns only the fields on the list |
