@@ -86,7 +86,7 @@ It's most urgent for organisations with **long-lived classical keys behind logs 
 
 ## Layered TLS and key rotation in PIM Sync and CRM Sync
 
-![Layered TLS and key rotation in PIM Sync and CRM Sync: the client reaches the Cloudflare edge over hybrid post-quantum TLS; the Worker seals personal fields, signs 15-minute mandates and refreshes Shopify tokens; the hop to Xano is classical TLS carrying sealed data. Four layers: transport at the edge, data sealed before the classical hop, short lives and key rotation, and public verification](https://persephonepunch.github.io/crm-sync-setup/assets/pq-layered-tls-key-rotation.svg)
+![Layered TLS and key rotation in PIM Sync and CRM Sync: the client reaches the Cloudflare edge over hybrid post-quantum TLS; the Worker seals personal fields, signs mandates that expire after 24 hours by default, and refreshes Shopify tokens; the hop to Xano is classical TLS carrying sealed data. Four layers: transport at the edge, data sealed before the classical hop, short lives and key rotation, and public verification](https://persephonepunch.github.io/crm-sync-setup/assets/pq-layered-tls-key-rotation.svg)
 
 No single layer is trusted alone. Each can say no on its own, so one weakness isn't enough.
 
@@ -119,13 +119,13 @@ Personal fields are sealed with **AES-256-GCM** in the Worker before they travel
 | Credential | Lifetime | How it rotates | Product |
 |---|---|---|---|
 | Shopify Admin API access token | About an hour | Expiring offline tokens refresh automatically; each refresh token works once | PIM Sync, CRM Sync |
-| Agent mandate (Ed25519 signature) | 15 minutes | A new one is signed for each purchase window | CRM Sync |
+| Agent mandate (signed twice, with Ed25519 and ML-DSA-65, since 31 December 2026) | 24 hours by default; 30 days for a team's agent | A new one is signed when it expires | CRM Sync |
 | Signing keys | Rotated | New key published in the JWKS; retired public keys stay published so old evidence still verifies | CRM Sync |
 | Platform keys you hold (Webflow, Xano, Cloudflare) | Your policy | The three-step ceremony in [Rotate a Key in Three Steps](https://www.crm-sync.dev/pages/knowledge-base#key-rotation-123) | CRM Sync app: keys you mint and revoke |
 | Shopify webhooks | Per message | HMAC-SHA256 checked on every delivery; safe against quantum computers | PIM Sync, CRM Sync |
 | Long-lived certificates and consent records | More than a year | Signed twice, with Ed25519 and ML-DSA-65, since 30 December 2026; older ones were given the second signature too | CRM Sync |
 
-Short lifetimes are what make a mandate's signature safe to move second: by the time anyone could forge it, the mandate has been expired for years. Records that must last don't have that protection, so they carry the ML-DSA signature.
+Records that must last got the ML-DSA signature first, because a forger would have years to work on them. A mandate expires long before anyone could forge it, but new mandates carry both signatures too, because other companies rely on them as proof of what a customer allowed. The ML-DSA signature is stored beside the mandate, so the mandate stays small and systems that only know Ed25519 keep working. Anyone can check both at [crm-sync.dev/license/verify](https://crm-sync.dev/license/verify).
 
 ### Layer 4: anyone can check
 
@@ -139,7 +139,7 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 | What | Why | Next step |
 |---|---|---|
 | Worker to Xano key exchange | Xano doesn't offer ML-KEM yet | Re-test when it does; layer 2 carries it until then |
-| Ed25519 signatures on 15-minute mandates | They expire long before they could be forged | Long-lived certificates and consent records already carry both signatures; mandates can follow |
+| Ed25519 signatures on entitlement tokens | They are short-lived, so they expire long before they could be forged | Long-lived certificates, consent records and new mandates already carry both signatures |
 | Sign-in tokens (OIDC Login, Google, Shopify) | The sign-in standards and platforms still use classical signatures | Keep them short-lived; move when the platforms do |
 | TLS certificates | Post-quantum certificates aren't in browsers yet | Cloudflare moves the ones it manages to P-384 by 15 January 2027, then to post-quantum when browsers support it; nothing to build |
 

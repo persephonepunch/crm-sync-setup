@@ -27,7 +27,7 @@
       <rect x="674" y="96" width="250" height="110" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
       <text x="690" y="126" font-size="17" fill="#000000">Worker (Rust and TS)</text>
       <text x="690" y="150" font-size="13" fill="#555555">Seals personal fields</text>
-      <text x="690" y="170" font-size="13" fill="#555555">Signs 15-minute mandates</text>
+      <text x="690" y="170" font-size="13" fill="#555555">Signs mandates twice</text>
       <text x="690" y="190" font-size="13" fill="#555555">Refreshes Shopify tokens</text>
     </g>
     <path d="M930 148 L1004 148 L1004 142 L1020 151 L1004 160 L1004 154 L930 154 Z" fill="#000000"/>
@@ -60,19 +60,19 @@
     <g id="layer-3">
       <rect x="0" y="462" width="1200" height="82" fill="#ffffff" stroke="#f22468" stroke-width="2"/>
       <text x="16" y="490" font-size="17" fill="#000000">Layer 3 · Short lives and key rotation</text>
-      <text x="16" y="514" font-size="14" fill="#333333">Shopify Admin tokens expire and refresh on their own; each refresh token works once. Mandates live 15 minutes.</text>
+      <text x="16" y="514" font-size="14" fill="#333333">Shopify Admin tokens expire and refresh on their own; each refresh token works once. Mandates live 24 hours by default.</text>
       <text x="16" y="534" font-size="14" fill="#333333">Signing keys rotate; retired public keys stay published so old evidence still verifies.</text>
     </g>
     <g id="layer-4">
       <rect x="0" y="552" width="1200" height="82" fill="#ffffff" stroke="#000000" stroke-width="1.5"/>
       <text x="16" y="580" font-size="17" fill="#000000">Layer 4 · Anyone can check</text>
       <text x="16" y="604" font-size="14" fill="#333333">Public keys at crm-sync.dev/.well-known/jwks.json. The offline verifier at crm-sync.dev/verify needs no account and never calls the API.</text>
-      <text x="16" y="624" font-size="14" fill="#333333">A forged or stale token fails in public. Next step: sign with ML-DSA next to Ed25519 and publish both keys.</text>
+      <text x="16" y="624" font-size="14" fill="#333333">A forged or stale token fails in public. Mandates and long-lived records carry ML-DSA next to Ed25519; both keys are published.</text>
     </g>
   </g>
 
   <g id="footer">
-    <text x="0" y="668" font-size="13" fill="#555555">Still classical, listed honestly: the Worker to Xano key exchange (until Xano offers ML-KEM), TLS certificates, and Ed25519 signatures.</text>
+    <text x="0" y="668" font-size="13" fill="#555555">Still classical, listed honestly: the Worker to Xano key exchange (until Xano offers ML-KEM), TLS certificates, and tokens signed with Ed25519 only.</text>
     <text x="0" y="688" font-size="13" fill="#555555">Source: files.ysl150.com/runbooks/pq-layers · CRM Sync Knowledge Base, What Is Post-Quantum?</text>
   </g>
 </svg>
