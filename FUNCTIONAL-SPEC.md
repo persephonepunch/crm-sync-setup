@@ -492,7 +492,7 @@ Private Worker operators (Stakeholder C) need admin key management **independent
 | FR-UCP-04 | Product Catalog at `GET /commerce/products?shop=` — Shopify Admin GraphQL, search, pagination, collection filter; `?shop=` required for multi-tenant product resolution | Implemented |
 | FR-UCP-05 | Order Management at `GET /commerce/orders` + `GET /commerce/orders/:id` — JWT auth, KV cache, ownership verification | Implemented |
 | FR-UCP-06 | Checkout Sessions — Storefront Cart API (primary) with Draft Order fallback; `POST /commerce/checkout`, `GET /commerce/checkout/:id`, `POST /commerce/checkout/:id/complete` | Implemented |
-| FR-UCP-07 | AP2 Payment Mandates — HMAC-SHA256 signed mandates with expiry; `POST /commerce/mandates`, `GET /commerce/mandates/:id` | Implemented |
+| FR-UCP-07 | AP2 Payment Mandates — signed with Ed25519 and ML-DSA-65, with expiry (24 hours by default); `POST /commerce/mandates`, `GET /commerce/mandates/:id` | Implemented |
 | FR-UCP-08 | Consent History at `GET /ucp/consent-history` — paginated audit trail | Implemented |
 | FR-UCP-09 | UCP Tag Sync at `POST /ucp/tags` — tags flow through full channel | Implemented |
 | FR-UCP-10 | CORS on all `/commerce/*` routes | Implemented |
@@ -949,7 +949,7 @@ Explicit, versioned consent object projected identically to every channel (Conse
 | `reset:{token}` | Password reset/welcome token: JSON `{ userId, welcome }` (1h/24h TTL) | Medium — auth token |
 | `adobe_token:{shop}` | Cached Adobe IMS access token (TTL-based) | High — bearer token |
 | `tenant:{shop}:checkout:{session_id}` | UCP checkout session state (24h TTL) | Medium — purchase data |
-| `tenant:{shop}:mandate:{mandate_id}` | AP2 payment mandate with HMAC signature (per-expiry TTL) | Medium — purchase auth |
+| `tenant:{shop}:mandate:{mandate_id}` | AP2 payment mandate, signed with Ed25519 and ML-DSA-65 (per-expiry TTL) | Medium — purchase auth |
 | `tenant:{shop}:orders:{customer_id}` | Cached order list (5min TTL) | Low — read cache |
 | `signing:active_kid` | Active EdDSA signing key id | Medium |
 | `signing:sk:{kid}` | Private signing JWK (worker-held signer; never returned) | High — private key |

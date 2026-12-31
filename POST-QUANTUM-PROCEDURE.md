@@ -170,7 +170,9 @@ Moving the release step lowers the risk but doesn't remove it. The code store st
 | [Software Components Registry](https://www.crm-sync.dev/products/sbom-registry) files and approvals | Signed twice. The registry doesn't scan for weaknesses |
 | Consent records | Signed twice |
 | Browser connections to crm-sync.dev | ML-KEM, when the visitor's browser supports it |
-| Logins and 15-minute purchase approvals | **Not** ML-DSA signed. They're protected by their short life |
+| New agent mandates (a customer's signed purchase approval for an AI agent) | Signed twice, since 31 December 2026. They last 24 hours by default, or 30 days for a team's agent |
+| Logins | **Not** ML-DSA signed. Sign-in sessions use HMAC-SHA256, which quantum computers aren't known to break |
+| Entitlement tokens | **Not** ML-DSA signed. They use Ed25519 only and are protected by their short life |
 | The connection from the Worker to the Xano database | **Not** ML-KEM. Personal fields are encrypted before they're sent |
 
 ![Firmware Security product text: AES-256-GCM per-image encryption, and upload certificates signed twice, with Ed25519 and ML-DSA-65, the NIST standard FIPS 204, that anyone can verify against the published public keys.](https://persephonepunch.github.io/crm-sync-setup/assets/pq-firmware-under-the-hood.png)

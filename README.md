@@ -1170,7 +1170,7 @@ AP2 (Agent Payments Protocol) ensures that AI agents **cannot make purchases wit
 ```
 Customer enables AP2 consent in account preferences
   → Customer creates a mandate: "Up to $100 for any product, expires in 24h"
-  → Worker generates HMAC-SHA256 signed mandate, stores in KV
+  → Worker generates a mandate signed with Ed25519 and ML-DSA-65, stores in KV
   → AI agent calls POST /commerce/checkout with mandate_id
   → Worker validates: mandate is active, not expired, covers the purchase amount/scope
   → If valid: Shopify checkout created via Storefront Cart API
@@ -1217,7 +1217,7 @@ Customer enables AP2 consent in account preferences
 
 #### AP2 works out of the box — no extra configuration beyond Shopify (Tab 3).
 
-Mandates use the tenant's JWT secret for HMAC-SHA256 signing. Checkout uses the Storefront Cart API (with Draft Order fallback).
+Each new mandate is signed twice: with Ed25519, and with ML-DSA-65, the NIST post-quantum standard (since 31 December 2026). Anyone can check both at [crm-sync.dev/license/verify](https://crm-sync.dev/license/verify). Checkout uses the Storefront Cart API (with Draft Order fallback).
 
 #### Step 1 — Enable AP2 Consent (Per Customer)
 
@@ -1294,7 +1294,7 @@ After creating a mandate and checkout, the customer's UCP Dashboard shows:
 | Control | Implementation |
 |---|---|
 | Consent gating | `consent_ap2` must be `true` before any mandate creation |
-| Cryptographic signing | HMAC-SHA256 with tenant JWT secret; signature covers `mandate_id:customer_id:max_amount:expires_at` |
+| Cryptographic signing | Ed25519 (`mandate_token`, a JWS) over the full mandate: customer, amount, currency, scope, payment rail and expiry. New mandates also carry an ML-DSA-65 signature. Checkout refuses a mandate whose signature is wrong. An older HMAC-SHA256 `signature` field is still included for systems that read it |
 | Expiry enforcement | Mandates stored in KV with TTL matching `expires_in_hours` (default 24h); auto-deleted on expiry |
 | Ownership verification | Customers can only view their own mandates; admin key required for cross-customer access |
 | Amount validation | Checkout with mandate validates purchase total against `max_amount` |
