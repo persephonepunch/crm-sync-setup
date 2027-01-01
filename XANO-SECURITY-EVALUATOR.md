@@ -52,6 +52,23 @@ That last row matters most. Kubernetes permissions cover cluster resources, such
 
 **This contains role escalation. It doesn't make it impossible.** An agent could still misuse a permission you gave it, or a rule could be wrong. What changes is that one mistake no longer opens everything.
 
+## When your systems sit on three clouds
+
+Development, stage and production were designed for one application, often on a single Java server (a JVM). You made three copies and moved a release from one to the next. One team, one login system and one place to check.
+
+Now the ERP may be on Azure, the image library (DAM) on AWS and the analytics on Google Cloud:
+
+| | One application, one JVM | ERP, DAM and analytics on three clouds |
+|---|---|---|
+| **Places to secure** | 3 environments | 3 clouds × 3 environments = 9 |
+| **Login and role systems** | 1 | 3, and none of them knows the others' roles |
+| **What moves between stages** | One release | Code, data, AI instructions and permissions, each on its own schedule |
+| **Who acts** | People and scheduled jobs | People, jobs and AI agents that cross all three in one task |
+
+An agent can be allowed in each cloud and still do something nobody approved: read a cost from the ERP, attach it to an image and send it to analytics. Each cloud sees one normal request. Only a gate that sees the whole task can refuse it.
+
+**One decision, three sets of keys.** Xano decides whether the task may happen. Each cloud still enforces its own permissions. Give Xano a narrow key for each cloud and environment, never an administrator key, because a gate that can open everything is the first thing an attacker will look for.
+
 ## What AI may do in the gate
 
 AI can help check a request, but it can only make the answer stricter:
