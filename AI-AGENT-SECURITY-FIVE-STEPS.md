@@ -143,6 +143,14 @@ Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH
 
 Ask every adviser three questions: What do you earn if we choose this? Does the design work without your product? Can we leave with our data and our keys?
 
+### Until security covers the whole organization
+
+**Leaving systems wide open to AI is not an option.** In a global company, security has to work across every region, team and vendor, and that takes time. Until it does, use temporary limits:
+
+- **Closed by default.** An agent reaches only the systems on an approved list.
+- **Start small.** Use made-up data, read-only access and mandates of 24 hours or less.
+- **Give every limit an owner and a review date.** Lift it when that system passes its security, boundary and permission checks, one system at a time.
+
 ### When a SaaS product's terms don't allow AI
 
 Some products limit or ban AI agents in their terms of use, so connecting one could break your contract. **That makes it a leadership decision, not only a technical one.** Weigh both sides:
