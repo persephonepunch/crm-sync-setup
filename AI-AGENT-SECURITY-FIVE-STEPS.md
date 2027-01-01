@@ -119,6 +119,30 @@ Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH
 
 **Next:** [Three months to autonomous AI, with workshop stops](https://persephonepunch.github.io/crm-sync-setup/three-months-to-autonomous-ai.html) puts this into a January to March plan.
 
+## If your company doesn't allow Cloudflare or Xano
+
+**Keep the design and change where it runs.** The five steps don't depend on one vendor. Use what your company has already approved:
+
+| Job | Used on this page | On AWS | On Azure | On your own servers |
+|---|---|---|---|---|
+| **Website protection and TLS** | Cloudflare | CloudFront and WAF | Front Door | Your gateway or load balancer |
+| **The gate that checks each request** | Cloudflare Worker | Lambda or a container | Functions or a container | A container |
+| **Rules and approvals** | Xano | A small approval service with its own database | The same | The same |
+| **Keys** | Cloudflare secrets | KMS and Secrets Manager | Key Vault | Your vault or key hardware (HSM) |
+| **Test copies** | Xano sandbox | A separate test account | A separate test subscription | Short-lived containers |
+
+- **Keep the two apart.** Run the rules and approvals in a different account or cluster from the work, with different administrators.
+- **The trade-off is work.** Your team builds, patches and watches what a hosted service would have handled.
+- **Check post-quantum support for each product.** Vendors don't all offer the same algorithms.
+
+### Who should review the AI plan
+
+- **Leadership decides.** They own the goal, the budget and the risk.
+- **The CISO or security team sets the minimum.** They test the plan, and they can stop it.
+- **Anyone who sells a product in the plan says so.** They can advise, but they shouldn't be the only reviewer. That includes us: CRM Sync is our product.
+
+Ask every adviser three questions: What do you earn if we choose this? Does the design work without your product? Can we leave with our data and our keys?
+
 ## Agencies and consulting teams, take note
 
 You may hold keys for many clients, so one stolen laptop or login can reach all of them.
