@@ -86,9 +86,25 @@ Deny rules have gaps too: a script can still open a file, and `git -C . push` ge
 
 - Give each environment its own test key and its own deploy key.
 - Run QA in short-lived containers with made-up data, and delete them after each test.
-- **AI-safe QA in Xano:** give each agent its own [ephemeral tenant](https://docs.xano.com/xano-cli/ephemeral), a separate test copy that deletes itself within 1 to 24 hours.
-- Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH8fXhpmdDM), Xano's video on testing away from production.
 - Read more: [Keep Keys and QA Safe From AI Agents](https://persephonepunch.github.io/crm-sync-setup/keys-and-qa-for-ai-agents.html)
+
+### Best practice: an AI-safe QA sandbox, with separate keys for each team
+
+Test in a Xano [sandbox](https://docs.xano.com/xano-cli/sandbox) for one person's work, or an [ephemeral tenant](https://docs.xano.com/xano-cli/ephemeral) for each agent. Both have their own database, away from your live workspace. An ephemeral tenant deletes itself within 1 to 24 hours.
+
+| Who | Key they get | If it leaks |
+|---|---|---|
+| **AI agent** | A test key, for its own test copy | One test copy, with made-up data |
+| **QA** | Its own test key, for stage | Stage only |
+| **Supply chain team, and each supplier** | Its own key, to send its own jobs | That sender's jobs, within Xano's limits. Turn off one key and the others carry on |
+| **DevOps** | The deploy key, never used in a test copy | Production releases, so add a second approver |
+
+- **Treat every key in a test copy as readable.** Anyone who can use the sandbox, including an agent, can [list and read its keys](https://docs.xano.com/xano-cli/sandbox#environment-variables).
+- **Don't copy real keys or records in.** In the Xano CLI, `--env` and `--records` include them. Use those options only with test keys and made-up data.
+- **Test supplier connections with a test supplier.** Never use a real supplier's key or data.
+- **Keep the release step with a person.** They review the sandbox, then promote the change.
+
+Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH8fXhpmdDM), from Xano.
 
 ## 5. Build in the cloud, not on a laptop
 

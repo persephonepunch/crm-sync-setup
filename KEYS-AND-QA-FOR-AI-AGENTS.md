@@ -120,7 +120,9 @@ You can buy this as a service. Hosted CI runners and sandboxes start clean for e
 | [Ephemeral tenant](https://docs.xano.com/xano-cli/ephemeral) | Several agents or test runs at once, each in its own copy | 1 to 24 hours, then it deletes itself |
 | [Sandbox](https://docs.xano.com/xano-cli/sandbox) | One person's work, reviewed before release | Until you reset or delete it |
 
-Xano's video, [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH8fXhpmdDM), shows the sandbox steps. Use made-up data and test keys in both.
+Xano's video, [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH8fXhpmdDM), shows the sandbox steps.
+
+**Treat every key in a test copy as readable.** Anyone who can use the sandbox, including an agent, can [list and read its keys](https://docs.xano.com/xano-cli/sandbox#environment-variables). In the Xano CLI, `--env` and `--records` copy keys and records too, so use them only with test keys and made-up data. Test supplier connections with a test supplier, never a real supplier's key.
 
 None of this is a claim that it would have stopped the Google attack. It limits what one stolen login can reach.
 
