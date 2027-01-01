@@ -143,6 +143,20 @@ Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH
 
 Ask every adviser three questions: What do you earn if we choose this? Does the design work without your product? Can we leave with our data and our keys?
 
+### When a SaaS product's terms don't allow AI
+
+Some products limit or ban AI agents in their terms of use, so connecting one could break your contract. **That makes it a leadership decision, not only a technical one.** Weigh both sides:
+
+| Question | Security side | Tech debt side |
+|---|---|---|
+| **Why is AI blocked?** | It may protect customer data or shared systems | It may only protect the vendor's own AI product |
+| **What if we stay?** | Fewer ways in for an agent | Manual work and workarounds grow each year |
+| **What if we leave?** | New systems and keys to protect | Moving costs now, and less to maintain later |
+
+- **Ask the vendor first, in writing.** Is there an approved API, an AI add-on or a contract change?
+- **Don't work around the terms.** Until it's settled, keep agents out of that product.
+- **Leadership picks one:** stay and accept the limit, negotiate, or plan the move. Legal reads the terms, security rates the risk, and the decision gets an owner and a review date.
+
 ## Agencies and consulting teams, take note
 
 You may hold keys for many clients, so one stolen laptop or login can reach all of them.
