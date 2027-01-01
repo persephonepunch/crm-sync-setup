@@ -90,6 +90,8 @@ Deny rules have gaps too: a script can still open a file, and `git -C . push` ge
 
 ### Best practice: an AI-safe QA sandbox, with separate keys for each team
 
+**No Prod key in reach means no Prod key to escalate with.** An agent that works only in a test copy, with only a test key, can't use a Prod key to raise its access. This holds only if no Prod key is in the test copy, on the laptop, in Git history or in the build system the agent can use.
+
 Test in a Xano [sandbox](https://docs.xano.com/xano-cli/sandbox) for one person's work, or an [ephemeral tenant](https://docs.xano.com/xano-cli/ephemeral) for each agent. Both have their own database, away from your live workspace. An ephemeral tenant deletes itself within 1 to 24 hours.
 
 | Who | Key they get | If it leaks |
