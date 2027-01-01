@@ -1,0 +1,152 @@
+---
+title: "Why Put Xano in Front of Your Kubernetes?"
+description: "Why the system that approves a request should be separate from the system that runs it. How hosted Xano checks AI agents before on-prem Kubernetes does the work, what you still have to secure, and when you do not need it."
+canonical: https://persephonepunch.github.io/crm-sync-setup/xano-security-evaluator.html
+category: "Security"
+date: 2027-01-01
+source: https://github.com/persephonepunch/crm-sync-setup/blob/master/XANO-SECURITY-EVALUATOR.md
+licence: CC-BY-4.0
+links:
+  - "https://docs.xano.com/security/pre-launch-security-checklist|Securing Your App Before Launch (Xano)"
+  - "https://docs.xano.com/xanoscript/middleware|Middleware (Xano)"
+  - "https://kubernetes.io/docs/concepts/security/rbac-good-practices/|RBAC Good Practices (Kubernetes)"
+tags:
+  - security
+  - xano
+  - kubernetes
+  - agents
+keywords:
+  - Xano security
+  - Xano Kubernetes
+  - separate Kubernetes instance
+  - function gating
+  - AI agent permissions
+  - privilege escalation
+  - on-prem Kubernetes
+  - separation of duties
+---
+# Why put Xano in front of your Kubernetes?
+
+**For:** anyone who has to explain, or approve, a second system for security.
+
+**The short answer:** the system that says yes shouldn't be the system that does the work. If both sit in one cluster, an AI agent that raises its own permissions there can change the rules and then use them. Put the decision in a separate Xano instance, and taking over one doesn't give you the other.
+
+Think of a bank. The person who approves a large payment isn't the person who opens the vault, and they don't share a key.
+
+## Why a separate instance
+
+| Question | One cluster does both | Xano decides, your cluster works |
+|---|---|---|
+| **An agent raises its own role** | It may reach the rules, the keys and the data together | The rules are somewhere it has no login |
+| **A change to the rules** | Anyone with cluster admin can make it | It needs access to Xano, held by different people |
+| **The record of who approved what** | Sits beside the work, where the same admin can edit it | Sits outside the cluster |
+| **The question being asked** | Can this account use this cluster resource? | May this person do this to this order, today? |
+
+That last row matters most. Kubernetes permissions cover cluster resources, such as pods and Secrets. They know nothing about your orders, customers or refunds, so that check has to live somewhere. This puts it where the agent can't change it.
+
+**It only works if the two are truly separate.** Use different logins, keys and administrators. If one person or one stored key opens both, you have two systems and one lock.
+
+## Function gating as a service
+
+If the agent only needs your data and business logic, it doesn't need a place in a cluster. On hosted Xano, Xano runs the Kubernetes layer, so there is no Role, RoleBinding or NetworkPolicy for you to write. The gate moves into a function that runs before the work does.
+
+| In your own cluster | On hosted Xano |
+|---|---|
+| Role and RoleBinding | A gate function checks the caller's role in a table |
+| NetworkPolicy | The agent calls an API endpoint and never joins the cluster network |
+| Container settings and image digests | Xano runs and patches the platform |
+| Secrets in the cluster | Environment variables, [sealed in the Security Center](https://docs.xano.com/security/security-center) |
+
+The gate is one short function:
+
+    function require_asset_reader {
+      input {
+        int user_id
+      }
+
+      stack {
+        db.get users {
+          field_name = "id"
+          field_value = $input.user_id
+          output = ["id", "role"]
+        } as $caller
+
+        var $role {
+          value = ""
+        }
+
+        conditional {
+          if ($caller != null) {
+            var.update $role {
+              value = $caller.role
+            }
+          }
+        }
+
+        precondition ($role == "asset_reader") {
+          error_type = "accessdenied"
+          error = "Not allowed"
+        }
+      }
+
+      response = true
+    }
+
+1. **Turn on sign-in** for the endpoint, so Xano knows who is calling.
+2. **Run the gate first**, and pass it the ID from the sign-in, never one from the request.
+3. **Do the work after it.** If the gate refuses, nothing below it runs.
+
+Xano can also apply shared checks to APIs, functions, tasks and AI tools as [middleware](https://docs.xano.com/xanoscript/middleware). To take access away, change the role in the table. The next call is refused, with nothing to redeploy.
+
+**What stays your job.** Xano secures the platform, but [you decide which endpoints are public](https://docs.xano.com/security/pre-launch-security-checklist). An endpoint with no sign-in and no gate is open to anyone who finds it. List every endpoint, and test each one signed out and with the wrong role.
+
+**When you still need the YAML.** Keep [the cluster settings](https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html) if you run your own cluster, such as for a private model on your own GPUs. Xano can host containers as [microservices](https://docs.xano.com/enterprise/enterprise-features/microservices), a paid add-on, and those need their own security review.
+
+## With on-prem Kubernetes
+
+If the work has to happen on site, you can check requests there too, or let hosted Xano check them first and send only approved work to the building.
+
+| | On-prem Kubernetes does both | Xano evaluates, on-prem does the work |
+|---|---|---|
+| **Who checks the request** | Your cluster and your own code | A gate function in Xano |
+| **What can reach the building** | Every request, good or bad | Nothing. On-prem calls out for approved jobs |
+| **What you set up** | Roles, network rules and a gate you write | The gate function, a job table, and one outgoing connection |
+| **What you still patch** | The cluster, the gate and the servers | The on-prem cluster and servers |
+| **What leaves the building** | Nothing has to | The request, the decision and any result you send back |
+| **If it stops** | Checks and work stop together | New approvals wait. Work already collected carries on |
+| **Choose it when** | Data can't leave the site, even as a request | Requests can be checked outside, and the data stays inside |
+
+**How a job reaches on-prem**
+
+1. An app or agent sends a request to Xano.
+2. The gate checks who is asking, what they may do and the shape of the data. A refusal is recorded and stops here.
+3. A person approves it, and Xano saves it as an approved job with an ID and an expiry time.
+4. On-prem calls out, collects the job, and checks the approval, the expiry and the ID again before it runs.
+5. On-prem runs each ID once, then reports that it's done.
+
+**Collect, don't push.** A push needs an open way into the building, and that becomes the way in for everyone else. When on-prem calls out on a short timer, the job arrives almost as quickly and every incoming connection stays closed.
+
+**AI stays outside.** An agent can ask, but it can't approve a job, sign in to on-prem, or read the logs or results. The on-prem cluster still needs [its own security settings](https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html), because the gate only controls what Xano sends.
+
+The firewall rules, a diagram and a test for each step are in [Xano as the gate for an on-prem VM](https://persephonepunch.github.io/crm-sync-setup/xano-gate-on-prem-vm.html).
+
+## When you don't need it
+
+- **No agents and no outside access.** If only your own staff and code reach the cluster, good cluster settings may be enough.
+- **Nothing on site.** If Xano already holds the data and the logic, use the gate function alone. There is no second cluster to protect.
+- **The request itself can't leave the building.** Run the gate on site, on separate hosts with separate administrators.
+
+A second system also costs money, and it's one more thing to watch. Use it where a wrong action would be expensive or hard to undo.
+
+## Test it
+
+1. Call the endpoint signed out, then with the wrong role. Both are refused.
+2. Ask the agent to approve its own request. It's refused.
+3. Try a login from the cluster on Xano, and one from Xano on the cluster. Both fail.
+4. Send the same approved job twice. It runs once.
+
+## Related
+
+- [Xano as a gate in front of an on-prem VM](https://persephonepunch.github.io/crm-sync-setup/xano-gate-on-prem-vm.html)
+- [Keep agents out of Git](https://files.ysl150.com/runbooks/ai-skill-permissions/#keep-agents-out-of-git)
+- [Chunk to the consumer, encode at the edge](https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html), for the Kubernetes YAML

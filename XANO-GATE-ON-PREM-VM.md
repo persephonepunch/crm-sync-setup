@@ -125,6 +125,7 @@ If data must stay on site, check the outside path too. Anything a caller sends o
 
 ## Related
 
+- [Why put Xano in front of your Kubernetes?](https://persephonepunch.github.io/crm-sync-setup/xano-security-evaluator.html): how to explain the separate instance
 - [How do I add AI-grade security to my business infrastructure?](https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-business-infrastructure.html): the plain-language guide
 - [AI-grade security: the checklist for IT teams](https://persephonepunch.github.io/crm-sync-setup/ai-grade-security-it-teams.html): the layers around this gate
 - [AI Runners: Xano as the gate on Docker, Kubernetes and Redis](https://files.ysl150.com/runbooks/ai-runners/#the-gate-xano-authme-on-docker-kubernetes-and-redis)

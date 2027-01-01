@@ -68,6 +68,7 @@ chapters:
       - POST-QUANTUM-PROCEDURE.md   # 2026-12-31 · Post-Quantum Procedure: Business Challenges, Recommendations and What NIST Says
       - SIGNED-CERTIFICATES-AI-RISK.md   # 2026-12-31 · How to Use Signed Certificates Against AI-Era Security Risks
       - XANO-GATE-ON-PREM-VM.md   # 2026-12-30 · Xano as a Gate in Front of an On-Prem VM
+      - XANO-SECURITY-EVALUATOR.md   # 2027-01-01 · Why Put Xano in Front of Your Kubernetes?
   - category: Specs
     docs:
       - ARCHITECTURE.md   # 2026-05-26 · CRM Sync — Why This Architecture Is Safer

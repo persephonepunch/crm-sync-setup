@@ -3,7 +3,7 @@ title: "Chunk to the consumer, encode at the edge"
 description: "How GPU, CPU and proximity chunking connect to Base64 SWF dynamic loading, Kubernetes manifests and YAML front matter, and what each reader of a data load (person, agent, machine) actually needs. Covers UTF-8 vs ASCII, SWF, GLB and Rust binaries, SVG CDATA and KML location data, bandwidth allocation for business readers, use after free in plain terms, memory safety as DRM for data access, and the hotel version: chunks that carry their own key through every door."
 canonical: https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html
 category: "Specs"
-date: 2026-11-25
+date: 2027-01-01
 source: https://github.com/persephonepunch/crm-sync-setup/blob/master/CHUNK-ENCODE-LOAD.md
 licence: CC-BY-4.0
 tags:
@@ -32,7 +32,7 @@ keywords:
 > Data is cut into pieces sized for whatever reads it next, wrapped in text only where a system can't carry raw files, labelled so software and AI agents know what each piece is, and sent down connections that have room reserved for the work that matters most.
 
 **Audience** Platform engineer, agent builder, data team, business reader (see Bandwidth)
-**Status** Current · Version 1.0
+**Status** Current · Version 1.1
 **Owner** Platform engineer (role)
 
 ---
@@ -153,12 +153,16 @@ Flash reached end of life on 31 December 2020. The same pattern lives on with We
 
 ## Kubernetes manifests and YAML front matter
 
-Kubernetes is configured in YAML, which is text, so binary values inside a manifest are Base64. A Secret's `data` field and a ConfigMap's `binaryData` field both hold Base64 strings, and each object is limited to 1 MiB. Base64 there is an encoding, not protection: anyone who can read the object can decode it.
+Kubernetes is configured in YAML, which is text, so binary values inside a manifest are Base64. A Secret's `data` field and a ConfigMap's `binaryData` field both hold Base64 strings, and each object is limited to 1 MiB. Base64 there is an encoding, not protection: anyone who can read the object can decode it. Kubernetes also [stores Secrets unencrypted by default](https://kubernetes.io/docs/concepts/configuration/secret/), so turn on encryption at rest and limit who can read them.
+
+This example locks the files and the container as well as describing them. It's for teams that run their own cluster. On hosted Xano, [a gate function replaces this setup](https://persephonepunch.github.io/crm-sync-setup/xano-security-evaluator.html):
 
     apiVersion: v1
     kind: ConfigMap
     metadata:
       name: tokenizer-assets
+      namespace: agents
+    immutable: true                   # can't be edited, only replaced
     binaryData:
       merges.bin: AAECAwQFBgc...      # Base64; keep it small (1 MiB per object)
     ---
@@ -166,7 +170,15 @@ Kubernetes is configured in YAML, which is text, so binary values inside a manif
     kind: Pod
     metadata:
       name: inference
+      namespace: agents
+      labels:
+        app: inference
     spec:
+      automountServiceAccountToken: false   # no cluster key inside the pod
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
       affinity:
         nodeAffinity:
           requiredDuringSchedulingIgnoredDuringExecution:
@@ -177,12 +189,77 @@ Kubernetes is configured in YAML, which is text, so binary values inside a manif
                 values: ["us-east-1a"]   # same zone as the weights bucket
       containers:
       - name: model
-        image: registry.example.com/llm-server:1.4.2
+        image: registry.example.com/llm-server@sha256:APPROVED_DIGEST   # a tag can change, a digest can't
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
         resources:
           limits:
             nvidia.com/gpu: 1            # via the NVIDIA device plugin
+        volumeMounts:
+        - name: tmp
+          mountPath: /tmp                # the only place it can write
+      volumes:
+      - name: tmp
+        emptyDir: {}
 
 Model weights do not belong in a ConfigMap. Mount them from a volume in the same zone and let the kubelet's Topology Manager (policy `single-numa-node`) keep the GPU, CPUs and memory on one NUMA node. That is proximity chunking expressed as configuration.
+
+### Allow only what each part needs
+
+Kubernetes has no `allowed-tools` line. That belongs in an [AI skill file](https://files.ysl150.com/runbooks/ai-skill-permissions/#progressive-disclosure-saves-attention), where it skips the approval prompt and blocks nothing. In Kubernetes, a Role lists what an agent may do, and a NetworkPolicy lists what may connect:
+
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: Role
+    metadata:
+      name: agent-read-assets
+      namespace: agents
+    rules:
+    - apiGroups: [""]
+      resources: ["configmaps"]
+      resourceNames: ["tokenizer-assets"]   # this one object, no Secrets
+      verbs: ["get"]
+    ---
+    apiVersion: rbac.authorization.k8s.io/v1
+    kind: RoleBinding
+    metadata:
+      name: agent-read-assets
+      namespace: agents
+    subjects:
+    - kind: ServiceAccount
+      name: agent-service
+      namespace: agents
+    roleRef:
+      kind: Role
+      name: agent-read-assets
+      apiGroup: rbac.authorization.k8s.io
+    ---
+    apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: inference-closed
+      namespace: agents
+    spec:
+      podSelector:
+        matchLabels:
+          app: inference
+      policyTypes: [Ingress, Egress]        # no egress rules, so nothing goes out
+      ingress:
+      - from:
+        - podSelector:
+            matchLabels:
+              app: agent-service
+        ports:
+        - protocol: TCP
+          port: 8080
+
+- **Anything not listed is refused.** [RBAC has no deny rules](https://kubernetes.io/docs/reference/access-authn-authz/rbac/), so check that no other role gives the same agent more.
+- **Don't let an agent create pods.** A new pod can [read any Secret in its namespace](https://kubernetes.io/docs/concepts/configuration/secret/), even when the agent can't read Secrets itself.
+- **Test the network rule.** Call the model from another pod. If it answers, the cluster's network plugin isn't enforcing the policy.
+
+The full checklist is in [Kubernetes Security](https://files.ysl150.com/runbooks/k8s-security/#access). To check requests before they reach your cluster, see [Why Put Xano in Front of Your Kubernetes?](https://persephonepunch.github.io/crm-sync-setup/xano-security-evaluator.html)
 
 ### YAML front matter for every chunk
 
