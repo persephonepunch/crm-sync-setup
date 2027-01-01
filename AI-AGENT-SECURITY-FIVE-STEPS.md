@@ -111,4 +111,13 @@ Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH
 - Cloudflare can build and deploy from Git, including React Router, SvelteKit, Rust Workers and exported Webflow sites.
 - Deploy keys then don't need to sit on a laptop.
 
+## Agencies and consulting teams, take note
+
+You may hold keys for many clients, so one stolen laptop or login can reach all of them.
+
+- **Keep clients apart.** Give each client its own keys, workspace and test copies. Never reuse a key between clients.
+- **Keep AI away from client on-prem systems.** Give it the data model and made-up data, never the live system or real records.
+- **Let the client own the keys.** They issue them to you, and they can turn them off without asking you.
+- **Close access when work ends.** Turn off every key and login when a project finishes or someone leaves the team.
+
 **Where to start:** if your agents have broad access to your code, do steps 1 and 2 today.
