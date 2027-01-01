@@ -165,6 +165,29 @@ A separate gate doesn't help if its keys sit in a file on someone's laptop. An A
 
 Varlock doesn't make a key invisible to the program that uses it. If an agent can run that program, it may still get the value, which is why steps 3 and 4 matter.
 
+## Change a key without stopping a build
+
+Your functions read a key from Xano by name when they run. The value isn't compiled into the site, the app or the Worker, so changing it in Xano doesn't need a new build.
+
+**Keep each environment apart.** In Xano, environment variables belong to the whole workspace. A branch shares them, so a branch alone doesn't separate the keys. Use a workspace for each environment, or a [tenant](https://docs.xano.com/enterprise/enterprise-features/tenant-center) for each if your plan includes them:
+
+| Environment | Its own test key | Its own deploy key | Who can use them |
+|---|---|---|---|
+| **Development** | Yes, with made-up data | Yes | Developers. Agents get the test key only |
+| **Stage** | Yes, with made-up data | Yes | The release team |
+| **Production** | Yes, read-only for health checks | Yes | Named people, with a second person approving |
+
+**Rotate with two keys, not one.** Swapping a key in one step breaks any request that still uses the old one:
+
+1. Create the new key where it's issued, and leave the old one working.
+2. Save the new value in Xano, in development first. Test it, then repeat in stage and production.
+3. Check the logs until nothing uses the old key.
+4. Turn off the old key, and record who changed it and when.
+
+If Xano is the one checking the key, have the gate accept both the old and the new until step 4. If a key has leaked, don't wait: turn it off first and accept the interruption.
+
+Xano holds the keys, but you start the rotation. Put a date and an owner on each key, or schedule the steps.
+
 ## When you don't need it
 
 - **No agents and no outside access.** If only your own staff and code reach the cluster, good cluster settings may be enough.
