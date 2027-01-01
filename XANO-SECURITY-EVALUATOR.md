@@ -146,6 +146,25 @@ If the work has to happen on site, you can check requests there too, or let host
 
 The firewall rules, a diagram and a test for each step are in [Xano as the gate for an on-prem VM](https://persephonepunch.github.io/crm-sync-setup/xano-gate-on-prem-vm.html).
 
+## Keep the keys off the desktop
+
+A separate gate doesn't help if its keys sit in a file on someone's laptop. An AI agent that runs as you can usually read what you can read, including `.env` files and saved sign-ins. Keep each key where it's used:
+
+| Key | Where it lives | What the laptop holds |
+|---|---|---|
+| **Keys Xano uses**, such as a payment or ERP key | [Xano environment variables](https://docs.xano.com/building/logic/working-with-data/environment-variables), sealed for each workspace | Nothing |
+| **The key a Worker uses to call Xano** | A [Cloudflare secret](https://developers.cloudflare.com/workers/configuration/secrets/). Wrangler and the dashboard can't show it again | Nothing |
+| **Keys for local work** | A password manager or the system keychain, loaded by [Varlock](https://varlock.dev/integrations/cloudflare/) | The names and rules, not the values |
+| **Your Cloudflare sign-in** | The system keychain | An encrypted file |
+
+1. **Move the Wrangler sign-in.** By default Wrangler [saves it as plain text](https://developers.cloudflare.com/workers/wrangler/commands/general/). Update Wrangler, then run `npx wrangler login --use-keyring`.
+2. **Replace plain `.env` values.** Varlock reads a `.env.schema` file that lists each key without its value, so an agent can see what's needed and not what it is.
+3. **Give the agent a stand-in.** Varlock's [credential proxy](https://varlock.dev/guides/proxy/) hands the agent a fake key and swaps in the real one on the way out. It's an early preview, and it needs a sandbox or container to be a firm boundary.
+4. **Use separate keys for development, staging and production.** In each one, keep the test key apart from the deploy key. Agents get development test keys only.
+5. **Replace any key that was ever in a plain file.** Moving it doesn't undo a copy.
+
+Varlock doesn't make a key invisible to the program that uses it. If an agent can run that program, it may still get the value, which is why steps 3 and 4 matter.
+
 ## When you don't need it
 
 - **No agents and no outside access.** If only your own staff and code reach the cluster, good cluster settings may be enough.
@@ -160,9 +179,11 @@ A second system also costs money, and it's one more thing to watch. Use it where
 2. Ask the agent to approve its own request. It's refused.
 3. Try a login from the cluster on Xano, and one from Xano on the cluster. Both fail.
 4. Send the same approved job twice. It runs once.
+5. On a laptop, ask the agent to find a Xano, Cloudflare or GitHub key. It finds none.
 
 ## Related
 
+- [Key management for AI security](https://files.ysl150.com/runbooks/key-management-ai-security/)
 - [Xano as a gate in front of an on-prem VM](https://persephonepunch.github.io/crm-sync-setup/xano-gate-on-prem-vm.html)
 - [Keep agents out of Git](https://files.ysl150.com/runbooks/ai-skill-permissions/#keep-agents-out-of-git)
 - [Chunk to the consumer, encode at the edge](https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html), for the Kubernetes YAML
