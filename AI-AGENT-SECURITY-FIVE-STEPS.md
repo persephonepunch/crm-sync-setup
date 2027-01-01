@@ -117,27 +117,7 @@ Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH
 
 **Store:** keep every key in a keychain or vault, never in a file an AI agent can read. **Limit:** give each person, agent and client a separate key or signed mandate that covers one job and expires quickly. **Prove:** sign and log every use, so anyone can check who did what, and you can replace a key without stopping work.
 
-| | A common starting point | Before spring 2027 |
-|---|---|---|
-| **Store** | Keys in `.env` files and saved sign-ins on laptops | No production keys on laptops |
-| **Limit** | Agents share a person's full access | Each agent has its own mandate, for 24 hours or less |
-| **Prove** | Logs in many places, and cancelling access is untested | Every action is signed and logged, and cancelling access is tested |
-| **People** | Approve everything, or nothing | Set the rules at workshop stops, and approve the risky steps |
-
-## Three months to autonomous AI, with workshop stops
-
-**AI runs the work by itself between stops. At each stop, your team meets to set up security, boundaries and permissions.** AI doesn't get more freedom until the stop is passed.
-
-| Month | Workshop stop | What the team sets up | AI moves on when |
-|---|---|---|---|
-| **1. January** | **Security** | List every key and agent. Move keys off laptops. Turn on TLS. Issue the first mandates | An agent searching a laptop finds no real keys |
-| **2. February** | **Boundaries** | Test in QA sandboxes with made-up data. Try expired, cancelled and wrong-client mandates | Every bad request is refused, and the results are saved |
-| **3. March** | **Permissions** | Agree what AI may do alone and what needs a person. Automate key changes. Add agents and clients | AI completes a whole job, end to end, inside its limits |
-
-- **Between stops, AI works alone.** It stays inside its mandate, and nobody has to approve each small step.
-- **Some steps always stop for a person:** production releases, payments, and any change to a role or permission.
-- **An early stop is part of the plan.** If a request is refused in a way nobody expected, or a key may have leaked, pause the agent and hold the workshop now.
-- **Hold another stop when something changes,** such as a new client, a new tool or a new kind of job.
+**Next:** [Three months to autonomous AI, with workshop stops](https://persephonepunch.github.io/crm-sync-setup/three-months-to-autonomous-ai.html) puts this into a January to March plan.
 
 ## Agencies and consulting teams, take note
 

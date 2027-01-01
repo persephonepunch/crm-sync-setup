@@ -71,6 +71,7 @@ chapters:
       - XANO-SECURITY-EVALUATOR.md   # 2027-01-01 · Why Put Xano in Front of Your Kubernetes?
       - KEYS-AND-QA-FOR-AI-AGENTS.md   # 2027-01-01 · Keep Keys and QA Safe From AI Agents
       - AI-AGENT-SECURITY-FIVE-STEPS.md   # 2027-01-01 · AI Agents Can Read Your Keys: Five Steps to Take First
+      - THREE-MONTHS-TO-AUTONOMOUS-AI.md   # 2027-01-01 · Three Months to Autonomous AI, With Workshop Stops
   - category: Specs
     docs:
       - ARCHITECTURE.md   # 2026-05-26 · CRM Sync — Why This Architecture Is Safer
