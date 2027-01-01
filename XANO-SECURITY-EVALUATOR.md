@@ -33,7 +33,9 @@ keywords:
 
 Think of a bank. The person who approves a large payment isn't the person who opens the vault, and they don't share a key.
 
-## Why a separate instance
+## Why two Kubernetes?
+
+One decides and one does the work. Hosted Xano runs on its own Kubernetes, which Xano manages, so you only run yours. An agent that raises its role in one has no role in the other.
 
 | Question | One cluster does both | Xano decides, your cluster works |
 |---|---|---|
@@ -45,6 +47,20 @@ Think of a bank. The person who approves a large payment isn't the person who op
 That last row matters most. Kubernetes permissions cover cluster resources, such as pods and Secrets. They know nothing about your orders, customers or refunds, so that check has to live somewhere. This puts it where the agent can't change it.
 
 **It only works if the two are truly separate.** Use different logins, keys and administrators. If one person or one stored key opens both, you have two systems and one lock.
+
+**This contains role escalation. It doesn't make it impossible.** An agent could still misuse a permission you gave it, or a rule could be wrong. What changes is that one mistake no longer opens everything.
+
+## What AI may do in the gate
+
+AI can help check a request, but it can only make the answer stricter:
+
+| Part of the gate | Its job | Can it approve? |
+|---|---|---|
+| **Fixed rules** in a Xano function | Check sign-in, role, limits and the shape of the data | No. They refuse or pass it on |
+| **AI review** | Flag anything unusual and explain why | No. It can only hold or refuse |
+| **A person** | Read the request and the flags, then decide | Yes |
+
+AI can be talked into things by the text it reads, so it never has the last word. It sees the request, and never the on-prem systems, logins or data.
 
 ## Function gating as a service
 
