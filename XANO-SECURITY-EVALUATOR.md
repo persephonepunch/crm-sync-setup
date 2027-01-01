@@ -188,6 +188,25 @@ If Xano is the one checking the key, have the gate accept both the old and the n
 
 Xano holds the keys, but you start the rotation. Put a date and an owner on each key, or schedule the steps.
 
+## Give the supply chain team its own keys
+
+A supply chain team sends stock, orders and shipping updates all day. DevOps releases code. When both share one key, a change by either team can stop the other.
+
+| | Supply chain team | DevOps |
+|---|---|---|
+| **Its key allows** | Sending stock, order and shipping jobs | Releasing code |
+| **Its key never allows** | Releasing code, changing rules, reading Git | Approving or changing orders |
+| **Who replaces the key** | The supply chain team, on its own dates | DevOps, on its own dates |
+| **If its key leaks** | Turn off that one key. Releases carry on | Turn off that one key. Orders carry on |
+
+1. Give each team, and each warehouse or supplier, its own key and role in Xano.
+2. The team sends its job to Xano. The gate checks the role, the limits and the shape of the data.
+3. The connected cluster, or the on-prem system, collects the approved job and runs it once.
+
+The team never needs a login to the cluster, the servers or Git, and no release is needed to send a job. A new *type* of job is different: that changes the rules, so it goes through DevOps and a second approver.
+
+**What can run on site.** Xano offers an on-prem version on its Enterprise plan, so confirm the details with Xano. Cloudflare's network always stays with Cloudflare. What you run on site is its connector, [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/), which only makes outgoing connections.
+
 ## When you don't need it
 
 - **No agents and no outside access.** If only your own staff and code reach the cluster, good cluster settings may be enough.
