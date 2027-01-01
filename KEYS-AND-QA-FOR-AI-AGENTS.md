@@ -28,9 +28,9 @@ keywords:
 ---
 # Keep keys and QA safe from AI agents
 
-**For:** developers, QA and supply chain teams, and whoever approves their access.
+**One stolen login should open one small thing.** Keep keys out of files on a laptop, give every team and environment its own, and throw test systems away after each run.
 
-**The short answer:** keep keys out of files on a laptop, give every team and environment its own, and throw test systems away after each run. Then one stolen login opens one small thing.
+This page is for developers, QA and supply chain teams, and whoever approves their access.
 
 ## Keep the keys off the desktop
 

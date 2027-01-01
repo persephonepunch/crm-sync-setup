@@ -27,11 +27,11 @@ keywords:
 ---
 # Why put Xano in front of your Kubernetes?
 
-**For:** anyone who has to explain, or approve, a second system for security.
-
-**The short answer:** the system that says yes shouldn't be the system that does the work. If both sit in one cluster, an AI agent that raises its own permissions there can change the rules and then use them. Put the decision in a separate Xano instance, and taking over one doesn't give you the other.
+**The system that says yes shouldn't be the system that does the work.** If both sit in one cluster, an AI agent that raises its own permissions there can change the rules and then use them. Put the decision in a separate Xano instance, and taking over one doesn't give you the other.
 
 Think of a bank. The person who approves a large payment isn't the person who opens the vault, and they don't share a key.
+
+This page is for anyone who has to explain, or approve, a second system for security.
 
 ## Why two Kubernetes?
 
