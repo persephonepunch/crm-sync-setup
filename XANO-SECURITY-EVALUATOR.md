@@ -48,6 +48,8 @@ That last row matters most. Kubernetes permissions cover cluster resources, such
 
 **It only works if the two are truly separate.** Use different logins, keys and administrators. If one person or one stored key opens both, you have two systems and one lock.
 
+**Where Xano runs.** Unless an Enterprise or Custom agreement says otherwise, Xano hosts its service on [Google Cloud](https://security.xano.com/documents/cloud-security), with dedicated resources for each paid account. Xano looks after that layer. You look after your endpoints, roles and keys. If your own cluster is on Google Cloud too, keep it in an account that shares no logins or administrators with Xano.
+
 **This contains role escalation. It doesn't make it impossible.** An agent could still misuse a permission you gave it, or a rule could be wrong. What changes is that one mistake no longer opens everything.
 
 ## What AI may do in the gate
