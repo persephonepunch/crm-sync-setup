@@ -207,6 +207,30 @@ The team never needs a login to the cluster, the servers or Git, and no release 
 
 **What can run on site.** Xano offers an on-prem version on its Enterprise plan, so confirm the details with Xano. Cloudflare's network always stays with Cloudflare. What you run on site is its connector, [Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/), which only makes outgoing connections.
 
+## Protect QA like production
+
+On 24 and 25 December 2026, an attacker used "a vulnerability involving an employee credential" to enter a standalone Google testing environment and copy code from two Gemini models. [Google reported](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/) no sign that customer data or its other models were reached. It hasn't said how the credential was involved.
+
+Two lessons carry over. Keeping the test environment separate limits how far an attacker gets. What you put inside it can still be taken.
+
+**Use many small test environments, not one shared one.** Start a container when a test needs it, and delete it when the test ends:
+
+| One shared QA server | A new container for each test run |
+|---|---|
+| Runs all year, so a stolen login keeps working | Gone within the hour, and its key goes with it |
+| Collects real data, old keys and source code | Starts empty, with made-up data and one test key |
+| One break-in reaches every team's work | One break-in reaches one test |
+
+1. **Give each run its own short-lived key**, for the development or stage workspace only.
+2. **Leave out what the test doesn't need**: production data, deploy keys, and full source code or models.
+3. **Limit what it can call.** Allow the addresses the test uses, and block the rest.
+4. **Never give the container control of Docker itself.** Access to the Docker socket is close to [full control of the host](https://docs.docker.com/engine/security/).
+5. **Add a stronger wall for AI agents and outside code.** Containers on one machine share its kernel, so run these in a separate virtual machine or a hosted sandbox.
+
+You can buy this as a service. Hosted CI runners and sandboxes start clean for each job, and Xano can create [temporary tenants](https://docs.xano.com/xano-cli/ephemeral) that expire on their own.
+
+None of this is a claim that it would have stopped the Google attack. It limits what one stolen login can reach.
+
 ## When you don't need it
 
 - **No agents and no outside access.** If only your own staff and code reach the cluster, good cluster settings may be enough.
@@ -225,6 +249,7 @@ A second system also costs money, and it's one more thing to watch. Use it where
 
 ## Related
 
+- [Signed certificates and AI risk](https://persephonepunch.github.io/crm-sync-setup/signed-certificates-ai-risk.html): more on the Google incident
 - [Key management for AI security](https://files.ysl150.com/runbooks/key-management-ai-security/)
 - [Xano as a gate in front of an on-prem VM](https://persephonepunch.github.io/crm-sync-setup/xano-gate-on-prem-vm.html)
 - [Keep agents out of Git](https://files.ysl150.com/runbooks/ai-skill-permissions/#keep-agents-out-of-git)
