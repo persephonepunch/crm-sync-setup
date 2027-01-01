@@ -36,8 +36,45 @@ keywords:
 ## 2. Limit what an agent can reach
 
 - An agent with too much access can raise its own role, find a stored Git key and [open a private repo](https://files.ysl150.com/runbooks/ai-skill-permissions/#keep-agents-out-of-git).
-- Use `SKILL.md` to tell the agent what to avoid, such as `.env` files and deploys. It's guidance, not a lock.
+- Give every `SKILL.md` a boundary rule, as shown below. It covers that skill only.
 - Do the blocking with deny rules, short-lived read-only tokens and [Kubernetes permissions](https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html).
+
+### Best practice: the boundary rule
+
+Say what each skill may use, what it may not use, and when it must stop. This example is for Claude Code:
+
+```markdown
+---
+name: check-page
+description: Checks a page before release. Use when someone asks for a page check.
+disable-model-invocation: true
+allowed-tools: Read Grep Glob
+disallowed-tools: Bash Edit Write WebFetch
+---
+
+## Boundary rule
+
+- Read only the page files you were asked to check.
+- Never open `.env` files, keys or saved sign-ins.
+- Never push to Git, deploy, or change a role or permission.
+- If the task needs any of these, stop and ask a person.
+```
+
+- **`disallowed-tools` blocks.** Claude Code [refuses those tools](https://code.claude.com/docs/en/skills) while the skill is active, but only until the end of that turn. Other products may ignore the line.
+- **`allowed-tools` doesn't block.** It lets the listed tools run without asking first.
+- **The written rules are guidance.** An agent can misread them or be talked out of them.
+
+Back the rule up in the project's `.claude/settings.json`, which applies with or without the skill:
+
+```json
+{
+  "permissions": {
+    "deny": ["Read(**/.env)", "Read(**/.env.*)", "Bash(git push *)"]
+  }
+}
+```
+
+Deny rules have gaps too: a script can still open a file, and `git -C . push` gets past the last one. A token that can't write closes the Git gap, and keeping real keys out of files closes the other.
 
 ## 3. Use two Kubernetes: one decides, one does the work
 
