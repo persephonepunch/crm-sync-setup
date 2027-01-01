@@ -17,7 +17,7 @@ tags:
 
 **For:** teams with a working REST integration layer who now have to make it defensible.
 **Premise:** you are not going to rewrite it. Everything below is additive.
-**Revised:** 23 October 2026 — calendar updated for the AI Omnibus, the TLS lifetime schedule and the eMudhra distrust; rotation recommendations added.
+**Revised:** 1 January 2027 — NIST's new key dates. 23 October 2026 — calendar updated for the AI Omnibus, the TLS lifetime schedule and the eMudhra distrust; rotation recommendations added.
 **Companions:** [The Trust Framework](https://persephonepunch.github.io/crm-sync-setup/trust-framework.html) for the non-technical case; [REST Is Not GraphQL](https://persephonepunch.github.io/crm-sync-setup/rest-is-not-graphql.html) for the migration mechanics; [Key Custody](https://www.crm-sync.dev/pages/knowledge-base#agent-key-custody-models) for how an agent holds a key; the [Key Management Lifecycle](https://persephonepunch.github.io/crm-sync-setup/key-management-lifecycle.html) for Dev, Stage and Prod; [PHP Commerce: Moving Off Shared Hosting](https://persephonepunch.github.io/crm-sync-setup/php-commerce-off-shared-hosting.html) for the October 2026 breaches, signed records and the key ceremony.
 
 ## The gap, in one sentence
@@ -277,8 +277,8 @@ it must never break the record. Two rules hold for every key below:
    first — a key made on an unpatched machine may need rotating again.
 4. **Generate from the platform's cryptographic random source**, never by hand or from a
    copied script. The eMudhra keys were made in an audited ceremony and were still computable.
-5. **Plan for post-quantum.** NIST's draft transition (IR 8547) deprecates today's RSA and
-   elliptic-curve signatures after 2030 and disallows them after 2035. Keep key ids and
+5. **Plan for post-quantum.** [NIST's timeline](https://csrc.nist.gov/projects/crypto-transitions/timelines) disallows new
+   P-256 and Ed25519 signatures made alone after 2027, and plans the same for RSA after 2032. Keep key ids and
    algorithm names in every record now, so an algorithm change is a new `kid`, not a migration.
 
 The step-by-step ceremony is in the

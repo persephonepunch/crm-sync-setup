@@ -4,10 +4,12 @@ description: "A plain-language procedure for ML-DSA, post-quantum encryption and
 canonical: https://persephonepunch.github.io/crm-sync-setup/post-quantum-procedure.html
 category: "Security"
 date: 2026-12-31
+modified: 2027-01-01
 source: https://github.com/persephonepunch/crm-sync-setup/blob/master/POST-QUANTUM-PROCEDURE.md
 licence: CC-BY-4.0
 links:
   - "https://persephonepunch.github.io/crm-sync-setup/what-is-post-quantum.html|What Is Post-Quantum?"
+  - "https://csrc.nist.gov/projects/crypto-transitions/timelines|NIST transition timelines"
   - "https://csrc.nist.gov/pubs/ir/8547/final|NIST IR 8547"
 tags:
   - security
@@ -66,14 +68,18 @@ ML-KEM and ML-DSA do different jobs, and one doesn't replace the other.
 
 ## The dates NIST has set
 
-These come from the final version of NIST IR 8547, published in October 2026.
+NIST moved its dates forward in December 2026. Its [timeline page](https://csrc.nist.gov/projects/crypto-transitions/timelines), updated 30 December 2026, replaces the 2030 and 2035 dates in IR 8547.
 
 | Date | What happens |
 |---|---|
+| **Now** | P-256 and Ed25519 are **deprecated**: still usable, with a risk the owner must accept. NIST recommends moving off them now |
+| **After 2027** | New signatures and keys made with P-256 or Ed25519 alone are **disallowed** |
+| **After 2028** | RSA, P-384 and P-521 are deprecated |
 | **End of 2030** | The US government's most sensitive systems must use post-quantum **connections** |
-| **After 2030** | NIST marks today's signatures (RSA, ECDSA and Ed25519) and key exchange as **deprecated**: still usable, with a risk the owner must accept |
 | **End of 2031** | The same sensitive government systems must use post-quantum **signatures** |
-| **After 2035** | Today's methods are **disallowed** under NIST standards |
+| **After 2032** | NIST plans to disallow RSA, P-384 and P-521 too |
+
+An older signature can stay as half of a pair if the other half is approved, such as ML-DSA. Signatures made in time can still be checked later.
 
 These dates bind US federal agencies. For everyone else they're a planning guide, and customers and regulators may ask about them.
 

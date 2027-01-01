@@ -3,7 +3,7 @@ title: "What Is Post-Quantum? Layered TLS and Key Rotation in PIM Sync and CRM S
 description: "Post-quantum cryptography is encryption and signing that a large quantum computer can't break. What it replaces, what it leaves alone, why key exchange is fixed first, and how PIM Sync and CRM Sync layer hybrid post-quantum TLS, sealed data, short-lived keys and public verification today."
 category: "Security"
 date: 2026-12-14
-modified: 2026-12-31
+modified: 2027-01-01
 source: https://github.com/persephonepunch/crm-sync-setup/blob/master/WHAT-IS-POST-QUANTUM.md
 licence: CC-BY-4.0
 links:
@@ -79,7 +79,8 @@ The two risks have different clocks.
 - **2024:** NIST's standards are final. Browsers and Cloudflare make hybrid X25519 + ML-KEM the default key exchange.
 - **2 December 2026:** the US government (NSA, ONCD and CISA) called for an expeditious move to post-quantum cryptography, citing weaknesses in classical cryptography that can be exploited *without* a quantum computer. The details aren't public. See [What changed on 2 December](https://files.ysl150.com/runbooks/pq-layers/#what-changed-on-2-december-2026).
 - **23 February and 15 March 2027:** Windows, then Chrome, Apple and Edge, stop accepting certificates issued by an authority that uses a **P-256** elliptic-curve key. The replacement, P-384, isn't post-quantum. It adds a safety margin until post-quantum certificates arrive. Cloudflare is replacing the ones it manages by 15 January 2027. If you upload your own, check them now ([Cloudflare](https://blog.cloudflare.com/pq-your-domain/), 11 December 2026).
-- **After 2030, and after 2035:** NIST marks RSA, ECDSA and Ed25519 signatures, and classical key exchange, as deprecated after 2030 and disallowed after 2035 ([IR 8547](https://csrc.nist.gov/pubs/ir/8547/final), October 2026).
+- **After 2027:** NIST disallows new signatures and keys made with P-256 or Ed25519 alone. An older signature can stay as half of a pair with an approved one, such as ML-DSA.
+- **After 2032:** NIST plans to disallow RSA, P-384 and P-521 too. It deprecates them after 2028 ([NIST timeline](https://csrc.nist.gov/projects/crypto-transitions/timelines), updated 30 December 2026). These dates replace the 2030 and 2035 dates in IR 8547.
 - **2033:** the NSA's CNSA 2.0 asks web and cloud services to be quantum-safe by then. That's a last date, not a planning date.
 
 It's most urgent for organisations with **long-lived classical keys behind logs no one outside can check**: certificates and signing keys nobody rotates. Systems with short lives, layers and public verification have time, and should use it. The full comparison, with Bitcoin and Shopify, is in the runbook [We have time](https://files.ysl150.com/runbooks/pq-layers/).
