@@ -1,0 +1,59 @@
+---
+title: "AI Agents Can Read Your Keys: Five Steps to Take First"
+description: "A one-page summary: get keys off your desktop, limit what an agent can reach, use two Kubernetes, separate Dev, Stage, Prod and QA, and build in the cloud."
+canonical: https://persephonepunch.github.io/crm-sync-setup/ai-agent-security-five-steps.html
+category: "Security"
+date: 2027-01-01
+source: https://github.com/persephonepunch/crm-sync-setup/blob/master/AI-AGENT-SECURITY-FIVE-STEPS.md
+licence: CC-BY-4.0
+links:
+  - "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/|Unauthorized exfiltration from a testing environment (Google)"
+  - "https://varlock.dev/integrations/cloudflare/|Varlock with Cloudflare Workers (Varlock)"
+tags:
+  - security
+  - agents
+  - keys
+  - kubernetes
+keywords:
+  - AI agent security checklist
+  - env file exposure
+  - Varlock
+  - Wrangler keychain
+  - two Kubernetes
+  - Xano security gate
+  - QA security
+---
+# AI agents can read your keys: five steps to take first
+
+**The risk is real, and it includes QA.** On 24 and 25 December 2026, an attacker used "a vulnerability involving an employee credential" to get into a standalone Google testing environment and copy code from two Gemini models. [Google found no sign](https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/) that customer data was accessed. Test systems need the same protection as production.
+
+## 1. Get keys off your desktop
+
+- Don't keep real keys in `.env` files. An agent running as you can usually read them, along with your saved sign-ins.
+- Upgrade Wrangler, then run `npx wrangler login --use-keyring`. By default, it saves your Cloudflare sign-in as plain text.
+- Use [Varlock](https://varlock.dev/integrations/cloudflare/) to load keys from a password manager or keychain.
+
+## 2. Limit what an agent can reach
+
+- An agent with too much access can raise its own role, find a stored Git key and [open a private repo](https://files.ysl150.com/runbooks/ai-skill-permissions/#keep-agents-out-of-git).
+- Use `SKILL.md` to tell the agent what to avoid, such as `.env` files and deploys. It's guidance, not a lock.
+- Do the blocking with deny rules, short-lived read-only tokens and [Kubernetes permissions](https://persephonepunch.github.io/crm-sync-setup/chunk-encode-load.html).
+
+## 3. Use two Kubernetes: one decides, one does the work
+
+- Put Xano in front of your own cluster. Xano runs on its own Kubernetes and checks each request. A person approves it, and your on-prem system collects the job.
+- An agent that raises its role in your cluster still has no role in Xano. This contains the damage, as long as the two share no logins, keys or administrators.
+- Read more: [Why Put Xano in Front of Your Kubernetes?](https://persephonepunch.github.io/crm-sync-setup/xano-security-evaluator.html)
+
+## 4. Separate Dev, Stage, Prod and QA
+
+- Give each environment its own test key and its own deploy key.
+- Run QA in short-lived containers with made-up data, and delete them after each test.
+- Read more: [Keep Keys and QA Safe From AI Agents](https://persephonepunch.github.io/crm-sync-setup/keys-and-qa-for-ai-agents.html)
+
+## 5. Build in the cloud, not on a laptop
+
+- Cloudflare can build and deploy from Git, including React Router, SvelteKit, Rust Workers and exported Webflow sites.
+- Deploy keys then don't need to sit on a laptop.
+
+**Where to start:** if your agents have broad access to your code, do steps 1 and 2 today.
