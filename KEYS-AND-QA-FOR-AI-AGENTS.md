@@ -113,7 +113,14 @@ Two lessons carry over. Keeping the test environment separate limits how far an 
 4. **Never give the container control of Docker itself.** Access to the Docker socket is close to [full control of the host](https://docs.docker.com/engine/security/).
 5. **Add a stronger wall for AI agents and outside code.** Containers on one machine share its kernel, so run these in a separate virtual machine or a hosted sandbox.
 
-You can buy this as a service. Hosted CI runners and sandboxes start clean for each job, and Xano can create [temporary tenants](https://docs.xano.com/xano-cli/ephemeral) that expire on their own.
+You can buy this as a service. Hosted CI runners and sandboxes start clean for each job, and Xano has two kinds of test copy, each with its own database:
+
+| AI-safe QA in Xano | Best for | How long it lasts |
+|---|---|---|
+| [Ephemeral tenant](https://docs.xano.com/xano-cli/ephemeral) | Several agents or test runs at once, each in its own copy | 1 to 24 hours, then it deletes itself |
+| [Sandbox](https://docs.xano.com/xano-cli/sandbox) | One person's work, reviewed before release | Until you reset or delete it |
+
+Xano's video, [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH8fXhpmdDM), shows the sandbox steps. Use made-up data and test keys in both.
 
 None of this is a claim that it would have stopped the Google attack. It limits what one stolen login can reach.
 

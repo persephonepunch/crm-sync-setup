@@ -86,6 +86,8 @@ Deny rules have gaps too: a script can still open a file, and `git -C . push` ge
 
 - Give each environment its own test key and its own deploy key.
 - Run QA in short-lived containers with made-up data, and delete them after each test.
+- **AI-safe QA in Xano:** give each agent its own [ephemeral tenant](https://docs.xano.com/xano-cli/ephemeral), a separate test copy that deletes itself within 1 to 24 hours.
+- Watch: [Safely Ship Backend Changes with Xano CLI + Sandbox](https://youtu.be/XH8fXhpmdDM), Xano's video on testing away from production.
 - Read more: [Keep Keys and QA Safe From AI Agents](https://persephonepunch.github.io/crm-sync-setup/keys-and-qa-for-ai-agents.html)
 
 ## 5. Build in the cloud, not on a laptop
