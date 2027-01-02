@@ -3,7 +3,7 @@ title: "What Is Post-Quantum? Layered TLS and Key Rotation in PIM Sync and CRM S
 description: "Post-quantum cryptography is encryption and signing that a large quantum computer can't break. What it replaces, what it leaves alone, why key exchange is fixed first, and how PIM Sync and CRM Sync layer hybrid post-quantum TLS, sealed data, short-lived keys and public verification today."
 category: "Security"
 date: 2026-12-14
-modified: 2027-01-01
+modified: 2027-01-02
 source: https://github.com/persephonepunch/crm-sync-setup/blob/master/WHAT-IS-POST-QUANTUM.md
 licence: CC-BY-4.0
 links:
@@ -64,6 +64,8 @@ about:
 | **Signatures** | RSA, ECDSA, Ed25519 | Broken. A forger could sign as you, with any date | Add ML-DSA next to the old signature on long-lived records; keep other lifetimes short |
 | **Symmetric encryption** | AES-256-GCM | Not seriously threatened | Keep it; use 256-bit keys |
 | **Hashes and MACs** | SHA-256, HMAC-SHA256 | Not seriously threatened | Keep them; anchor long-lived evidence with a hash |
+
+The runbook shows these jobs inside a token: [how RSA, P-256, Ed25519 and ML-DSA signatures differ](https://files.ysl150.com/runbooks/pq-layers/#how-the-signature-types-differ), [signed JWT or JWE](https://files.ysl150.com/runbooks/pq-layers/#signed-jwt-or-jwe), and [nine steps for moving to ML-DSA](https://files.ysl150.com/runbooks/pq-layers/#moving-to-ml-dsa).
 
 ## Why key exchange comes first
 
@@ -166,7 +168,7 @@ A forged or stale token fails in public, at the verifier, instead of going unsee
 
 | Runbook | What it covers |
 |---|---|
-| [We have time: post-quantum layers](https://files.ysl150.com/runbooks/pq-layers/) | Bitcoin, Shopify short tokens and CRM Sync compared; history of encryption; the measured layers; what we do, in order |
+| [We have time: post-quantum layers](https://files.ysl150.com/runbooks/pq-layers/) | Bitcoin, Shopify short tokens and CRM Sync compared; history of encryption; the measured layers; signature types, JWE and moving to ML-DSA; what we do, in order |
 | [Locked twice: business guide](https://files.ysl150.com/runbooks/pq-tls-business-guide/) | Cloudflare and Xano security and post-quantum readiness, for business readers |
 | [OpenSSL with Cloudflare permissions](https://files.ysl150.com/runbooks/openssl-cloudflare-keys/) | Cloudflare and Xano keys, auth/me, MX records and email key rotation |
 | [Keys, TLS and GTINs](https://files.ysl150.com/runbooks/keys-tls-gtin/) | A developer knowledge base for keys and TLS, with the [security checklist (PDF)](https://files.ysl150.com/runbooks/keys-tls-gtin/best-security-practice-checklist.pdf) |
